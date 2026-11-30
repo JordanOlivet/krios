@@ -308,14 +308,14 @@ Structure per **ADR-020**: every machine is a line (base at t1, improved each ti
 
 **Shared rules**
 - Self-sufficient processes (fishing, farms, mob farms) earn **reduced KOIOS XP** — something does happen inside them, unlike the solar panel (zero). One permille constant per machine class in `KoiosBalance`, calibrated during the survival playthrough.
-- Zone machines configure their zone through the Calibrator overlay (the blueprint/projection system); zones stop at unloaded chunks — never force-load.
+- Zone machines configure their zone through the Calibrator overlay (the blueprint/projection system); zones stop at unloaded chunks — never force-load. *Amended 2026-11-30 (ADR-040): still the default; a chunk-loading module, slotted by the player and forbiddable by the server, keeps a zone machine and the chunks it works loaded.*
 - A blocked output fills an internal buffer, then the machine pauses (extinguishes, tickless) until room frees — the thermostat model applied to items.
 
 **The lines**
 - **Chrono Farmer** — plants and harvests crops in a zone in front of it. Improved tiers accelerate growth and raise yield. *Simulated form* (**Dyson Garden**): seed + soil block inside, outsized speed/yield.
 - **Cyclic Forester** — fells and replants trees in a zone; network energy only (no log fuel). Same progression; simulated form: **Timeless Forest**.
 - **Quantum Lure** — next to water, draws the vanilla fishing loot table. ~~A **rod slot**: the rod's enchantments apply (Lure → speed, Luck of the Sea → loot), it wears durability (Unbreaking/Mending matter).~~ No rod (ADR-024): Lure and Luck modules replace its enchantments. Reduced XP. Same progression; simulated form: **Abyss Aggregator**. Detailed below (design 2026-10-09).
-- **Quantum Mining Rig** — mines a configured X/Z area between a Y min and a Y max; mined items exit **from the quarry block itself**. Ships whole without krios_storage (hopper-limited throughput is the player's call). Tier-2 debut candidate (ADR-020). Open at build time: fluid handling, the protected-block list (bedrock, cores, machines), output buffer size. Simulated form: **Entangled Graviton Core**.
+- **Quantum Mining Rig** — mines a configured X/Z area between a Y min and a Y max; mined items exit **from the quarry block itself**. Ships whole without krios_storage (hopper-limited throughput is the player's call). Tier-2 debut candidate (ADR-020). ~~Open at build time: fluid handling, the protected-block list (bedrock, cores, machines), output buffer size.~~ Designed 2026-11-30, see "Quantum Mining Rig" below (ADR-040): the three questions are answered there, the zone is detached from the block and set with the Calibrator, and the tier brings speed, not area. Simulated form: **Entangled Graviton Core**.
 - **Breeding Pod / Harvest Pod** ~~/ Reaper Array~~ — operate on creatures present in a zone in front of the block (breed; shear/milk/eggs; ~~kill~~). Same progression and simulated form. The Reaper Array merged into the Phase Death Field (**ADR-026**, 2026-10-13): one killing machine with a target filter and an optional "spare N breeders" rule.
 - **Bio Synthesizer (spawner) + Phase Death Field** — two spawner modes: *default* force-spawns every mob the biome allows in a configured zone (light ignored); *imprint* mode spawns only one creature type from its **neural imprint**. The Phase Death Field damages every mob in its zone (upgrades reach one-shot). Player-only drops and XP orbs need a fake player — a new platform service (both loaders ship one), decided when the Phase Death Field is built. Simulated forms: **Genesis Engine** (Breeding Pod, Harvest Pod) and **Oblivion Engine** (Bio Synthesizer, Phase Death Field, Reaper Array).
 - **Magma Reactor** — burns lava (the explicit fuel exception, as a generator). Tier-2 debut candidate (nether access). Starts with buckets, no fluid infrastructure required. Designed 2026-11-27, see "Magma Reactor" below.
@@ -458,6 +458,75 @@ The first line born at tier 2 (ADR-020: gated by Nether lava). The Thermal React
 - **KOIOS XP**: one operation and 2 base XP per 1,000 mB burned, under the Thermal's lava key (`burn:minecraft:lava_bucket`), so lava stays one fuel for diversity whatever its path.
 - **Recipe viewers**: a dedicated "Magma Reactor" category in JEI and EMI (lava to energy, in mB and E).
 - **Textures**: drafts in palette A (copper and amber hardware, an orange lava core instead of the hearth), new files only; the user polishes them.
+
+### Quantum Mining Rig (design session 2026-11-30)
+
+The second line born at tier 2 (ADR-020: its draw and reach would break the tier 1 energy economy). Settled in a grilling session with the user, recorded as **ADR-040**. It is the first zone machine whose zone does not touch it, and the first with a filter.
+
+**Role**
+
+- **It mines its whole volume by default; with a filter, only what matches** (user, Mekanism's Digital Miner as the reference). Under a filter the rock stays in place. What comes out is the player's to move: the machine gives the mining capacity, the player builds the logistics (user).
+- **The tier brings speed, not area** (user: capping the volume by tier would defeat a machine meant for very large zones). The base pace is the zone core's existing budget, 4 actions per wake times the tier factor, one wake every 10 ticks: **16 / 32 / 64 blocks per second** at tier 2 / 3 / 4, the doubling invariant. Module slots follow the machine tier, so the top speed grows faster than the base: all four tier 2 slots on Speed II give 80 blocks per second. The projections for tier 3 and 4 (224 and 576) assume 6 and 8 slots; the zone machines' bay holds 4 today (`MODULE_SLOT_COUNT`), so they wait for the bay to grow.
+- **Off the network or on a tier 1 core: 8 blocks per second**, the common rule. Off the network the modules are inert (no Fortune, no Silk Touch, no chunk loading) and a touching reactor feeds it.
+- **Every dimension.** No rule of ours: a pack that wants it out of a dimension has the zone limits and the recipe.
+
+**Zone**
+
+- **Detached from the block, set in the world with the Calibrator, sneak only**: sneak + right-click on the Rig links the Calibrator to it; linked, sneak + right-click on a block sets corner A, then corner B (a third click moves the nearest corner); sneak + right-click in the air unlinks. While linked, the blueprint toggle (the Calibrator's sneak-click today) is paused. The user's first proposal used Ctrl + Shift; the server only knows sneaking, so a Ctrl gesture would have needed the project's first custom packet.
+- **A hint on screen** while the Calibrator is held (user): what it is linked to, what the next click does, the zone's size. The project's first HUD element.
+- **The terminal shows the numbers and corrects by one block**: north, south, east, west, Y min, Y max with -/+ (shift: steps of 8), and the hologram eye. Two clicks give the rectangle; the heights live in the terminal because the bottom cannot be clicked before it is dug. Default: from the higher corner down to the bottom of the world.
+- **Limits in the server config, the same at every tier**: the longest side of a zone (default 256) and the distance between the Rig and its zone (default 256). A corner out of bounds is refused with a message.
+
+**Excavation**
+
+- **Chunk by chunk**: it finishes one chunk of the zone from the top down, layer by layer, then moves to the next. One work chunk at a time; the pit advances one 16×16 shaft after another.
+- **On order**: a [Start] button in the terminal, which becomes [Pause/Stop] once pressed (user). Without the order the Rig never mines. Editing the zone or the filter pauses it; it then resumes from the top, cells already empty passing quickly. States: waiting for the order, mining, paused, waiting for chunks, buffer full, done.
+- **The end**: while chunks of the zone were never loaded it shows "waiting for chunks (n left)" and probes them now and then, at no cost; once everything is processed it shows "done" and the button reads [Start] again. Blocks a claim refused are counted and shown, never retried.
+- **Fluids**: an option to remove them, off by default (user). With it, a source met in the volume is removed and lost. **Lava recovery waits for krios_storage**: beyond the missing fluid storage, a lava source is worth 640,000 E in a Magma Reactor while a mined block costs a few hundred, so a Rig in the Nether would be a generator; it needs a balance pass of its own.
+
+**Protection**
+
+- **Never mined**: unbreakable blocks (bedrock, portal frames) and Krios blocks (casings, conduits, cores, machines), in code, nothing to configure. A Rig never cuts its own network.
+- **A block tag `krios_industry:mining_rig_protected`, empty as shipped**, and **a list of whole mods in the server config** (a tag file has no wildcards, so `some_mod:*` cannot be written in one).
+- **Claims**: every block is broken in the name of the player who placed the Rig, through the fake player the Phase Death Field already uses (`IFakePlayers`), so claim mods and spawn protection refuse as they would for that player; a refused block is skipped. A tag names kinds of blocks, never places, which is why it cannot do this job. The cost of one check per block is expected to be negligible beside the block removal itself; it is measured at build before it is kept.
+- **Blocks with an inventory are mined and their content goes to the buffer**: the items that appear where the block stood, the way the Phase Death Field catches a corpse's drops. No player needs to be simulated for that part.
+- **Nothing is silently lost**: the zone survey (below) flags in amber the blocks that drop nothing and never come back (a spawner, a budding amethyst), so the player decides before the start.
+
+**Filter**
+
+- **A survey of the zone** (user): once the zone is set, a [Survey] button lists the tags of the blocks present in the zone's loaded chunks, so nothing has to be owned or typed. It reads the chunk sections' palettes (each 16³ section already knows its distinct blocks), not every cell.
+- **Shown as a tree** (user): the `c:` roots first, then the other namespaces; a tag unfolds into its sub-tags, then into the blocks of the zone that carry it. Every line can be checked, tag or block, so one exact block is always reachable. An empty filter mines everything.
+- No typed text: a vanilla menu cannot send a string to the server.
+
+**Modules, energy, XP**
+
+- **Yield is Fortune**: the Fortune level is the counted Yield points (ADR-038's cap: II at most at tier 1, IV at tier 2), applied through the vanilla loot tables, so modded ores follow. A flat +25% on every drop would duplicate blocks (place a diamond block, mine it, repeat).
+- **Silk Touch module**, new, Rig only (ADR-024), one is enough; it wins over Fortune as in vanilla. Unlocked at **N8**, with Yield II.
+- **Chunk-loading module**, new, **for every zone machine** (user). It keeps the machine's chunk and the chunk it works loaded: two chunks for the Rig, up to ten for a farm (a 27×27 zone may straddle nine chunks). Unlocked at **N7**. A server rule can forbid it, the module is then inert. Inert off the network like every module, so a machine stays loaded only while its KOIOS core sits in those chunks. **Keeping a whole network loaded is a capability of the KOIOS core, to be designed on its own** (user): it would serve every machine, not only the ones behind a Rig.
+- **Energy by the hardness of the mined block** (dirt next to nothing, obsidian dear). **A skipped cell costs no energy but 1/16 of a mined block's time**: that is what brakes the filtered mode, which would otherwise strip the largest zone of its rare ores in minutes for next to no energy. The largest zone (256×256 over 120 blocks, 7,864,320 cells) takes about 8.5 hours to sweep at tier 2 without modules.
+- **KOIOS XP**: one operation per 64 blocks of the same block, key `mine:<block>`, at the farm permille (2 XP). Rock repeats and falls to the diversity floor; ores bring the variety.
+
+**Output and recipe**
+
+- **18-slot buffer**; full, the machine pauses (thermostat model). Twice the other zone machines' buffer, and no more: it is not storage.
+- **Recipe**: a **drill head** (new intermediate, born here: diamonds, iron, an actuator), actuators, an `upgrade_kit_tier2`, chronite, neurite ingots. Quantities are placeholders.
+
+**The roadmap's three open questions, in the user's words (2026-11-30)**
+
+- *Fluid handling*: "Je pense qu'il faut proposer une option pour les supprimer, désactivé par défaut. Ensuite, l'idée de sles récupérer me plait bien mais t'en qu'on à apas l'autre mod de storage pour stocker des fluides, je ne sais pas trop comment gérer ça."
+- *The protected-block list*: "Pour le sblocs à inventaire, n'est il pas possible de casser les blocs comme si c'était un joueur et donc récupérer les items dans l'inventaire et les faire attérir dans le buffer ?", and on claims, once shown that a tag cannot protect a place: "Ok effectivelment, l'option 1 semble la plus pertinente."
+- *Output buffer size*: "Peut être faire un entre deux ? Genre 18 ? On double le buffer par rapport aux autres machnies mais on ne le rend pas gigantesque non plus, le but étant que le joueur extrait régulièrement les blocs de la machine. Ce n'est pas fait pour être un espace de stockage."
+
+**Assumed, not asked** (to confirm at build or in play)
+
+- The fluid option covers water and lava together, at a small energy cost per source removed.
+- The simulated tool is the right netherite tool for each block (pickaxe, shovel and so on).
+- What a mined container holds beyond the buffer's free room stays on the ground where the container stood.
+- The zone hologram shows wherever the player stands while the Calibrator is linked, and can be pinned from the terminal.
+- Chunk loading is allowed by default and resumes after a server restart.
+- Speed sets the pace and Efficiency the cost per block, as everywhere.
+- Every number here (the base pace, the 1/16, the costs, the recipe quantities, the energy buffer) is a placeholder to tune in play.
+- A mockup of the terminal and of the filter tree comes before the code; texture drafts are new files only.
 
 ## Open questions (implementation-time)
 
