@@ -315,7 +315,7 @@ Structure per **ADR-020**: every machine is a line (base at t1, improved each ti
 - **Chrono Farmer** — plants and harvests crops in a zone in front of it. Improved tiers accelerate growth and raise yield. *Simulated form* (**Dyson Garden**): seed + soil block inside, outsized speed/yield.
 - **Cyclic Forester** — fells and replants trees in a zone; network energy only (no log fuel). Same progression; simulated form: **Timeless Forest**.
 - **Quantum Lure** — next to water, draws the vanilla fishing loot table. ~~A **rod slot**: the rod's enchantments apply (Lure → speed, Luck of the Sea → loot), it wears durability (Unbreaking/Mending matter).~~ No rod (ADR-024): Lure and Luck modules replace its enchantments. Reduced XP. Same progression; simulated form: **Abyss Aggregator**. Detailed below (design 2026-10-09).
-- **Quantum Mining Rig** — mines a configured X/Z area between a Y min and a Y max; mined items exit **from the quarry block itself**. Ships whole without krios_storage (hopper-limited throughput is the player's call). Tier-2 debut candidate (ADR-020). ~~Open at build time: fluid handling, the protected-block list (bedrock, cores, machines), output buffer size.~~ Designed 2026-11-30, see "Quantum Mining Rig" below (ADR-040): the three questions are answered there, the zone is detached from the block and set with the Calibrator, and the tier brings speed, not area. Simulated form: **Entangled Graviton Core**.
+- **Quantum Mining Rig** — mines a configured X/Z area between a Y min and a Y max; mined items exit **from the quarry block itself**. Ships whole without krios_storage (hopper-limited throughput is the player's call). Tier-2 debut candidate (ADR-020). ~~Open at build time: fluid handling, the protected-block list (bedrock, cores, machines), output buffer size.~~ Designed 2026-11-30, see "Quantum Mining Rig" below (ADR-040): the three questions are answered there, and the tier brings speed, not area (the zone, first designed detached from the block, came back behind it at the terminal mockup, 2026-12-01). Simulated form: **Entangled Graviton Core**.
 - **Breeding Pod / Harvest Pod** ~~/ Reaper Array~~ — operate on creatures present in a zone in front of the block (breed; shear/milk/eggs; ~~kill~~). Same progression and simulated form. The Reaper Array merged into the Phase Death Field (**ADR-026**, 2026-10-13): one killing machine with a target filter and an optional "spare N breeders" rule.
 - **Bio Synthesizer (spawner) + Phase Death Field** — two spawner modes: *default* force-spawns every mob the biome allows in a configured zone (light ignored); *imprint* mode spawns only one creature type from its **neural imprint**. The Phase Death Field damages every mob in its zone (upgrades reach one-shot). Player-only drops and XP orbs need a fake player — a new platform service (both loaders ship one), decided when the Phase Death Field is built. Simulated forms: **Genesis Engine** (Breeding Pod, Harvest Pod) and **Oblivion Engine** (Bio Synthesizer, Phase Death Field, Reaper Array).
 - **Magma Reactor** — burns lava (the explicit fuel exception, as a generator). Tier-2 debut candidate (nether access). Starts with buckets, no fluid infrastructure required. Designed 2026-11-27, see "Magma Reactor" below.
@@ -461,7 +461,7 @@ The first line born at tier 2 (ADR-020: gated by Nether lava). The Thermal React
 
 ### Quantum Mining Rig (design session 2026-11-30)
 
-The second line born at tier 2 (ADR-020: its draw and reach would break the tier 1 energy economy). Settled in a grilling session with the user, recorded as **ADR-040**. It is the first zone machine whose zone does not touch it, and the first with a filter.
+The second line born at tier 2 (ADR-020: its draw and reach would break the tier 1 energy economy). Settled in a grilling session with the user, recorded as **ADR-040**. It is the first zone machine with a filter. *Revised 2026-12-01: the zone, first designed detached from the block, starts behind the machine again; what the terminal mockup changed is under "Revised at the terminal mockup" below, and the struck lines here are the first design, kept as history.*
 
 **Role**
 
@@ -472,10 +472,11 @@ The second line born at tier 2 (ADR-020: its draw and reach would break the tier
 
 **Zone**
 
-- **Detached from the block, set in the world with the Calibrator, sneak only**: sneak + right-click on the Rig links the Calibrator to it; linked, sneak + right-click on a block sets corner A, then corner B (a third click moves the nearest corner); sneak + right-click in the air unlinks. While linked, the blueprint toggle (the Calibrator's sneak-click today) is paused. The user's first proposal used Ctrl + Shift; the server only knows sneaking, so a Ctrl gesture would have needed the project's first custom packet.
-- **A hint on screen** while the Calibrator is held (user): what it is linked to, what the next click does, the zone's size. The project's first HUD element.
-- **The terminal shows the numbers and corrects by one block**: north, south, east, west, Y min, Y max with -/+ (shift: steps of 8), and the hologram eye. Two clicks give the rectangle; the heights live in the terminal because the bottom cannot be clicked before it is dug. Default: from the higher corner down to the bottom of the world.
-- **Limits in the server config, the same at every tier**: the longest side of a zone (default 256) and the distance between the Rig and its zone (default 256). A corner out of bounds is refused with a message.
+- ~~**Detached from the block, set in the world with the Calibrator, sneak only**: sneak + right-click on the Rig links the Calibrator to it; linked, sneak + right-click on a block sets corner A, then corner B (a third click moves the nearest corner); sneak + right-click in the air unlinks. While linked, the blueprint toggle (the Calibrator's sneak-click today) is paused. The user's first proposal used Ctrl + Shift; the server only knows sneaking, so a Ctrl gesture would have needed the project's first custom packet.~~
+- **A hint on screen** while the Calibrator is held (user)~~: what it is linked to, what the next click does, the zone's size~~. The project's first HUD element. *Revised 2026-12-01: it lists what the Calibrator can do with what is aimed at.*
+- ~~**The terminal shows the numbers and corrects by one block**: north, south, east, west, Y min, Y max with -/+ (shift: steps of 8), and the hologram eye. Two clicks give the rectangle; the heights live in the terminal because the bottom cannot be clicked before it is dug.~~ Default heights: from the machine's level down to the bottom of the world.
+- **Limit in the server config, the same at every tier**: the longest side of a zone (default 256)~~, and the distance between the Rig and its zone (default 256). A corner out of bounds is refused with a message~~. *Revised 2026-12-01: the zone touches the machine, so the distance limit is dropped; a side cannot be dragged past the limit.*
+- **Revised 2026-12-01 (terminal mockup, user)**: the zone starts behind the machine like every zone machine, and is drawn on a top-down map opened from the terminal.
 
 **Excavation**
 
@@ -508,25 +509,47 @@ The second line born at tier 2 (ADR-020: its draw and reach would break the tier
 
 **Output and recipe**
 
-- **18-slot buffer**; full, the machine pauses (thermostat model). Twice the other zone machines' buffer, and no more: it is not storage.
+- ~~**18-slot buffer**; full, the machine pauses (thermostat model). Twice the other zone machines' buffer, and no more: it is not storage.~~ **9-slot buffer, 3×3**, like the other zone machines (revised 2026-12-01, user); full, the machine pauses (thermostat model).
 - **Recipe**: a **drill head** (new intermediate, born here: diamonds, iron, an actuator), actuators, an `upgrade_kit_tier2`, chronite, neurite ingots. Quantities are placeholders.
+
+**Revised at the terminal mockup (2026-12-01)**
+
+A mockup at game pixels (five boards: the terminal, the zone map, the filter's two views, the Calibrator hint) changed four decisions and settled the layout. The user took it as a first design, to adjust in play.
+
+- **The zone starts behind the machine, like every zone machine, and is drawn on a map** (user). A "set the zone" button opens a window the size of the Codex (320×246): a top-down map, north up, with the zone as a rectangle. The side against the machine is fixed, the three others are dragged; only the two heights are set by numbers (-/+). A side column shows the limit (256 per side), the volume (sides, blocks, chunks loaded, estimated duration) and the four sides' coordinates, read-only. An [Apply] button commits the drawing, since editing the zone pauses the Rig.
+- **The map's rendering, first pass** (to judge in play): the vanilla map's surface colors, darkened to the terminal's tone; the chunk grid; relief shading; markers for the Rig, the player, the other Krios machines and their zones; the coordinates under the cursor. Chunks the client has not loaded are hatched. Whether the scale and drag hints are needed is judged in game.
+- **No Calibrator link and no corner clicks in the first build.** The hint on screen stays, as a list of what the Calibrator can do with what is aimed at: nothing (the zone holograms in range, click a machine for the diagnostic, sneak-click a block for the blueprint), a machine (its zone, the network diagnostic), the KOIOS core (the diagnostic, sneak-click sets the screen side), a plain block (the blueprint). These are the Calibrator's existing actions.
+- **The distance limit leaves the server config**; the side limit (256) stays.
+- **9-slot buffer, 3×3** (user: 18 took room with no real need). Known cost: a dig yields more than nine kinds of items, so with no filter and no output it pauses on the tenth kind.
+- **Terminal layout**: the frame's center holds one progress line with its bar (chunk n of N, the current layer), the "remove fluids" box, and the Start/Pause button at the bottom, right above KOIOS's voice line (user: it is the last action, not the first); the 3×3 buffer on the right, where every zone machine has it. **Zone and Filter are two annex panels on the right** (user: off the frame, like Stats, to give the center room), each with two lines of quick stats and a button that opens its window; the hologram eye sits in the Zone panel. Faces stacks under them, Modules and Stats stay on the left.
+- **Filter window** (Codex size), two views. *Survey*: the tree, the [Survey] button with the count of loaded chunks, the amber line for the blocks that drop nothing, and a slot where a block is dropped: the dropped block heads the tree with itself and its tags, and taking it back leaves only the tags that were checked (user). *Checked*: a flat, scrolling list of what is checked, each line unchecked there, the entries absent from the survey marked as such. It replaces a row of the checked tags at the bottom, which the user saw overflowing.
+- To verify at build: a dragged side reaches the server without a custom packet (menu button ids).
+
+In the user's words (mockup review):
+
+- *The zone*: "ça va nécessité que la zone de minage commence derrière le bloc, comme toute les autres machines, mais c'est peut être pas plus mal en fait", and "on drag les coté pour les déplacer et on à seulement le y min et max à régler avec des chiffre."
+- *The buffer*: "Je me dis qu'en fait la zone de stockage pourrait finalement rester à 9x9. ça prends pas mal de place à 18 sans vrai bersoin réel." (nine slots, 3×3.)
+- *The dropped block*: "Si on retire le bloc, seul les tags qui ont été coché restent, les autres disparaissent."
+- *The Calibrator*: "Même si on retire l'intéraction, il faut garder l'interface qui indiquye les action possible avec le Calibrator. Et sur le sujet de retirer l'intéraction, ok mais je me ferais un avis définitif une fois que j'aurais testé en jeu."
+
+Open after the mockup: whether the Calibrator sets the zone's corners in the world. Withdrawn from the first build; the user decides after playing.
 
 **The roadmap's three open questions, in the user's words (2026-11-30)**
 
 - *Fluid handling*: "Je pense qu'il faut proposer une option pour les supprimer, désactivé par défaut. Ensuite, l'idée de sles récupérer me plait bien mais t'en qu'on à apas l'autre mod de storage pour stocker des fluides, je ne sais pas trop comment gérer ça."
 - *The protected-block list*: "Pour le sblocs à inventaire, n'est il pas possible de casser les blocs comme si c'était un joueur et donc récupérer les items dans l'inventaire et les faire attérir dans le buffer ?", and on claims, once shown that a tag cannot protect a place: "Ok effectivelment, l'option 1 semble la plus pertinente."
-- *Output buffer size*: "Peut être faire un entre deux ? Genre 18 ? On double le buffer par rapport aux autres machnies mais on ne le rend pas gigantesque non plus, le but étant que le joueur extrait régulièrement les blocs de la machine. Ce n'est pas fait pour être un espace de stockage."
+- *Output buffer size*: "Peut être faire un entre deux ? Genre 18 ? On double le buffer par rapport aux autres machnies mais on ne le rend pas gigantesque non plus, le but étant que le joueur extrait régulièrement les blocs de la machine. Ce n'est pas fait pour être un espace de stockage." Revised 2026-12-01 to nine slots, see the mockup review above.
 
 **Assumed, not asked** (to confirm at build or in play)
 
 - The fluid option covers water and lava together, at a small energy cost per source removed.
 - The simulated tool is the right netherite tool for each block (pickaxe, shovel and so on).
 - What a mined container holds beyond the buffer's free room stays on the ground where the container stood.
-- The zone hologram shows wherever the player stands while the Calibrator is linked, and can be pinned from the terminal.
+- The zone hologram shows as on every zone machine: with the Calibrator in hand, or pinned from the terminal (the eye sits in the Zone annex).
 - Chunk loading is allowed by default and resumes after a server restart.
 - Speed sets the pace and Efficiency the cost per block, as everywhere.
 - Every number here (the base pace, the 1/16, the costs, the recipe quantities, the energy buffer) is a placeholder to tune in play.
-- A mockup of the terminal and of the filter tree comes before the code; texture drafts are new files only.
+- Texture drafts are new files only. (The mockup of the terminal and of the filter tree is done, 2026-12-01, above.)
 
 ## Open questions (implementation-time)
 

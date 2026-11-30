@@ -515,3 +515,12 @@ The second line born at tier 2 (ADR-020). The roadmap left three questions open 
 - **Recipe**: a drill head (new intermediate, born here), actuators, a tier 2 kit, chronite, neurite ingots.
 - Rejected: an area per tier (user: it caps a machine meant for very large zones), a zone behind the screen, landmark blocks, a chunk map, a typed filter, a filter of sample blocks (it needs the block in hand), a scan cost in energy, a Rig that keeps its whole network loaded (unbounded, and it would make the Rig the factory's chunk loader), lava recovery now, a 9-slot buffer.
 - What was assumed without asking, and every number, is listed in the design section; the terminal and the filter tree get a mockup before any code.
+
+**Amended at the terminal mockup (2026-12-01)**, before any code. The user reviewed a mockup at game pixels and changed four points (design section, "Revised at the terminal mockup"):
+
+- **The zone is no longer detached.** It starts behind the machine like every zone machine, and is drawn on a top-down map in a window opened from the terminal: the side against the machine is fixed, the three others are dragged, the two heights are set by numbers. The Calibrator link and the corner clicks are withdrawn from the first build; the user decides after playing whether they come back.
+- **The hint on screen stays** and lists the Calibrator's existing actions for what is aimed at. It is still the first HUD element.
+- **The server config keeps the side limit (256) only**; the distance limit has no object.
+- **The buffer is 9 slots**, 3×3, like the other zone machines.
+- The layout: Zone and Filter are annex panels on the right of the frame; the Start/Pause button sits at the bottom of the center, above the voice line; the filter window has two views (the survey tree with a slot to drop a block, and the list of what is checked).
+- Everything else in this ADR holds.
