@@ -373,6 +373,15 @@ screen
 #expect slot 48 minecraft:obsidian x1
 #expect carried empty
 screenshot 13e-rig-filter-brought-in
+# A stack held on the cursor shows above the window (the depth is cleared after it).
+slot 48
+cursor point filter.list
+wait ticks 2
+screen
+#expect carried minecraft:obsidian x1
+screenshot 13e2-rig-filter-carried
+cursor off
+slot 48
 # One of its tags checked, then the block taken off the list: the check stays.
 krios press filter.tag.c:obsidians
 wait ticks 5
