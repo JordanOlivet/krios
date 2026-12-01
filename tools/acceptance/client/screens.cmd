@@ -297,6 +297,10 @@ state
 # side is dragged 40 pixels south (10 blocks at 4 pixels a block), the top
 # lowered by one, and Apply makes it the Rig's zone. The drag goes through
 # the game's own mouse path (Rehearsal's cursor point and drag).
+# Stacks in the inventory under the map: their count text must not show through it.
+command give @s minecraft:cobblestone 37
+command give @s minecraft:dirt 64
+wait ticks 5
 krios set panel.zone on
 krios press zone.edit
 wait ticks 10
@@ -325,6 +329,8 @@ wait ticks 2
 state
 #expect state krios.zonemap.open false
 #expect state krios.running false
+command clear @s minecraft:cobblestone
+command clear @s minecraft:dirt
 close
 wait ticks 5
 
