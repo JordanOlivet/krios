@@ -62,6 +62,13 @@ import org.jetbrains.annotations.Nullable;
  * another behind it ({@link #applyZone}), which pauses the Rig. The filter
  * ({@link RigFilter}) names what to mine; the rest stays in place, a
  * skipped cell's 1/16 of the time. Editing it pauses the Rig too.
+ *
+ * <p>Every block is broken in the name of the player who placed the Rig
+ * (a fake player with that profile, {@code IFakePlayers.mayBreak}), so
+ * claim mods and spawn protection refuse it as they would that player; a
+ * refused block stays, is counted for the terminal, and is not tried again
+ * before the next Start. The server config names whole mods whose blocks
+ * are never mined, and the longest side of a zone.
  */
 public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
 
@@ -94,7 +101,9 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     public static final int DATA_DEPTH = BASE_DATA_COUNT + 11;
     public static final int DATA_CHUNKS_LOADED = BASE_DATA_COUNT + 12;
     public static final int DATA_FILTER_SIZE = BASE_DATA_COUNT + 13;
-    public static final int DATA_COUNT = BASE_DATA_COUNT + 14;
+    public static final int DATA_REFUSED = BASE_DATA_COUNT + 14;
+    public static final int DATA_MAX_SIDE = BASE_DATA_COUNT + 15;
+    public static final int DATA_COUNT = BASE_DATA_COUNT + 16;
 
     public static final int FLAG_RUNNING = 1;
     public static final int FLAG_FLUIDS = 2;
@@ -116,6 +125,16 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     private boolean done;
     private boolean removeFluids;
     private final RigFilter filter = new RigFilter();
+    /** The player who placed the Rig: it mines in their name. Null when no player placed it. */
+    @Nullable
+    private java.util.UUID ownerId;
+    private String ownerName = "";
+    /** Blocks a protection refused in this sweep (shown, never retried before the next Start). */
+    private int refused;
+    // This wake's breaker and protected mods (not saved).
+    @Nullable
+    private net.minecraft.server.level.ServerPlayer breaker;
+    private java.util.Set<String> protectedMods = java.util.Set.of();
     /**
      * Blocks the players brought into the filter window (from the inventory
      * or a recipe viewer), newest first: each heads the window's tree with its
@@ -157,6 +176,12 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         return zone;
     }
 
+    /** The longest side a zone may have on this server (server config). */
+    public int maxSide() {
+        return io.lakio.krios.core.config.KriosConfig.get(level != null ? level.getServer() : null,
+                io.lakio.krios.industry.IndustryConfig.RIG_MAX_SIDE);
+    }
+
     /** The zone as extents behind the machine, what the zone map draws. */
     public MiningZone.Extents extents() {
         return zone().extents(worldPosition, zoneDirection());
@@ -174,7 +199,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         if (level == null) {
             return false;
         }
-        MiningZone.Extents extents = wanted.clamp(IndustryBalance.RIG_MAX_SIDE, level.getMinBuildHeight(),
+        MiningZone.Extents extents = wanted.clamp(maxSide(), level.getMinBuildHeight(),
                 level.getMaxBuildHeight() - 1);
         MiningZone next = MiningZone.of(worldPosition, zoneDirection(), extents);
         if (next.equals(zone())) {
@@ -219,7 +244,32 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         return new BoundingBox(z.minX(), z.minY(), z.minZ(), z.maxX(), z.maxY(), z.maxZ());
     }
 
+    // --- Owner ---
+
+    /** The player who placed the Rig becomes the one it mines for. */
+    public void setOwner(com.mojang.authlib.GameProfile profile) {
+        ownerId = profile.getId();
+        ownerName = profile.getName();
+        setChanged();
+        syncToClients();
+    }
+
+    /** The profile the Rig breaks blocks with: its owner's, or the Krios fake player's. */
+    public com.mojang.authlib.GameProfile breakerProfile() {
+        return ownerId != null ? new com.mojang.authlib.GameProfile(ownerId, ownerName) : Constants.FAKE_PLAYER_PROFILE;
+    }
+
+    /** The owner's name for the terminal; empty when no player placed the Rig. */
+    public String ownerName() {
+        return ownerId != null ? ownerName : "";
+    }
+
+    public int refused() {
+        return refused;
+    }
+
     private void resetProgress() {
+        refused = 0;
         done = false;
         sliceIndex = -1;
         cellIndex = 0;
@@ -335,6 +385,9 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         }
         List<MiningZone.Slice> all = slices();
         ItemStack[] tools = tools(level, work.yieldPoints);
+        breaker = null;
+        protectedMods = new java.util.HashSet<>(io.lakio.krios.core.config.KriosConfig.get(level.getServer(),
+                io.lakio.krios.industry.IndustryConfig.RIG_PROTECTED_MODS));
         int units = IndustryBalance.rigWakeUnits(work.budget, work.speedPoints);
         // Air costs no time: the reads are what bounds a wake then.
         int reads = 0;
@@ -452,7 +505,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         if (state.isAir()) {
             return 0;
         }
-        if (isProtected(level, pos, state)) {
+        if (isProtected(level, pos, state, protectedMods)) {
             return IndustryBalance.SKIP_TIME_UNITS;
         }
         FluidState fluid = state.getFluidState();
@@ -472,6 +525,12 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             // Under a filter the rest stays in place; sorting it out takes its 1/16.
             return IndustryBalance.SKIP_TIME_UNITS;
         }
+        ItemStack tool = toolFor(state, tools);
+        if (!mayBreak(level, pos, state, tool)) {
+            // A claim, spawn protection or the world border refused the owner: the block stays.
+            refused++;
+            return IndustryBalance.SKIP_TIME_UNITS;
+        }
         int energyCost = cost(level, IndustryBalance.mineEnergy(state.getDestroySpeed(level, pos)),
                 work.efficiencyPermille);
         if (energy.getStored() < energyCost) {
@@ -479,7 +538,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             return -1;
         }
         BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
-        List<ItemStack> drops = Block.getDrops(state, level, pos, blockEntity, null, toolFor(state, tools));
+        List<ItemStack> drops = Block.getDrops(state, level, pos, blockEntity, null, tool);
         if (!stow(drops, true)) {
             work.blocked = true;
             return -1;
@@ -503,9 +562,27 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
      * like any other (user, first play test).
      */
     public static boolean isProtected(Level level, BlockPos pos, BlockState state) {
+        return isProtected(level, pos, state, java.util.Set.of());
+    }
+
+    /** As above, plus the blocks of the mods the server config protects, by mod id. */
+    public static boolean isProtected(Level level, BlockPos pos, BlockState state, java.util.Set<String> mods) {
         return state.getDestroySpeed(level, pos) < 0
                 || state.is(PROTECTED)
-                || isKriosInfrastructure(state);
+                || isKriosInfrastructure(state)
+                || !mods.isEmpty() && mods.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
+    }
+
+    /**
+     * Whether the owner may break this block: asked through a fake player
+     * carrying their profile and holding the tool, once per block.
+     */
+    private boolean mayBreak(ServerLevel level, BlockPos pos, BlockState state, ItemStack tool) {
+        if (breaker == null) {
+            breaker = io.lakio.krios.industry.platform.IndustryServices.FAKE_PLAYERS.get(level, breakerProfile());
+        }
+        breaker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        return io.lakio.krios.industry.platform.IndustryServices.FAKE_PLAYERS.mayBreak(level, pos, state, breaker);
     }
 
     private static boolean isKriosInfrastructure(BlockState state) {
@@ -625,6 +702,8 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             case 8 -> z.maxY();
             case 12 -> loadedChunks();
             case 13 -> filter.size();
+            case 14 -> refused;
+            case 15 -> maxSide();
             default -> super.machineData(index);
         };
     }
@@ -639,6 +718,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         }
         filter.save(tag);
         saveSamples(tag);
+        saveOwner(tag);
         return tag;
     }
 
@@ -654,6 +734,8 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         tag.putBoolean("RemoveFluids", removeFluids);
         filter.save(tag);
         saveSamples(tag);
+        saveOwner(tag);
+        tag.putInt("Refused", refused);
         tag.putInt("Slice", sliceIndex);
         tag.putInt("LayerY", layerY);
         tag.putInt("Cell", cellIndex);
@@ -677,6 +759,9 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         done = tag.getBoolean("Done");
         removeFluids = tag.getBoolean("RemoveFluids");
         filter.load(tag);
+        ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        ownerName = tag.getString("OwnerName");
+        refused = tag.getInt("Refused");
         samples.clear();
         for (net.minecraft.nbt.Tag entry : tag.getList("FilterSamples", net.minecraft.nbt.Tag.TAG_STRING)) {
             net.minecraft.resources.ResourceLocation key = net.minecraft.resources.ResourceLocation.tryParse(
@@ -694,6 +779,13 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         CompoundTag mined = tag.getCompound("Mined");
         for (String key : mined.getAllKeys()) {
             minedCounts.put(key, mined.getInt(key));
+        }
+    }
+
+    private void saveOwner(CompoundTag tag) {
+        if (ownerId != null) {
+            tag.putUUID("Owner", ownerId);
+            tag.putString("OwnerName", ownerName);
         }
     }
 

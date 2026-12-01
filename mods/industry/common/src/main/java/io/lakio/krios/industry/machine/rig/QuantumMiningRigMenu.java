@@ -93,6 +93,16 @@ public class QuantumMiningRigMenu extends ZoneMachineMenu {
         return data(QuantumMiningRigBlockEntity.DATA_CHUNKS_LOADED);
     }
 
+    /** Blocks a protection refused in this sweep. */
+    public int refused() {
+        return data(QuantumMiningRigBlockEntity.DATA_REFUSED);
+    }
+
+    /** The longest side a zone may have on this server (its config). */
+    public int maxSide() {
+        return Math.max(1, data(QuantumMiningRigBlockEntity.DATA_MAX_SIDE));
+    }
+
     /** Entries checked in the filter (0: the Rig mines everything). */
     public int filterSize() {
         return data(QuantumMiningRigBlockEntity.DATA_FILTER_SIZE);

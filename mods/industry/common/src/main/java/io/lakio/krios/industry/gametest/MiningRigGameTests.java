@@ -63,7 +63,50 @@ public final class MiningRigGameTests {
                 new TestFunction(BATCH, "mining_rig_pauses_on_a_filter_edit", CoreGameTests.ARENA, 100, 0L, true,
                         MiningRigGameTests::pausesOnAFilterEdit),
                 new TestFunction(BATCH, "mining_rig_keeps_a_list_of_brought_in_blocks", CoreGameTests.ARENA, 100, 0L,
-                        true, MiningRigGameTests::keepsAListOfBroughtInBlocks));
+                        true, MiningRigGameTests::keepsAListOfBroughtInBlocks),
+                new TestFunction(BATCH, "mining_rig_mines_for_the_player_who_placed_it", CoreGameTests.ARENA, 100,
+                        0L, true, MiningRigGameTests::minesForThePlayerWhoPlacedIt),
+                new TestFunction(BATCH, "mining_rig_never_mines_a_protected_mod", CoreGameTests.ARENA, 20, 0L, true,
+                        MiningRigGameTests::neverMinesAProtectedMod));
+    }
+
+    /**
+     * The player who places the Rig is the one it mines for (claims, spawn
+     * protection); the owner survives a save. Placed by no player, it mines
+     * in the name of Krios's own fake player.
+     */
+    private static void minesForThePlayerWhoPlacedIt(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE);
+        helper.assertValueEqual(rig.breakerProfile(), io.lakio.krios.industry.Constants.FAKE_PLAYER_PROFILE,
+                "the breaker of a Rig no player placed");
+        net.minecraft.world.entity.player.Player player =
+                helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        BlockPos at = helper.absolutePos(RIG);
+        rig.getBlockState().getBlock().setPlacedBy(helper.getLevel(), at, rig.getBlockState(), player,
+                new ItemStack(ModBlocks.QUANTUM_MINING_RIG.get()));
+        helper.assertValueEqual(rig.breakerProfile().getId(), player.getUUID(), "the breaker's id");
+        helper.assertValueEqual(rig.ownerName(), player.getGameProfile().getName(), "the owner's name");
+        net.minecraft.nbt.CompoundTag saved = rig.saveWithoutMetadata(helper.getLevel().registryAccess());
+        QuantumMiningRigBlockEntity copy = new QuantumMiningRigBlockEntity(at, rig.getBlockState());
+        copy.loadCustomOnly(saved, helper.getLevel().registryAccess());
+        helper.assertValueEqual(copy.breakerProfile().getId(), player.getUUID(), "the breaker's id read back");
+        helper.succeed();
+    }
+
+    /** A mod the server config protects: none of its blocks is mined, the others are. */
+    private static void neverMinesAProtectedMod(GameTestHelper helper) {
+        BlockPos at = helper.absolutePos(ZONE);
+        net.minecraft.world.level.block.state.BlockState stone = Blocks.STONE.defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState ore =
+                io.lakio.krios.core.registry.ModBlocks.NEURITE_ORE.get().defaultBlockState();
+        java.util.Set<String> mods = java.util.Set.of("krios_core");
+        helper.assertTrue(QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, ore, mods),
+                "a block of a protected mod is minable");
+        helper.assertTrue(!QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, stone, mods),
+                "a block of another mod is protected");
+        helper.assertTrue(!QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, ore, java.util.Set.of()),
+                "an ore is protected with no mod listed");
+        helper.succeed();
     }
 
     private static int sampleButton(int op, net.minecraft.world.level.block.Block block) {

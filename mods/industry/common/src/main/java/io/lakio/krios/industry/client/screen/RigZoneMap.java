@@ -9,7 +9,6 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 import io.lakio.krios.core.client.screen.KriosTerminalScreen;
-import io.lakio.krios.industry.IndustryBalance;
 import io.lakio.krios.industry.machine.rig.MiningZone;
 import io.lakio.krios.industry.machine.rig.QuantumMiningRigBlockEntity;
 import io.lakio.krios.industry.machine.rig.QuantumMiningRigMenu;
@@ -279,7 +278,7 @@ final class RigZoneMap {
         int step = side.getStepX() + side.getStepZ();
         int machineCoord = side.getAxis() == Direction.Axis.X ? machine.getX() : machine.getZ();
         int reach = (row - machineCoord) * step;
-        int max = IndustryBalance.RIG_MAX_SIDE;
+        int max = menu.maxSide();
         MiningZone.Extents e = edit;
         MiningZone.Extents next = switch (grab) {
             case DEPTH -> new MiningZone.Extents(e.left(), e.right(), Mth.clamp(reach, 1, max), e.bottom(), e.top());
@@ -507,7 +506,7 @@ final class RigZoneMap {
         int text = 0xFFE8EAF0;
         int amber = 0xFFFFB03A;
         MiningZone zone = zone();
-        gui.drawString(font, Component.translatable("gui.krios_industry.zone_map.max_side", IndustryBalance.RIG_MAX_SIDE),
+        gui.drawString(font, Component.translatable("gui.krios_industry.zone_map.max_side", menu.maxSide()),
                 x, y + 26, dim, false);
         gui.drawString(font, Component.translatable("gui.krios_industry.zone_map.size", zone.sizeX(), zone.sizeZ(),
                 zone.layers()), x, y + 37, text, false);

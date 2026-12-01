@@ -16,6 +16,7 @@ public class CommonClass {
     // Shared bootstrap invoked by each loader entry point. Registration order
     // matters: blocks before items (BlockItems), items before tabs (tab icon).
     public static void init() {
+        IndustryConfig.init();
         ModDataComponents.init();
         ModBlocks.init();
         ModItems.init();
