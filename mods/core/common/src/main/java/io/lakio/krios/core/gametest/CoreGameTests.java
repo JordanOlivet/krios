@@ -45,7 +45,41 @@ public class CoreGameTests {
                 new TestFunction(BATCH, "koios_shell_breaks", ARENA, 100, 0L, true, CoreGameTests::shellBreaks),
                 new TestFunction(BATCH, "koios_core_placed_last_forms", ARENA, 100, 0L, true, CoreGameTests::corePlacedLastForms),
                 new TestFunction(BATCH, "metal_dusts_smelt_into_their_ingots", ARENA, 20, 0L, true,
-                        CoreGameTests::metalDustsSmeltIntoTheirIngots));
+                        CoreGameTests::metalDustsSmeltIntoTheirIngots),
+                new TestFunction(BATCH, "krios_ores_carry_the_common_ore_tags", ARENA, 20, 0L, true,
+                        CoreGameTests::kriosOresCarryTheCommonOreTags));
+    }
+
+    private static net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> blockTag(String path) {
+        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", path));
+    }
+
+    private static net.minecraft.tags.TagKey<Item> itemTag(String path) {
+        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", path));
+    }
+
+    /**
+     * Krios's ores carry the common ore tags, as blocks and as items: c:ores
+     * and their own c:ores/<ore>, where they lie (stone or deepslate) and how
+     * much they drop. Other mods' miners and filters find them by these.
+     */
+    private static void kriosOresCarryTheCommonOreTags(GameTestHelper helper) {
+        Map<net.minecraft.world.level.block.Block, String[]> ores = Map.of(
+                ModBlocks.CHRONITE_ORE.get(), new String[] {"ores/chronite", "ores_in_ground/stone"},
+                ModBlocks.DEEPSLATE_CHRONITE_ORE.get(), new String[] {"ores/chronite", "ores_in_ground/deepslate"},
+                ModBlocks.NEURITE_ORE.get(), new String[] {"ores/neurite", "ores_in_ground/stone"},
+                ModBlocks.DEEPSLATE_NEURITE_ORE.get(), new String[] {"ores/neurite", "ores_in_ground/deepslate"});
+        ores.forEach((ore, own) -> {
+            String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ore).toString();
+            ItemStack item = new ItemStack(ore);
+            for (String path : new String[] {"ores", own[0], own[1], "ore_rates/singular"}) {
+                helper.assertTrue(ore.defaultBlockState().is(blockTag(path)), name + " is not in block tag c:" + path);
+                helper.assertTrue(item.is(itemTag(path)), name + " is not in item tag c:" + path);
+            }
+        });
+        helper.succeed();
     }
 
     /** Each dust of a vanilla metal (ADR-037) smelts and blasts into that metal's ingot. */
