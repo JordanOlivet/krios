@@ -50,7 +50,63 @@ public final class KoiosCommand {
                             .executes(context -> configSet(context.getSource(), key,
                                     DoubleArgumentType.getDouble(context, "value")))));
         }
+        // The settings the mods declared: a whole number in its range, or a list of names.
+        for (KriosConfig.IntSetting setting : KriosConfig.intSettings()) {
+            config.then(Commands.literal(setting.id())
+                    .executes(context -> settingShow(context.getSource(), setting.id()))
+                    .then(Commands.argument("value", IntegerArgumentType.integer(setting.min(), setting.max()))
+                            .executes(context -> {
+                                KriosConfig.set(context.getSource().getServer(), setting,
+                                        IntegerArgumentType.getInteger(context, "value"));
+                                return settingSet(context.getSource(), setting.id());
+                            })));
+        }
+        for (KriosConfig.ListSetting setting : KriosConfig.listSettings()) {
+            config.then(Commands.literal(setting.id())
+                    .executes(context -> settingShow(context.getSource(), setting.id()))
+                    .then(Commands.literal("none")
+                            .executes(context -> {
+                                KriosConfig.set(context.getSource().getServer(), setting, java.util.List.of());
+                                return settingSet(context.getSource(), setting.id());
+                            }))
+                    .then(Commands.argument("names", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                            .executes(context -> {
+                                KriosConfig.set(context.getSource().getServer(), setting, KriosConfig.parseList(
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(context, "names")));
+                                return settingSet(context.getSource(), setting.id());
+                            })));
+        }
         return config;
+    }
+
+    /** A declared setting's value as text: the number, or the names (or "none"). */
+    private static String settingValue(CommandSourceStack source, String id) {
+        for (KriosConfig.IntSetting setting : KriosConfig.intSettings()) {
+            if (setting.id().equals(id)) {
+                return Integer.toString(KriosConfig.get(source.getServer(), setting));
+            }
+        }
+        for (KriosConfig.ListSetting setting : KriosConfig.listSettings()) {
+            if (setting.id().equals(id)) {
+                java.util.List<String> names = KriosConfig.get(source.getServer(), setting);
+                return names.isEmpty() ? "none" : String.join(",", names);
+            }
+        }
+        return "?";
+    }
+
+    private static int settingShow(CommandSourceStack source, String id) {
+        String value = settingValue(source, id);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.krios_core.koios.config_setting", id, value), false);
+        return 1;
+    }
+
+    private static int settingSet(CommandSourceStack source, String id) {
+        String value = settingValue(source, id);
+        source.sendSuccess(() -> Component.translatable(
+                "commands.krios_core.koios.config_setting_set", id, value), true);
+        return 1;
     }
 
     /** Fresh builder per call: registered under the root and as the alias. */
@@ -85,6 +141,14 @@ public final class KoiosCommand {
             String value = Double.toString(KriosConfig.value(source.getServer(), key));
             source.sendSuccess(() -> Component.translatable(
                     "commands.krios_core.koios.config_line", key.id(), value), false);
+        }
+        if (only == null) {
+            for (KriosConfig.IntSetting setting : KriosConfig.intSettings()) {
+                settingShow(source, setting.id());
+            }
+            for (KriosConfig.ListSetting setting : KriosConfig.listSettings()) {
+                settingShow(source, setting.id());
+            }
         }
         return 1;
     }

@@ -25,4 +25,24 @@ class KriosConfigTest {
             assertEquals(KriosConfig.DEFAULT_PERMILLE, KriosConfig.permille(null, key), key.id());
         }
     }
+
+    @Test
+    void aListIsReadTrimmedLowerCasedWithoutBlanksOrRepeats() {
+        assertEquals(java.util.List.of("create", "mekanism", "ae2"),
+                KriosConfig.parseList(" Create, mekanism,, ae2 ,create,"));
+        assertEquals(java.util.List.of(), KriosConfig.parseList(""));
+        assertEquals(java.util.List.of(), KriosConfig.parseList(" , ,"));
+    }
+
+    @Test
+    void declaredSettingsAnswerTheirDefaultWithNoServerAndTakeNoIdTwice() {
+        KriosConfig.IntSetting size = KriosConfig.registerInt("test_size", 256, 16, 1024);
+        KriosConfig.ListSetting mods = KriosConfig.registerList("test_mods");
+        assertEquals(256, KriosConfig.get(null, size));
+        assertEquals(java.util.List.of(), KriosConfig.get(null, mods));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> KriosConfig.registerList("test_size"));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> KriosConfig.registerInt("energy_cost", 1, 0, 2));
+    }
 }

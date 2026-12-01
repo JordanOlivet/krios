@@ -590,6 +590,14 @@ Settled at build, to judge in play:
 - **Editing the filter pauses the Rig**, as a new zone does; the next Start sweeps from the top. Under a filter, the rest stays in place and costs a skipped cell's 1/16 of the time; fluids keep their own option.
 - **No custom packet**: a block travels as its registry id (chunk data already relies on it matching), a tag as its rank among the block tags sorted by name (the client holds the server's tags); the server checks every index. The filter and the list come back in the Rig's update tag, and are saved by name, an unknown name (a removed mod) dropped.
 
+**Fourth build: protection and server config (PR 4, 2026-12-01)**
+
+- **In the owner's name**: the Rig keeps the profile of the player who places it, and asks before every block through a fake player carrying it (`IFakePlayers.mayBreak`): the world's rules (spawn protection, the world border), then the loader's break event claim mods veto (NeoForge's `BlockEvent.BreakEvent`, Fabric's `PlayerBlockBreakEvents.BEFORE`), the fake player holding the tool. A Rig no player placed (a command, a machine) mines in the name of Krios's own fake player, which a claim refuses as any stranger.
+- **A refused block stays**, costs a skipped cell's 1/16, and is counted; the terminal shows the count in amber at the end of the fluids row, with a tooltip, and the Start tooltip names who the Rig mines for. It is not tried again before the next Start (each Start sweeps from the top).
+- **The cost, measured** (a GameTest probe, removed after): 156 ns a block on NeoForge, 195 ns on Fabric, beside about 2,700 ns to set a block alone, so under 7 % of the removal before the drops. Kept.
+- **Checked end to end** on a dedicated NeoForge server: a Rig at the spawn under spawn protection had all 768 of its grass and dirt refused and left in place; the same Rig 200 blocks away mined them.
+- **Server config** (ADR-041): `rig_max_side` (256, from 16 to 1024; the zone map reads it from the menu) and `rig_protected_mods` (mod ids, empty as shipped).
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.

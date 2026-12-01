@@ -291,6 +291,8 @@ state
 #expect state krios.voice gui.krios_industry.voice.quantum_mining_rig.waiting_order
 #expect state krios.zone 16x16 y-64..200
 #expect state krios.chunksLoaded 4
+#expect state krios.maxSide 256
+#expect state krios.refused 0
 screenshot 13b-quantum-mining-rig
 krios press start
 wait ticks 30

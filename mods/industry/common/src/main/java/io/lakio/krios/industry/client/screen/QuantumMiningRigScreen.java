@@ -140,6 +140,11 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         }
         gui.drawString(font, Component.translatable("gui.krios_industry.rig.fluids"), x + BTN + 4, y + 1,
                 fluids ? COLOR_TEXT : COLOR_TEXT_DIM, false);
+        // Blocks a protection refused in this sweep, in amber at the end of the row.
+        if (menu.refused() > 0) {
+            Component refused = refusedLabel();
+            gui.drawString(font, refused, right - font.width(refused), y + 1, 0xFF000000 | COLOR_ENERGY, false);
+        }
         // Start / Pause, the last action, right above the voice line.
         drawButton(gui, leftPos + START_X, topPos + START_Y, START_W, true);
         gui.fill(leftPos + START_X + 1, topPos + START_Y + 1, leftPos + START_X + START_W - 1,
@@ -149,7 +154,30 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     }
 
     private boolean fluidsHit(double mouseX, double mouseY) {
-        return hit(mouseX, mouseY, LEFT, FLUIDS_Y, RIGHT - LEFT, BTN);
+        int width = BTN + 4 + font.width(Component.translatable("gui.krios_industry.rig.fluids"));
+        return hit(mouseX, mouseY, LEFT, FLUIDS_Y, width, BTN);
+    }
+
+    private Component refusedLabel() {
+        return Component.translatable("gui.krios_industry.rig.refused", menu.refused());
+    }
+
+    private boolean refusedHit(double mouseX, double mouseY) {
+        if (menu.refused() <= 0) {
+            return false;
+        }
+        int width = font.width(refusedLabel());
+        return hit(mouseX, mouseY, RIGHT - width, FLUIDS_Y, width, BTN);
+    }
+
+    /** Who the Rig mines for, from its update tag: the player who placed it, or Krios. */
+    private Component ownerLine() {
+        if (minecraft != null && minecraft.level != null
+                && minecraft.level.getBlockEntity(menu.machinePos()) instanceof QuantumMiningRigBlockEntity rig
+                && !rig.ownerName().isEmpty()) {
+            return Component.translatable("gui.krios_industry.rig.owner", rig.ownerName());
+        }
+        return Component.translatable("gui.krios_industry.rig.owner_none");
     }
 
     private boolean eyeHit(double mouseX, double mouseY) {
@@ -207,6 +235,10 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
                     mouseX, mouseY);
         } else if (eyeHit(mouseX, mouseY)) {
             renderEyeTooltip(gui, mouseX, mouseY);
+        } else if (refusedHit(mouseX, mouseY)) {
+            gui.renderComponentTooltip(font, List.of(refusedLabel(),
+                    Component.translatable("gui.krios_industry.rig.refused_hint").withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         } else if (fluidsHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(
                     Component.translatable(menu.removeFluids() ? "gui.krios_industry.rig.fluids_on"
@@ -215,7 +247,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
                     mouseX, mouseY);
         } else if (startHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(startLabel(),
-                    Component.translatable("gui.krios_industry.rig.start_hint").withStyle(ChatFormatting.GRAY)),
+                    Component.translatable("gui.krios_industry.rig.start_hint").withStyle(ChatFormatting.GRAY),
+                    ownerLine().copy().withStyle(ChatFormatting.GRAY)),
                     mouseX, mouseY);
         }
     }
@@ -383,6 +416,9 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         out.put("chunksLoaded", menu.chunksLoaded());
         out.put("zonemap", zoneMap.readout());
         out.put("filterSize", menu.filterSize());
+        out.put("refused", menu.refused());
+        out.put("maxSide", menu.maxSide());
+        out.put("owner", ownerLine().getString());
         out.put("filter", filterWindow.readout());
         return out;
     }

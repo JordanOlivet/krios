@@ -6,7 +6,9 @@ import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
 
 import net.minecraft.server.MinecraftServer;
@@ -25,6 +27,11 @@ import org.jetbrains.annotations.Nullable;
  * (client-side call, unreadable file) every key answers its default. The file
  * is written on first load, so it materializes as soon as a world uses any
  * configurable value.
+ *
+ * <p>Beside the multipliers, a Krios mod declares its own settings at
+ * startup, before any world loads: a whole number in a range
+ * ({@link #registerInt}) or a list of names ({@link #registerList}, comma
+ * separated in the file). They live in the same file and the same command.
  */
 public final class KriosConfig {
 
@@ -56,6 +63,111 @@ public final class KriosConfig {
     // MinecraftServer, so a mismatch (or a collected reference) reloads.
     private static WeakReference<MinecraftServer> owner = new WeakReference<>(null);
     private static final int[] values = defaults();
+
+    /** A whole-number setting a mod declared; its value lives in {@link #intValues}. */
+    public record IntSetting(String id, int defaultValue, int min, int max, int index) {
+    }
+
+    /** A list-of-names setting a mod declared; its value lives in {@link #listValues}. */
+    public record ListSetting(String id, int index) {
+    }
+
+    private static final List<IntSetting> INT_SETTINGS = new ArrayList<>();
+    private static final List<ListSetting> LIST_SETTINGS = new ArrayList<>();
+    private static final List<Integer> intValues = new ArrayList<>();
+    private static final List<List<String>> listValues = new ArrayList<>();
+
+    /** Declares a whole-number setting (at mod init). Its id must not be taken. */
+    public static synchronized IntSetting registerInt(String id, int defaultValue, int min, int max) {
+        checkFree(id);
+        IntSetting setting = new IntSetting(id, defaultValue, min, max, INT_SETTINGS.size());
+        INT_SETTINGS.add(setting);
+        intValues.add(defaultValue);
+        owner = new WeakReference<>(null);
+        return setting;
+    }
+
+    /** Declares a list-of-names setting, empty by default (at mod init). Its id must not be taken. */
+    public static synchronized ListSetting registerList(String id) {
+        checkFree(id);
+        ListSetting setting = new ListSetting(id, LIST_SETTINGS.size());
+        LIST_SETTINGS.add(setting);
+        listValues.add(List.of());
+        owner = new WeakReference<>(null);
+        return setting;
+    }
+
+    private static void checkFree(String id) {
+        for (Key key : KEYS) {
+            if (key.id().equals(id)) {
+                throw new IllegalArgumentException("config id taken: " + id);
+            }
+        }
+        if (INT_SETTINGS.stream().anyMatch(s -> s.id().equals(id))
+                || LIST_SETTINGS.stream().anyMatch(s -> s.id().equals(id))) {
+            throw new IllegalArgumentException("config id taken: " + id);
+        }
+    }
+
+    public static List<IntSetting> intSettings() {
+        return List.copyOf(INT_SETTINGS);
+    }
+
+    public static List<ListSetting> listSettings() {
+        return List.copyOf(LIST_SETTINGS);
+    }
+
+    /** A whole-number setting's value; its default without a server. */
+    public static int get(@Nullable MinecraftServer server, IntSetting setting) {
+        if (server == null) {
+            return setting.defaultValue();
+        }
+        if (owner.get() != server) {
+            load(server);
+        }
+        return intValues.get(setting.index());
+    }
+
+    /** A list setting's names (immutable); empty without a server. */
+    public static List<String> get(@Nullable MinecraftServer server, ListSetting setting) {
+        if (server == null) {
+            return List.of();
+        }
+        if (owner.get() != server) {
+            load(server);
+        }
+        return listValues.get(setting.index());
+    }
+
+    /** Sets (clamped), applies live and persists a whole-number setting. */
+    public static void set(MinecraftServer server, IntSetting setting, int value) {
+        get(server, setting);
+        intValues.set(setting.index(), Math.max(setting.min(), Math.min(setting.max(), value)));
+        save(server);
+    }
+
+    /** Sets, applies live and persists a list setting (names trimmed, blanks dropped). */
+    public static void set(MinecraftServer server, ListSetting setting, List<String> names) {
+        get(server, setting);
+        listValues.set(setting.index(), cleanList(names));
+        save(server);
+    }
+
+    /** The names of a comma-separated list, trimmed, lower case, blanks and repeats dropped. */
+    public static List<String> parseList(String raw) {
+        return cleanList(Arrays.asList(raw.split(",")));
+    }
+
+    private static List<String> cleanList(List<String> names) {
+        List<String> out = new ArrayList<>();
+        for (String name : names) {
+            String clean = name.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!clean.isEmpty() && !out.contains(clean)) {
+                out.add(clean);
+            }
+        }
+        return List.copyOf(out);
+    }
 
     private KriosConfig() {
     }
@@ -90,8 +202,15 @@ public final class KriosConfig {
 
     private static void load(MinecraftServer server) {
         System.arraycopy(defaults(), 0, values, 0, values.length);
+        for (IntSetting setting : INT_SETTINGS) {
+            intValues.set(setting.index(), setting.defaultValue());
+        }
+        for (ListSetting setting : LIST_SETTINGS) {
+            listValues.set(setting.index(), List.of());
+        }
         Path file = file(server);
         boolean present = Files.exists(file);
+        boolean complete = true;
         if (present) {
             Properties props = new Properties();
             try (InputStream in = Files.newInputStream(file)) {
@@ -108,9 +227,30 @@ public final class KriosConfig {
                     }
                 }
             }
+            for (IntSetting setting : INT_SETTINGS) {
+                String raw = props.getProperty(setting.id());
+                if (raw == null) {
+                    complete = false;
+                    continue;
+                }
+                try {
+                    intValues.set(setting.index(),
+                            Math.max(setting.min(), Math.min(setting.max(), Integer.parseInt(raw.trim()))));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            for (ListSetting setting : LIST_SETTINGS) {
+                String raw = props.getProperty(setting.id());
+                if (raw == null) {
+                    complete = false;
+                    continue;
+                }
+                listValues.set(setting.index(), parseList(raw));
+            }
         }
         owner = new WeakReference<>(server);
-        if (!present) {
+        // A missing file, or one written before a mod declared its settings, gets them.
+        if (!present || !complete) {
             save(server);
         }
     }
@@ -120,13 +260,19 @@ public final class KriosConfig {
         for (Key key : KEYS) {
             props.setProperty(key.id(), Double.toString(values[key.ordinal()] / 1000.0));
         }
+        for (IntSetting setting : INT_SETTINGS) {
+            props.setProperty(setting.id(), Integer.toString(intValues.get(setting.index())));
+        }
+        for (ListSetting setting : LIST_SETTINGS) {
+            props.setProperty(setting.id(), String.join(",", listValues.get(setting.index())));
+        }
         Path file = file(server);
         try {
             Files.createDirectories(file.getParent());
             try (OutputStream out = Files.newOutputStream(file)) {
-                props.store(out, "Krios difficulty multipliers ("
-                        + MIN_VALUE + "-" + MAX_VALUE + ", 1.0 = default); "
-                        + "editable in game with /krios_core config");
+                props.store(out, "Krios server config: difficulty multipliers ("
+                        + MIN_VALUE + "-" + MAX_VALUE + ", 1.0 = default) and the mods' settings "
+                        + "(lists comma separated); editable in game with /krios_core config");
             }
         } catch (IOException ignored) {
         }
