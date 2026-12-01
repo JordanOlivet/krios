@@ -33,6 +33,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     private static final int BAR_Y = 35;
     private static final int BAR_H = 6;
     private static final int FLUIDS_Y = 47;
+    /** Room at the end of the bar for the percentage ("100 %"). */
+    private static final int PERCENT_W = 30;
     private static final int START_W = RIGHT - LEFT;
     private static final int START_H = 14;
     private static final int START_X = LEFT;
@@ -106,14 +108,16 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     protected void renderWork(GuiGraphics gui) {
         int x = leftPos + LEFT;
         int right = leftPos + RIGHT;
-        // Progress line: chunk n of N and the layer, the percentage on the right.
+        // Progress line: chunk n of N and the layer over the whole width (a deep layer
+        // and two-digit chunks fill it), the percentage at the end of the bar below.
         gui.drawString(font, progressLine(), x, topPos + PROGRESS_Y, COLOR_TEXT, false);
         String percent = menu.progressPermille() / 10 + " %";
-        gui.drawString(font, percent, right - font.width(percent), topPos + PROGRESS_Y, COLOR_TEXT_DIM, false);
+        int barRight = right - PERCENT_W;
+        gui.drawString(font, percent, right - font.width(percent), topPos + BAR_Y - 1, COLOR_TEXT_DIM, false);
         int y = topPos + BAR_Y;
-        gui.fill(x - 1, y - 1, right + 1, y + BAR_H + 1, 0xFF0C0E13);
-        gui.fill(x, y, right, y + BAR_H, 0xFF262B35);
-        int fill = (RIGHT - LEFT) * Math.min(1000, menu.progressPermille()) / 1000;
+        gui.fill(x - 1, y - 1, barRight + 1, y + BAR_H + 1, 0xFF0C0E13);
+        gui.fill(x, y, barRight, y + BAR_H, 0xFF262B35);
+        int fill = (RIGHT - LEFT - PERCENT_W) * Math.min(1000, menu.progressPermille()) / 1000;
         if (fill > 0) {
             gui.fill(x, y, x + fill, y + BAR_H, 0xFF31D8FF);
             gui.fill(x + fill - 1, y, x + fill, y + BAR_H, 0xFF9FF0FF);

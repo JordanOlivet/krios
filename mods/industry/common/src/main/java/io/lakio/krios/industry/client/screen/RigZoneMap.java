@@ -333,7 +333,8 @@ final class RigZoneMap {
         int x = panelX(screenW);
         int y = panelY(screenH);
         gui.pose().pushPose();
-        gui.pose().translate(0, 0, 300);
+        // Above the slots' count text (100 for the slot, 200 for its decorations: z 300), drawn last.
+        gui.pose().translate(0, 0, 400);
 
         gui.fill(0, 0, screenW, screenH, 0xB0000000);
         gui.fill(x - 2, y - 2, x + W + 2, y + H + 2, 0xFF0A6E87);
@@ -450,15 +451,16 @@ final class RigZoneMap {
             gui.fill(at[0] - h, at[1] - h, at[0] + h + 1, at[1] + h + 1, 0xFF10141B);
             gui.fill(at[0] - h + 1, at[1] - h + 1, at[0] + h, at[1] + h, grab == handle ? 0xFFFFFFFF : 0xFF9FF0FF);
         }
-        // The two sizes, each beside a side away from the machine (its marker stays clear).
+        // The two sizes, each outside a side away from the machine (its marker stays clear), at
+        // the side's start rather than its middle, where the handles are.
         Direction fixed = back.getOpposite();
         String across = Integer.toString(zone.sizeX());
         String down = Integer.toString(zone.sizeZ());
         int acrossY = fixed == Direction.NORTH ? Math.min(my + MAP - 9, z1 + 2) : Math.max(my + 1, z0 - 10);
         int downX = fixed == Direction.WEST ? Math.min(mx + MAP - font.width(down) - 1, x1 + 3)
                 : Math.max(mx + 1, x0 - font.width(down) - 3);
-        gui.drawString(font, across, (x0 + x1) / 2 - font.width(across) / 2, acrossY, 0xFF9FF0FF, false);
-        gui.drawString(font, down, downX, (z0 + z1) / 2 - 4, 0xFF9FF0FF, false);
+        gui.drawString(font, across, Math.max(mx + 1, x0 + 1), acrossY, 0xFF9FF0FF, false);
+        gui.drawString(font, down, downX, Math.max(my + 1, z0 + 2), 0xFF9FF0FF, false);
 
         // The Rig, and the player turned the way they look.
         marker(gui, sx(screenW, machine.getX() + 0.5), sz(screenH, machine.getZ() + 0.5), 5, 0xFF7A4F12, 0xFFFFB03A);
