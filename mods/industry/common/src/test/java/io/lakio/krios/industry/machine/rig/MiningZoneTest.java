@@ -106,6 +106,28 @@ class MiningZoneTest {
     }
 
     @Test
+    void filterButtonsCarryTheirOperationAndIndex() {
+        Set<Integer> ids = new HashSet<>();
+        int[] indexes = {0, 1, 1234, (1 << 20) - 1};
+        for (int op = RigFilter.OP_ADD_BLOCK; op <= RigFilter.OP_REMOVE_TAG; op++) {
+            for (int index : indexes) {
+                int id = RigFilter.encode(op, index);
+                assertTrue(RigFilter.isButton(id));
+                assertEquals(op, RigFilter.op(id));
+                assertEquals(index, RigFilter.index(id));
+                assertTrue(ids.add(id));
+                // Clear of the zone map's fields and of the machine's own buttons.
+                assertFalse(ZoneEditButtons.isField(id));
+            }
+        }
+        assertFalse(RigFilter.isButton(QuantumMiningRigBlockEntity.BUTTON_FILTER_CLEAR));
+        assertFalse(RigFilter.isButton(ZoneEditButtons.encode(ZoneEditButtons.FIELD_TOP, 4095)));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> RigFilter.encode(RigFilter.OP_ADD_TAG, 1 << 20));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> RigFilter.encode(7, 0));
+    }
+
+    @Test
     void slicesCoverEveryCellOnceAndStayInsideTheirChunk() {
         // 20 x 18 cells straddling four chunks on each axis border.
         MiningZone zone = new MiningZone(-6, 0, 10, 13, 2, 27);

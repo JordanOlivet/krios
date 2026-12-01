@@ -59,7 +59,9 @@ import org.jetbrains.annotations.Nullable;
  * </ul>
  *
  * The zone starts as one chunk behind the machine; the zone map draws
- * another behind it ({@link #applyZone}), which pauses the Rig.
+ * another behind it ({@link #applyZone}), which pauses the Rig. The filter
+ * ({@link RigFilter}) names what to mine; the rest stays in place, a
+ * skipped cell's 1/16 of the time. Editing it pauses the Rig too.
  */
 public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
 
@@ -74,6 +76,8 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     public static final int BUTTON_FLUIDS = 121;
     /** Applies the zone fields received since the last apply ({@link ZoneEditButtons}). */
     public static final int BUTTON_ZONE_APPLY = 122;
+    /** Unchecks every entry of the filter; one entry travels as a {@link RigFilter} button. */
+    public static final int BUTTON_FILTER_CLEAR = 123;
 
     // Machine data after the shared block.
     public static final int DATA_FLAGS = BASE_DATA_COUNT;
@@ -89,7 +93,8 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     public static final int DATA_RIGHT = BASE_DATA_COUNT + 10;
     public static final int DATA_DEPTH = BASE_DATA_COUNT + 11;
     public static final int DATA_CHUNKS_LOADED = BASE_DATA_COUNT + 12;
-    public static final int DATA_COUNT = BASE_DATA_COUNT + 13;
+    public static final int DATA_FILTER_SIZE = BASE_DATA_COUNT + 13;
+    public static final int DATA_COUNT = BASE_DATA_COUNT + 14;
 
     public static final int FLAG_RUNNING = 1;
     public static final int FLAG_FLUIDS = 2;
@@ -110,6 +115,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     private boolean started;
     private boolean done;
     private boolean removeFluids;
+    private final RigFilter filter = new RigFilter();
     /** Slice being mined, -1 when none is chosen yet. */
     private int sliceIndex = -1;
     private int layerY;
@@ -216,8 +222,34 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
 
     // --- Buttons ---
 
+    /** The filter as it stands (the terminal's Checked view reads it from the update tag). */
+    public RigFilter filter() {
+        return filter;
+    }
+
+    /** A filter edit: progress restarts from the top and the Rig pauses, as for a new zone. */
+    private void filterChanged() {
+        running = false;
+        resetProgress();
+        setChanged();
+        syncToClients();
+    }
+
     @Override
     protected boolean handleMachineButton(int id) {
+        if (RigFilter.isButton(id)) {
+            if (filter.apply(id)) {
+                filterChanged();
+            }
+            return true;
+        }
+        if (id == BUTTON_FILTER_CLEAR) {
+            if (!filter.isEmpty()) {
+                filter.clear();
+                filterChanged();
+            }
+            return true;
+        }
         switch (id) {
             case BUTTON_START_PAUSE -> {
                 if (running) {
@@ -394,6 +426,10 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             return IndustryBalance.SKIP_TIME_UNITS;
         }
+        if (!filter.matches(state)) {
+            // Under a filter the rest stays in place; sorting it out takes its 1/16.
+            return IndustryBalance.SKIP_TIME_UNITS;
+        }
         int energyCost = cost(level, IndustryBalance.mineEnergy(state.getDestroySpeed(level, pos)),
                 work.efficiencyPermille);
         if (energy.getStored() < energyCost) {
@@ -546,6 +582,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             case 7 -> z.minY();
             case 8 -> z.maxY();
             case 12 -> loadedChunks();
+            case 13 -> filter.size();
             default -> super.machineData(index);
         };
     }
@@ -558,6 +595,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         if (zone != null) {
             zone.save(tag);
         }
+        filter.save(tag);
         return tag;
     }
 
@@ -571,6 +609,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         tag.putBoolean("Started", started);
         tag.putBoolean("Done", done);
         tag.putBoolean("RemoveFluids", removeFluids);
+        filter.save(tag);
         tag.putInt("Slice", sliceIndex);
         tag.putInt("LayerY", layerY);
         tag.putInt("Cell", cellIndex);
@@ -593,6 +632,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         started = tag.getBoolean("Started");
         done = tag.getBoolean("Done");
         removeFluids = tag.getBoolean("RemoveFluids");
+        filter.load(tag);
         sliceIndex = tag.contains("Slice") ? tag.getInt("Slice") : -1;
         layerY = tag.getInt("LayerY");
         cellIndex = tag.getInt("Cell");

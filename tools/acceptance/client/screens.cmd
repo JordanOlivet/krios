@@ -339,6 +339,49 @@ state
 #expect state krios.running false
 command clear @s minecraft:cobblestone
 command clear @s minecraft:dirt
+# The filter (PR 3): the Filter annex opens the window and the survey reads the
+# zone's chunks; a tag is checked from the tree and shows in the Checked view; a
+# block from the hand heads the tree; Uncheck all empties the filter.
+krios set panel.filter on
+krios press filter.edit
+wait ticks 40
+state
+#expect state krios.filter.open true
+#expect state krios.filter.surveying false
+#expect state krios.filter.view survey
+#expect state krios.filter.chunksLoaded 4
+#expect state krios.filterSize 0
+screenshot 13d-rig-filter
+krios press filter.tag.minecraft:base_stone_overworld
+wait ticks 5
+state
+#expect state krios.filterSize 1
+#expect state krios.filter.checked tag.minecraft:base_stone_overworld
+#expect state krios.running false
+command item replace entity @s hotbar.8 with minecraft:obsidian
+wait ticks 5
+slot 48
+krios press filter.slot
+wait ticks 2
+state
+#expect state krios.filter.dropped minecraft:obsidian
+screenshot 13e-rig-filter-dropped
+slot 48
+krios press filter.view.checked
+wait ticks 2
+state
+#expect state krios.filter.view checked
+#expect state krios.filter.rows 1
+screenshot 13f-rig-filter-checked
+krios press filter.clear
+wait ticks 5
+state
+#expect state krios.filterSize 0
+krios press filter.close
+wait ticks 2
+state
+#expect state krios.filter.open false
+command clear @s minecraft:obsidian
 close
 wait ticks 5
 

@@ -577,6 +577,19 @@ Settled at build, to judge in play:
 - **No custom packet**, as the mockup asked to check: the button click packet carries its id as a VarInt in 1.21.1, so each click carries one field of the drawing (left, right, depth, bottom, top) and a last one applies them; the server clamps whatever arrives to a drawable zone.
 - Client tests drag the sides through the game's own mouse path: Rehearsal gained a `drag` verb and `cursor point <name>`, which asks the mod's extension where a named control is (user: worth having for the next mods).
 
+**Third build: the filter (PR 3, 2026-12-01)**
+
+Settled at build, to judge in play:
+
+- **The Filter annex** (right, under the Zone annex): the number of entries, "mines everything" or "the rest stays in place", and "Set the filter", which opens the window.
+- **The survey runs on the client**, from the chunks it holds: each section's palette, read a few sections per frame (3 ms at most), so nothing travels. It starts when the window opens; [Survey] runs it again. A section the zone only crosses counts whole, so the survey can name a block just outside the zone.
+- **The tree**: the tags the found blocks carry, `c:` first, then the other namespaces by name. A tag holds the tags whose path continues its own (`c:ores` holds `c:ores/iron`), then the blocks found that carry it; blocks with no tag close the list. A line is checked or unchecked on the spot; a tag shows a partial mark while something under it is checked. Fold arrows unfold a tag.
+- **The drop slot** takes a block from the hand (the stack stays in hand): the block heads the tree, itself first ("this block only"), then its tags. Taken back with an empty hand, the section goes, and only what was checked stays (it is in the filter).
+- **Checked view**: the filter flat, tags then blocks, each unchecked there, with "in the zone" or, in amber, "not in the survey".
+- **Blocks that drop nothing** are named in amber with their count in the zone's chunks: a tag, `krios_industry:mining_rig_no_drop`, shipped with the spawners, the vault, budding amethyst and the infested blocks.
+- **Editing the filter pauses the Rig**, as a new zone does; the next Start sweeps from the top. Under a filter, the rest stays in place and costs a skipped cell's 1/16 of the time; fluids keep their own option.
+- **No custom packet**: a block travels as its registry id (chunk data already relies on it matching), a tag as its rank among the block tags sorted by name (the client holds the server's tags); the server checks every index. The filter comes back in the Rig's update tag, and is saved by name, an unknown name (a removed mod) dropped.
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.
