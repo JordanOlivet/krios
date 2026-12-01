@@ -350,7 +350,13 @@ final class RigFilterWindow {
 
     // --- Render ---
 
-    void render(GuiGraphics gui, Font font, int screenW, int screenH, int feedStatus, int mouseX, int mouseY) {
+    /**
+     * Draws the window. Only {@code dimAreas} (the terminal and its annexes)
+     * are dimmed behind it, not the whole screen: a recipe viewer's list
+     * beside them stays readable, to drag a block from it.
+     */
+    void render(GuiGraphics gui, Font font, int screenW, int screenH, List<Rect2i> dimAreas, int mouseX,
+            int mouseY) {
         if (!open) {
             return;
         }
@@ -368,7 +374,10 @@ final class RigFilterWindow {
         gui.pose().pushPose();
         // Above the slots' count text (z 300), as the zone map.
         gui.pose().translate(0, 0, 400);
-        gui.fill(0, 0, screenW, screenH, 0xB0000000);
+        for (Rect2i area : dimAreas) {
+            gui.fill(area.getX(), area.getY(), area.getX() + area.getWidth(), area.getY() + area.getHeight(),
+                    0xB0000000);
+        }
         gui.fill(px - 2, py - 2, px + W + 2, py + H + 2, 0xFF0A6E87);
         gui.fill(px - 1, py - 1, px + W + 1, py + H + 1, 0xFF0C0E13);
         gui.fill(px, py, px + W, py + H, 0xFF10141B);
