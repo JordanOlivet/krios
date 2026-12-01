@@ -35,8 +35,11 @@ import org.lwjgl.glfw.GLFW;
  * overlay of the Codex's size with two views. <b>Survey</b> shows the tree
  * of what the zone holds ({@link RigFilterSurvey}): tags, their sub-tags,
  * the blocks found; every line is checked or unchecked on the spot. A slot
- * takes a block from the hand: it heads the tree with itself and its tags,
- * and taken back, only what was checked stays (in the filter). <b>Checked</b>
+ * takes a block: an empty-handed click hides the window over the terminal
+ * and the next click on a slot of the inventory picks its block, the item
+ * left where it is (user, play test: the window covers the inventory); a
+ * block already in hand is taken at once. The block heads the tree with
+ * itself and its tags; taken back, only what was checked stays. <b>Checked</b>
  * lists the filter flat, each line unchecked there, with whether the survey
  * found it. Blocks that drop nothing are named in amber. Nothing is typed:
  * each check is a menu button ({@link RigFilter}), and the filter comes back
@@ -88,6 +91,8 @@ final class RigFilterWindow {
     private boolean treeBuilt;
     private final Set<String> expanded = new HashSet<>();
     private Block dropped;
+    /** The window is hidden while the player picks a block in the inventory. */
+    private boolean picking;
     private int scroll;
     private List<TagKey<Block>> tagIndex = List.of();
     private final Map<TagKey<Block>, Integer> tagRanks = new HashMap<>();
@@ -99,6 +104,25 @@ final class RigFilterWindow {
 
     boolean isOpen() {
         return open;
+    }
+
+    /** Open and on screen: not hidden for a pick. */
+    boolean isShown() {
+        return open && !picking;
+    }
+
+    boolean isPicking() {
+        return open && picking;
+    }
+
+    /** The pick's end: the block of the slot clicked, or null to cancel; the window comes back. */
+    void pick(Block block) {
+        picking = false;
+        if (block != null) {
+            dropped = block;
+            view = View.SURVEY;
+            scroll = 0;
+        }
     }
 
     void open() {
@@ -118,6 +142,7 @@ final class RigFilterWindow {
 
     void close() {
         open = false;
+        picking = false;
         survey = null;
         dropped = null;
     }
@@ -259,7 +284,7 @@ final class RigFilterWindow {
     // --- Render ---
 
     void render(GuiGraphics gui, Font font, int screenW, int screenH, int feedStatus, int mouseX, int mouseY) {
-        if (!open) {
+        if (!isShown()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -461,7 +486,7 @@ final class RigFilterWindow {
     // --- Input ---
 
     boolean click(int screenW, int screenH, double mouseX, double mouseY, int mouseButton) {
-        if (!open) {
+        if (!isShown()) {
             return false;
         }
         if (mouseButton != 0) {
@@ -486,7 +511,11 @@ final class RigFilterWindow {
                 view = View.SURVEY;
                 scroll = 0;
             } else if (carried.isEmpty()) {
-                dropped = null;
+                if (dropped != null) {
+                    dropped = null;
+                } else {
+                    picking = true;
+                }
             }
         } else if (in(mouseX, mouseY, px + CLEAR_X, py + CLEAR_Y, CLEAR_W, CLEAR_H)) {
             if (!filter().isEmpty()) {
@@ -515,7 +544,7 @@ final class RigFilterWindow {
     }
 
     boolean scroll(int screenW, int screenH, double mouseX, double mouseY, double delta) {
-        if (!open) {
+        if (!isShown()) {
             return false;
         }
         int px = panelX(screenW);
@@ -526,12 +555,17 @@ final class RigFilterWindow {
         return true;
     }
 
+    /** Escape cancels a pick, else closes the window; the window takes every key while open. */
     boolean key(int keyCode) {
         if (!open) {
             return false;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            close();
+            if (picking) {
+                pick(null);
+            } else {
+                close();
+            }
         }
         return true;
     }
@@ -545,7 +579,7 @@ final class RigFilterWindow {
      */
     List<KriosTerminalScreen.Control> controls(int screenW, int screenH) {
         List<KriosTerminalScreen.Control> list = new ArrayList<>();
-        if (!open) {
+        if (!isShown()) {
             return list;
         }
         int px = panelX(screenW);
@@ -586,7 +620,7 @@ final class RigFilterWindow {
 
     /** Scrolls the list until the named row is in view, as the wheel would. */
     void reveal(String control, int screenH) {
-        if (!open || !control.startsWith("filter.")) {
+        if (!isShown() || !control.startsWith("filter.")) {
             return;
         }
         String key = control.startsWith("filter.fold.") ? "tag." + control.substring("filter.fold.".length())
@@ -616,6 +650,7 @@ final class RigFilterWindow {
         }
         RigFilter filter = filter();
         out.put("view", view == View.SURVEY ? "survey" : "checked");
+        out.put("picking", picking);
         out.put("surveying", survey != null && !survey.done());
         out.put("chunksLoaded", survey != null ? survey.chunksLoaded() : 0);
         out.put("found", survey != null && survey.done() ? survey.counts().size() : 0);
