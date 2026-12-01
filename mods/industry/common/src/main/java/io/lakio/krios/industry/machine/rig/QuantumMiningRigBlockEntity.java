@@ -58,8 +58,8 @@ import org.jetbrains.annotations.Nullable;
  * {@code mine:<block>}.</li>
  * </ul>
  *
- * The zone is one chunk behind the machine until the zone map (PR 2);
- * {@link #setZone} already takes any box.
+ * The zone starts as one chunk behind the machine; the zone map draws
+ * another behind it ({@link #applyZone}), which pauses the Rig.
  */
 public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
 
@@ -72,6 +72,8 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
 
     public static final int BUTTON_START_PAUSE = 120;
     public static final int BUTTON_FLUIDS = 121;
+    /** Applies the zone fields received since the last apply ({@link ZoneEditButtons}). */
+    public static final int BUTTON_ZONE_APPLY = 122;
 
     // Machine data after the shared block.
     public static final int DATA_FLAGS = BASE_DATA_COUNT;
@@ -83,7 +85,11 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     public static final int DATA_SIZE_Z = BASE_DATA_COUNT + 6;
     public static final int DATA_MIN_Y = BASE_DATA_COUNT + 7;
     public static final int DATA_MAX_Y = BASE_DATA_COUNT + 8;
-    public static final int DATA_COUNT = BASE_DATA_COUNT + 9;
+    public static final int DATA_LEFT = BASE_DATA_COUNT + 9;
+    public static final int DATA_RIGHT = BASE_DATA_COUNT + 10;
+    public static final int DATA_DEPTH = BASE_DATA_COUNT + 11;
+    public static final int DATA_CHUNKS_LOADED = BASE_DATA_COUNT + 12;
+    public static final int DATA_COUNT = BASE_DATA_COUNT + 13;
 
     public static final int FLAG_RUNNING = 1;
     public static final int FLAG_FLUIDS = 2;
@@ -115,6 +121,9 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     // Last wake (not saved).
     private boolean progressed;
     private boolean waitingChunks;
+    /** Chunks of the zone loaded on the server, counted at most once a second for the terminal. */
+    private int loadedChunks;
+    private long loadedChunksTick = Long.MIN_VALUE;
 
     public QuantumMiningRigBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.QUANTUM_MINING_RIG.get(), pos, state, 0, BUFFER_SLOTS);
@@ -136,10 +145,39 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         return zone;
     }
 
-    /** Sets the zone (tests now, the zone map in PR 2): progress restarts and the Rig pauses. */
+    /** The zone as extents behind the machine, what the zone map draws. */
+    public MiningZone.Extents extents() {
+        return zone().extents(worldPosition, zoneDirection());
+    }
+
+    /**
+     * The zone map's Apply: the nearest drawable zone to {@code wanted}
+     * (the machine's column kept, sides of {@link IndustryBalance#RIG_MAX_SIDE}
+     * at most, heights inside the world). A new zone pauses the Rig, the
+     * next Start sweeps it from the top; the same zone changes nothing.
+     *
+     * @return true when the zone changed
+     */
+    public boolean applyZone(MiningZone.Extents wanted) {
+        if (level == null) {
+            return false;
+        }
+        MiningZone.Extents extents = wanted.clamp(IndustryBalance.RIG_MAX_SIDE, level.getMinBuildHeight(),
+                level.getMaxBuildHeight() - 1);
+        MiningZone next = MiningZone.of(worldPosition, zoneDirection(), extents);
+        if (next.equals(zone())) {
+            return false;
+        }
+        setZone(next);
+        kick();
+        return true;
+    }
+
+    /** Sets the zone (the zone map, tests): progress restarts and the Rig pauses. */
     public void setZone(MiningZone zone) {
         this.zone = zone;
         slices = null;
+        loadedChunksTick = Long.MIN_VALUE;
         running = false;
         resetProgress();
         setChanged();
@@ -251,6 +289,22 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         if (progressed) {
             setChanged();
         }
+    }
+
+    /** Chunks of the zone the server holds now, recounted once a second. */
+    private int loadedChunks() {
+        long now = level.getGameTime();
+        if (loadedChunksTick == Long.MIN_VALUE || now - loadedChunksTick >= 20 || now < loadedChunksTick) {
+            loadedChunksTick = now;
+            int count = 0;
+            for (MiningZone.Slice slice : slices()) {
+                if (isLoaded(level, slice)) {
+                    count++;
+                }
+            }
+            loadedChunks = count;
+        }
+        return loadedChunks;
     }
 
     private static boolean isLoaded(Level level, MiningZone.Slice slice) {
@@ -476,6 +530,10 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             return 0;
         }
         MiningZone z = zone();
+        if (index >= DATA_LEFT && index <= DATA_DEPTH) {
+            MiningZone.Extents e = extents();
+            return index == DATA_LEFT ? e.left() : index == DATA_RIGHT ? e.right() : e.depth();
+        }
         return switch (index - BASE_DATA_COUNT) {
             case 0 -> (running ? FLAG_RUNNING : 0) | (removeFluids ? FLAG_FLUIDS : 0) | (done ? FLAG_DONE : 0)
                     | (started ? FLAG_STARTED : 0);
@@ -487,6 +545,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             case 6 -> z.sizeZ();
             case 7 -> z.minY();
             case 8 -> z.maxY();
+            case 12 -> loadedChunks();
             default -> super.machineData(index);
         };
     }

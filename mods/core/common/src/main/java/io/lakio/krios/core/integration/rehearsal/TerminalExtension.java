@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
  * state                      adds "krios": the open terminal's readout and its controls
  * krios press &lt;control&gt;      a left click on that control, scrolled into view first when it needs to be
  * krios set &lt;control&gt; on|off  the same click, only when the toggle is not there yet
+ * cursor point &lt;control&gt;     (Rehearsal's verb) the virtual cursor on that control, for a click or a drag
  * </pre>
  *
  * Client thread only.
@@ -95,6 +96,22 @@ public final class TerminalExtension {
             }
             default -> throw new IllegalArgumentException(usage);
         }
+    }
+
+    /**
+     * For Rehearsal's {@code cursor point <control>}: where the control is,
+     * in GUI pixels of the screen, brought into view first; the next
+     * {@code click} or {@code drag} then goes through the game's own input
+     * path. Null while no Krios terminal is open (the name is not ours then).
+     */
+    public double[] point(String name) {
+        KriosTerminalScreen<?> terminal = terminal();
+        if (terminal == null) {
+            return null;
+        }
+        terminal.reveal(name);
+        Control control = find(terminal, name);
+        return new double[] {control.x(), control.y()};
     }
 
     private static KriosTerminalScreen<?> terminal() {

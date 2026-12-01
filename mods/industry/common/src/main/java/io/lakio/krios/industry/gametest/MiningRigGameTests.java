@@ -5,6 +5,8 @@ import java.util.List;
 import io.lakio.krios.core.gametest.CoreGameTests;
 import io.lakio.krios.industry.machine.rig.MiningZone;
 import io.lakio.krios.industry.machine.rig.QuantumMiningRigBlockEntity;
+import io.lakio.krios.industry.machine.rig.QuantumMiningRigMenu;
+import io.lakio.krios.industry.machine.rig.ZoneEditButtons;
 import io.lakio.krios.industry.machine.reactor.ThermalReactorBlockEntity;
 import io.lakio.krios.industry.machine.zone.ZoneMachineBlockEntity;
 import io.lakio.krios.industry.registry.ModBlocks;
@@ -47,7 +49,81 @@ public final class MiningRigGameTests {
                 new TestFunction(BATCH, "mining_rig_sweeps_again_from_the_top_after_a_pause", CoreGameTests.ARENA,
                         400, 0L, true, MiningRigGameTests::sweepsAgainFromTheTopAfterAPause),
                 new TestFunction(BATCH, "mining_rig_passes_empty_sections_and_mines_below", CoreGameTests.ARENA,
-                        300, 0L, true, MiningRigGameTests::passesEmptySectionsAndMinesBelow));
+                        300, 0L, true, MiningRigGameTests::passesEmptySectionsAndMinesBelow),
+                new TestFunction(BATCH, "mining_rig_mines_the_zone_drawn_on_the_map", CoreGameTests.ARENA, 300, 0L,
+                        true, MiningRigGameTests::minesTheZoneDrawnOnTheMap),
+                new TestFunction(BATCH, "mining_rig_keeps_a_drawn_zone_drawable", CoreGameTests.ARENA, 100, 0L,
+                        true, MiningRigGameTests::keepsADrawnZoneDrawable),
+                new TestFunction(BATCH, "mining_rig_runs_on_when_the_same_zone_is_applied", CoreGameTests.ARENA, 100,
+                        0L, true, MiningRigGameTests::runsOnWhenTheSameZoneIsApplied));
+    }
+
+    /** The zone map's buttons, as the client sends them: one per field, then Apply. */
+    private static void applyFromTheMap(GameTestHelper helper, QuantumMiningRigBlockEntity rig, int... fields) {
+        net.minecraft.world.entity.player.Player player =
+                helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        QuantumMiningRigMenu menu = (QuantumMiningRigMenu) rig.createMenu(0, player.getInventory(), player);
+        for (int field = 0; field < fields.length; field++) {
+            helper.assertTrue(menu.clickMenuButton(player, ZoneEditButtons.encode(field, fields[field])),
+                    "the menu refused a zone field");
+        }
+        helper.assertTrue(menu.clickMenuButton(player, QuantumMiningRigBlockEntity.BUTTON_ZONE_APPLY),
+                "the menu refused Apply");
+        menu.removed(player);
+    }
+
+    /**
+     * A zone drawn on the map (one block wide, two deep behind the Rig, two
+     * high) pauses the Rig, becomes its zone, and is mined at the next start;
+     * what lies outside it stays.
+     */
+    private static void minesTheZoneDrawnOnTheMap(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE);
+        start(rig);
+        BlockPos machine = helper.absolutePos(RIG);
+        net.minecraft.core.Direction back = rig.zoneDirection();
+        MiningZone.Extents drawn = new MiningZone.Extents(0, 0, 2, machine.getY() - 1, machine.getY());
+        applyFromTheMap(helper, rig, ZoneEditButtons.fields(drawn));
+        MiningZone zone = MiningZone.of(machine, back, drawn);
+        helper.assertValueEqual(rig.zone(), zone, "the Rig's zone");
+        helper.assertTrue(!rig.isRunning(), "a new zone did not pause the Rig");
+        // World positions: vanilla's relativePos turns a test without rotation by 180 degrees (1.21.1).
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos inside = machine.relative(back, 2).below();
+        BlockPos outside = machine.relative(back, 3);
+        level.setBlockAndUpdate(inside, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(outside, Blocks.STONE.defaultBlockState());
+        start(rig);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(rig.isDone(), "the Rig is not done");
+            helper.assertTrue(level.getBlockState(inside).isAir(), "the block inside the drawn zone was not mined");
+            helper.assertTrue(level.getBlockState(outside).is(Blocks.STONE), "the block outside the zone was mined");
+        });
+    }
+
+    /**
+     * Whatever the fields say, the zone stays drawable: the machine's column
+     * kept, no side past the limit, the heights inside the world.
+     */
+    private static void keepsADrawnZoneDrawable(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE);
+        applyFromTheMap(helper, rig, -5, 999, 0, 9999, -9999);
+        int bottom = helper.getLevel().getMinBuildHeight();
+        helper.assertValueEqual(rig.extents(),
+                new MiningZone.Extents(0, io.lakio.krios.industry.IndustryBalance.RIG_MAX_SIDE - 1, 1, bottom, bottom),
+                "the clamped zone");
+        helper.succeed();
+    }
+
+    /** Applying the zone the Rig already has changes nothing: it keeps mining. */
+    private static void runsOnWhenTheSameZoneIsApplied(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE);
+        rig.applyZone(new MiningZone.Extents(1, 1, 1, helper.absolutePos(RIG).getY() - 1,
+                helper.absolutePos(RIG).getY()));
+        start(rig);
+        applyFromTheMap(helper, rig, ZoneEditButtons.fields(rig.extents()));
+        helper.assertTrue(rig.isRunning(), "the same zone paused the Rig");
+        helper.succeed();
     }
 
     /**

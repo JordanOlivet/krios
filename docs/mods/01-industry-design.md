@@ -565,6 +565,18 @@ Built without the zone map, the filter, the placer's name and the two modules (P
 - Until the Zone annex (PR 2), the zone's size and heights and the hologram eye sit in the center of the terminal. The hologram draws any machine's box (`ZoneMachineBlockEntity.zoneBounds`).
 - Names: Quantum Mining Rig / Foreuse quantique; the drill head / Tête de forage (diamonds, iron, an actuator).
 
+**Second build: the zone map (PR 2, 2026-12-01)**
+
+Settled at build, to judge in play:
+
+- **The Zone annex** (right, above the faces): the zone's size, the chunks of it the server holds, the hologram eye, and "Set the zone", which opens the map. The zone line and the eye leave the terminal's center; Start/Pause takes the center's full width.
+- **The map** is an overlay of the Codex's size above the terminal. The terrain is read from the chunks the client holds: the vanilla map's surface colors darkened toward the terminal's tone, relief shading from the north neighbor, water and lava shaded by depth, unloaded chunks hatched. It is read a few chunks per frame (2 ms at most), nearest first, and read again while the map is open, so a pit being dug shows. The wheel zooms around the cursor (half a pixel to four pixels a block); a drag on the ground pans; the map opens on the zone and the machine at the largest zoom that shows them whole. Markers: the Rig, the player and where they look, the other zone machines and their zones (in amber); the other Krios machines are left out for now.
+- **The zone keeps the machine's column**: a side beside the machine cannot be dragged past it, so the zone always touches the machine. The side limit is 256 (a constant until the server config of PR 4). The heights go by -/+, Shift for 8 blocks.
+- **Apply** sends the drawing; a new zone pauses the Rig and the next Start sweeps it from the top; the same zone changes nothing; closing the map drops the drawing. The Rig's current zone stays outlined while the drawing differs from it.
+- **The estimated time** counts the blocks under the surface (a column the client has not seen counts whole, caves count as rock, the sky is free since air costs no time) at the Rig's pace with its modules.
+- **No custom packet**, as the mockup asked to check: the button click packet carries its id as a VarInt in 1.21.1, so each click carries one field of the drawing (left, right, depth, bottom, top) and a last one applies them; the server clamps whatever arrives to a drawable zone.
+- Client tests drag the sides through the game's own mouse path: Rehearsal gained a `drag` verb and `cursor point <name>`, which asks the mod's extension where a named control is (user: worth having for the next mods).
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.

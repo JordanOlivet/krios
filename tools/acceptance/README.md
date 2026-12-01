@@ -340,7 +340,9 @@ tp <x> <y> <z> <yaw> <pitch>
 use <x> <y> <z> [face]          right-click a block, within 5 blocks
 wait screen                     until a screen is open; replies with its title, menu and items
 cursor in <x> <y> | cursor slot <n> | cursor <x> <y>     a virtual mouse cursor
+cursor point <control>          the virtual cursor on a terminal's control, by its name
 click [shift], key <name>, slot <n>     input through the game's own path
+drag <dx> <dy>                  a press at the virtual cursor, a move by dx, dy GUI pixels, a release
 screenshot <name> [hud]
 state                           the game's state, and under "krios" what the open terminal shows
 krios set <control> on|off      a terminal's toggle by its name (panel.faces, codex, distribution)
@@ -356,7 +358,10 @@ what it shows (`KriosTerminalScreen.readout()`) and names its controls
 name fails with that list. A control out of view (a Codex entry below the
 sidebar's viewport) is scrolled into view by `krios press` itself, with the
 wheel, before the click. A new screen overrides both methods, and its scenario step
-reads and presses by name.
+reads and presses by name. Something dragged (a side of the Rig's zone map) is
+moved with Rehearsal's `cursor point <control>` (the extension's `point`
+answers where the control is) then `drag <dx> <dy>`, which goes through the
+game's own mouse path; `cursor off` gives the mouse back after it.
 
 A scenario can also say what a screen must hold. After a `screen` or
 `wait screen` line:

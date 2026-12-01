@@ -3,6 +3,7 @@ package io.lakio.krios.industry.client.screen;
 import java.util.List;
 import java.util.Map;
 
+import io.lakio.krios.core.client.screen.AnnexPanel;
 import io.lakio.krios.core.client.screen.StatsPanel;
 import io.lakio.krios.industry.IndustryBalance;
 import io.lakio.krios.industry.client.ZoneHologramState;
@@ -12,6 +13,7 @@ import io.lakio.krios.industry.machine.rig.QuantumMiningRigBlockEntity;
 import io.lakio.krios.industry.machine.rig.QuantumMiningRigMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -19,9 +21,9 @@ import net.minecraft.world.entity.player.Inventory;
  * Quantum Mining Rig terminal (ADR-040, mockup 2026-12-01): the center
  * holds the progress line and its bar, the "remove fluids" box and the
  * Start/Pause button at the bottom, right above the voice line; the 3x3
- * buffer sits on the right like on every zone machine. Until the Zone
- * annex arrives with the zone map, the zone's size and the hologram eye sit
- * in the center.
+ * buffer sits on the right like on every zone machine. The Zone annex on
+ * the right gives the zone's size, the hologram eye and the button that
+ * opens the zone map ({@link RigZoneMap}), an overlay above the terminal.
  */
 public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMenu> {
 
@@ -30,18 +32,24 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     private static final int PROGRESS_Y = 24;
     private static final int BAR_Y = 35;
     private static final int BAR_H = 6;
-    private static final int FLUIDS_Y = 46;
-    private static final int ZONE_Y = 59;
-    private static final int RIG_EYE_X = RIGHT - EYE_W;
-    /** The eye shares the fluids row: the zone line needs the full width. */
-    private static final int EYE_Y = FLUIDS_Y;
-    private static final int START_W = 64;
-    private static final int START_H = 12;
-    private static final int START_X = (LEFT + RIGHT - START_W) / 2;
-    private static final int START_Y = 71;
+    private static final int FLUIDS_Y = 47;
+    private static final int START_W = RIGHT - LEFT;
+    private static final int START_H = 14;
+    private static final int START_X = LEFT;
+    private static final int START_Y = 66;
+
+    private final RigZoneAnnex zoneAnnex;
+    private final RigZoneMap zoneMap;
 
     public QuantumMiningRigScreen(QuantumMiningRigMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        zoneAnnex = new RigZoneAnnex(menu);
+        zoneMap = new RigZoneMap(menu, this::blocksPerSecond, this::clickButton);
+    }
+
+    @Override
+    protected AnnexPanel[] createExtraAnnexes() {
+        return new AnnexPanel[] {zoneAnnex};
     }
 
     @Override
@@ -119,24 +127,26 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         }
         gui.drawString(font, Component.translatable("gui.krios_industry.rig.fluids"), x + BTN + 4, y + 1,
                 fluids ? COLOR_TEXT : COLOR_TEXT_DIM, false);
-        // Zone: its size and heights, the hologram eye.
-        gui.drawString(font, Component.translatable("gui.krios_industry.rig.zone",
-                menu.sizeX(), menu.sizeZ(), menu.minY(), menu.maxY()), x, topPos + ZONE_Y + 1, COLOR_TEXT_DIM, false);
-        renderEye(gui, RIG_EYE_X, EYE_Y);
         // Start / Pause, the last action, right above the voice line.
         drawButton(gui, leftPos + START_X, topPos + START_Y, START_W, true);
         gui.fill(leftPos + START_X + 1, topPos + START_Y + 1, leftPos + START_X + START_W - 1,
                 topPos + START_Y + START_H - 1, menu.running() ? 0xFF3A2F1B : 0xFF1B3A2F);
-        gui.drawCenteredString(font, startLabel(), leftPos + START_X + START_W / 2, topPos + START_Y + 2,
+        gui.drawCenteredString(font, startLabel(), leftPos + START_X + START_W / 2, topPos + START_Y + 3,
                 menu.running() ? 0xFF000000 | COLOR_ENERGY : 0xFF5FE09A);
     }
 
     private boolean fluidsHit(double mouseX, double mouseY) {
-        return hit(mouseX, mouseY, LEFT, FLUIDS_Y, RIGHT - LEFT - EYE_W - 4, BTN);
+        return hit(mouseX, mouseY, LEFT, FLUIDS_Y, RIGHT - LEFT, BTN);
     }
 
     private boolean eyeHit(double mouseX, double mouseY) {
-        return hit(mouseX, mouseY, RIG_EYE_X, EYE_Y, EYE_W, BTN);
+        AnnexPanel.stack(annexPanels());
+        return zoneAnnex.eyeHit(leftPos, topPos, imageWidth, mouseX, mouseY);
+    }
+
+    private boolean editHit(double mouseX, double mouseY) {
+        AnnexPanel.stack(annexPanels());
+        return zoneAnnex.editHit(leftPos, topPos, imageWidth, mouseX, mouseY);
     }
 
     private boolean startHit(double mouseX, double mouseY) {
@@ -145,8 +155,18 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+        if (zoneMap.isOpen()) {
+            // Under the overlay nothing is hovered: no slot tooltip pokes through it.
+            super.render(gui, -1, -1, partialTick);
+            zoneMap.render(gui, font, width, height, terminalStatus(), mouseX, mouseY);
+            return;
+        }
         super.render(gui, mouseX, mouseY, partialTick);
-        if (eyeHit(mouseX, mouseY)) {
+        if (editHit(mouseX, mouseY)) {
+            gui.renderComponentTooltip(font, List.of(Component.translatable("gui.krios_industry.rig.zone_edit"),
+                    Component.translatable("gui.krios_industry.rig.zone_edit_hint").withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY);
+        } else if (eyeHit(mouseX, mouseY)) {
             renderEyeTooltip(gui, mouseX, mouseY);
         } else if (fluidsHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(
@@ -163,7 +183,14 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (zoneMap.click(width, height, mouseX, mouseY, button)) {
+            return true;
+        }
         if (button == 0) {
+            if (editHit(mouseX, mouseY)) {
+                zoneMap.open();
+                return true;
+            }
             if (eyeHit(mouseX, mouseY)) {
                 toggleEye();
                 return true;
@@ -180,16 +207,72 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (zoneMap.drag(width, height, mouseX, mouseY, dragX, dragY)) {
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (zoneMap.release()) {
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (zoneMap.scroll(width, height, mouseX, mouseY, scrollY)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (zoneMap.key(keyCode)) {
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void removed() {
+        zoneMap.close();
+        super.removed();
+    }
+
+    /** The open zone map is a full-screen overlay: recipe viewers step aside. */
+    @Override
+    public List<Rect2i> extraAreas() {
+        return zoneMap.isOpen() ? List.of(new Rect2i(0, 0, width, height)) : super.extraAreas();
+    }
+
     // --- Controls and readout (ADR-033) ---
 
     @Override
     public List<Control> controls() {
         List<Control> list = super.controls();
+        if (zoneMap.isOpen()) {
+            list.addAll(zoneMap.controls(width, height));
+            return list;
+        }
         list.add(new Control("start", leftPos + START_X + START_W / 2, topPos + START_Y + START_H / 2,
                 menu.running()));
         list.add(new Control("fluids", leftPos + LEFT + BTN / 2, topPos + FLUIDS_Y + BTN / 2, menu.removeFluids()));
-        list.add(new Control("hologram", leftPos + RIG_EYE_X + EYE_W / 2, topPos + EYE_Y + BTN / 2,
-                ZoneHologramState.isPinned(menu.machinePos())));
+        AnnexPanel.stack(annexPanels());
+        int[] eye = zoneAnnex.eyeRect(leftPos, topPos, imageWidth);
+        if (eye != null) {
+            list.add(new Control("hologram", eye[0] + eye[2] / 2, eye[1] + eye[3] / 2,
+                    ZoneHologramState.isPinned(menu.machinePos())));
+        }
+        int[] edit = zoneAnnex.editRect(leftPos, topPos, imageWidth);
+        if (edit != null) {
+            list.add(new Control("zone.edit", edit[0] + edit[2] / 2, edit[1] + edit[3] / 2, zoneMap.isOpen()));
+        }
         return list;
     }
 
@@ -204,6 +287,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         out.put("layer", menu.layer());
         out.put("progressPermille", menu.progressPermille());
         out.put("zone", menu.sizeX() + "x" + menu.sizeZ() + " y" + menu.minY() + ".." + menu.maxY());
+        out.put("chunksLoaded", menu.chunksLoaded());
+        out.put("zonemap", zoneMap.readout());
         return out;
     }
 
