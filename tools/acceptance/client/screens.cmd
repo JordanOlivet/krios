@@ -341,7 +341,7 @@ command clear @s minecraft:cobblestone
 command clear @s minecraft:dirt
 # The filter (PR 3): the Filter annex opens the window and the survey reads the
 # zone's chunks; a tag is checked from the tree and shows in the Checked view; a
-# block from the hand heads the tree; Uncheck all empties the filter.
+# block from the window's inventory grid heads the tree; Uncheck all empties the filter.
 krios set panel.filter on
 krios press filter.edit
 wait ticks 40
@@ -359,41 +359,35 @@ state
 #expect state krios.filter.checked tag.minecraft:base_stone_overworld
 #expect state krios.running false
 command item replace entity @s hotbar.8 with minecraft:obsidian
+command item replace entity @s hotbar.7 with minecraft:stick
 wait ticks 5
-krios press filter.slot
-wait ticks 2
+# A click on a block of the window's inventory grid brings it into the list; a
+# stick is not a block and is ignored; the items stay where they are.
+krios press filter.inv.7
+krios press filter.inv.8
+wait ticks 5
 state
-#expect state krios.filter.picking true
-screenshot 13e-rig-filter-picking
-cursor slot 48
-click
-cursor off
-wait ticks 2
-state
-#expect state krios.filter.picking false
-#expect state krios.filter.dropped minecraft:obsidian
+#expect state krios.filter.samples minecraft:obsidian
+#expect state krios.filter.sampleCount 1
 screen
 #expect slot 48 minecraft:obsidian x1
 #expect carried empty
-screenshot 13e2-rig-filter-dropped
+screenshot 13e-rig-filter-brought-in
+# One of its tags checked, then the block taken off the list: the check stays.
+krios press filter.tag.c:obsidians
+wait ticks 5
+state
+#expect state krios.filterSize 2
+krios press filter.unsample.minecraft:obsidian
+wait ticks 5
+state
+#expect state krios.filter.sampleCount 0
+#expect state krios.filterSize 2
 krios press filter.view.checked
 wait ticks 2
 state
 #expect state krios.filter.view checked
-#expect state krios.filter.rows 1
-# Escape cancels a pick and brings the window back.
-krios press filter.view.survey
-krios press filter.slot
-krios press filter.slot
-wait ticks 2
-state
-#expect state krios.filter.picking true
-key escape
-wait ticks 2
-state
-#expect state krios.filter.picking false
-#expect state krios.filter.open true
-krios press filter.view.checked
+#expect state krios.filter.rows 2
 screenshot 13f-rig-filter-checked
 krios press filter.clear
 wait ticks 5
@@ -404,6 +398,7 @@ wait ticks 2
 state
 #expect state krios.filter.open false
 command clear @s minecraft:obsidian
+command clear @s minecraft:stick
 close
 wait ticks 5
 

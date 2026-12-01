@@ -63,6 +63,25 @@ public class KriosIndustryEmiPlugin implements EmiPlugin {
                 new MachineEmiHandler<>(VanillaEmiRecipeCategories.FUEL));
         registry.addRecipeHandler(ModMenus.MAGMA_REACTOR.get(), new MachineEmiHandler<>(magmaReactor));
 
+        // A block dragged from EMI's list onto the Mining Rig's filter window joins its list.
+        registry.addDragDropHandler(io.lakio.krios.industry.client.screen.QuantumMiningRigScreen.class,
+                new dev.emi.emi.api.EmiDragDropHandler.BoundsBased<>(
+                        (io.lakio.krios.industry.client.screen.QuantumMiningRigScreen screen,
+                                java.util.function.BiConsumer<dev.emi.emi.api.widget.Bounds,
+                                        java.util.function.Consumer<dev.emi.emi.api.stack.EmiIngredient>> add) -> {
+                            net.minecraft.client.renderer.Rect2i area = screen.filterDropArea();
+                            if (area != null) {
+                                add.accept(new dev.emi.emi.api.widget.Bounds(area.getX(), area.getY(),
+                                        area.getWidth(), area.getHeight()), ingredient -> {
+                                            for (EmiStack stack : ingredient.getEmiStacks()) {
+                                                if (screen.dropOnFilter(stack.getItemStack())) {
+                                                    return;
+                                                }
+                                            }
+                                        });
+                            }
+                        }));
+
         // Copying an Engram is a special crafting recipe viewers cannot list.
         // Synthetic recipe: EMI's convention is an id path starting with a slash.
         registry.addRecipe(new EmiInfoRecipe(

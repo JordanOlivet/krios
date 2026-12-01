@@ -11,14 +11,17 @@ import java.util.function.IntConsumer;
 
 import io.lakio.krios.core.client.screen.KriosTerminalScreen;
 import io.lakio.krios.industry.Constants;
+import io.lakio.krios.industry.IndustryBalance;
 import io.lakio.krios.industry.machine.rig.MiningZone;
 import io.lakio.krios.industry.machine.rig.QuantumMiningRigBlockEntity;
 import io.lakio.krios.industry.machine.rig.QuantumMiningRigMenu;
 import io.lakio.krios.industry.machine.rig.RigFilter;
 import io.lakio.krios.industry.machine.zone.ZoneMachineBlockEntity;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,19 +34,21 @@ import net.minecraft.world.level.block.Block;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The Quantum Mining Rig's filter window (ADR-040, mockup 2026-12-01): an
- * overlay of the Codex's size with two views. <b>Survey</b> shows the tree
- * of what the zone holds ({@link RigFilterSurvey}): tags, their sub-tags,
- * the blocks found; every line is checked or unchecked on the spot. A slot
- * takes a block: an empty-handed click hides the window over the terminal
- * and the next click on a slot of the inventory picks its block, the item
- * left where it is (user, play test: the window covers the inventory); a
- * block already in hand is taken at once. The block heads the tree with
- * itself and its tags; taken back, only what was checked stays. <b>Checked</b>
- * lists the filter flat, each line unchecked there, with whether the survey
- * found it. Blocks that drop nothing are named in amber. Nothing is typed:
- * each check is a menu button ({@link RigFilter}), and the filter comes back
- * in the Rig's update tag.
+ * The Quantum Mining Rig's filter window (ADR-040; mockup 2026-12-01,
+ * reworked after the play test the same day): an overlay of the Codex's size
+ * with two views. <b>Survey</b> shows the tree of what the zone holds
+ * ({@link RigFilterSurvey}): tags, their sub-tags, the blocks found; every
+ * line is checked or unchecked on the spot. <b>Checked</b> lists the filter
+ * flat, each line unchecked there, with whether the survey found it.
+ *
+ * <p>Blocks the survey cannot see are brought in: a click on a block of the
+ * read-only inventory grid under the tree, a block dragged from JEI or EMI
+ * onto the list, or a block in hand put down on it. Nothing moves. Each
+ * brought-in block heads the tree in amber, folded but for the newest, and
+ * unfolds into itself and its tags, nothing checked; its cross takes it out
+ * of the list, what was checked stays. The list is the Rig's (saved, shared,
+ * 100 blocks at most), edited through the same buttons as the filter.
+ * Blocks that drop nothing are named in amber. Nothing is typed.
  */
 final class RigFilterWindow {
 
@@ -57,28 +62,39 @@ final class RigFilterWindow {
     private static final int BAR_Y = 24;
     private static final int SURVEY_X = 6;
     private static final int SURVEY_W = 50;
-    private static final int SLOT_X = 296;
-    private static final int SLOT_Y = 21;
     private static final int VIEW_X = 6;
     private static final int VIEW_Y = 42;
     private static final int VIEW_W = 302;
-    private static final int VIEW_H = 156;
+    private static final int VIEW_H = 142;
     private static final int ROW_H = 11;
-    private static final int WARN_Y = 202;
-    private static final int FOOTER_Y = 225;
+    private static final int DIVIDER_Y = 188;
+    /** The read-only inventory grid: 12 px cells, three rows, then the hotbar. */
+    private static final int GRID_X = 6;
+    private static final int GRID_Y = 192;
+    private static final int CELL = 12;
+    private static final int HOTBAR_GAP = 2;
+    private static final int SIDE_X = 122;
+    private static final int WARN_Y = 192;
+    private static final int COUNT_Y = 214;
+    private static final int EMPTY_Y = 224;
     private static final int CLEAR_X = 224;
     private static final int CLEAR_Y = 230;
     private static final int CLEAR_W = 90;
     private static final int CLEAR_H = 12;
     private static final int BOX = 8;
+    private static final int CROSS_W = 10;
+    private static final int AMBER = 0xFFFFB03A;
 
     /** Blocks the zone's survey flags in amber: they drop nothing and never come back. */
     static final TagKey<Block> NO_DROP = TagKey.create(Registries.BLOCK, Constants.id("mining_rig_no_drop"));
 
     private enum View { SURVEY, CHECKED }
 
-    /** A line on screen: a node of the tree, or the dropped block's header. */
-    private record Row(String key, RigFilterSurvey.Node node, int depth, Component label, boolean header) {
+    /**
+     * A line on screen: a node of the tree, or a brought-in block's head line
+     * ({@code sample} set, {@code node} null).
+     */
+    private record Row(String key, RigFilterSurvey.Node node, Block sample, int depth, Component label) {
     }
 
     private final QuantumMiningRigMenu menu;
@@ -90,11 +106,9 @@ final class RigFilterWindow {
     private List<RigFilterSurvey.Node> tree = List.of();
     private boolean treeBuilt;
     private final Set<String> expanded = new HashSet<>();
-    private Block dropped;
-    /** The window is hidden while the player picks a block in the inventory. */
-    private boolean picking;
+    /** The newest brought-in block seen, so the next newest arrives unfolded. */
+    private Block newestSeen;
     private int scroll;
-    private List<TagKey<Block>> tagIndex = List.of();
     private final Map<TagKey<Block>, Integer> tagRanks = new HashMap<>();
 
     RigFilterWindow(QuantumMiningRigMenu menu, IntConsumer button) {
@@ -106,25 +120,6 @@ final class RigFilterWindow {
         return open;
     }
 
-    /** Open and on screen: not hidden for a pick. */
-    boolean isShown() {
-        return open && !picking;
-    }
-
-    boolean isPicking() {
-        return open && picking;
-    }
-
-    /** The pick's end: the block of the slot clicked, or null to cancel; the window comes back. */
-    void pick(Block block) {
-        picking = false;
-        if (block != null) {
-            dropped = block;
-            view = View.SURVEY;
-            scroll = 0;
-        }
-    }
-
     void open() {
         if (open) {
             return;
@@ -132,19 +127,19 @@ final class RigFilterWindow {
         open = true;
         view = View.SURVEY;
         scroll = 0;
-        tagIndex = RigFilter.tagIndex();
         tagRanks.clear();
-        for (int i = 0; i < tagIndex.size(); i++) {
-            tagRanks.put(tagIndex.get(i), i);
+        List<TagKey<Block>> index = RigFilter.tagIndex();
+        for (int i = 0; i < index.size(); i++) {
+            tagRanks.put(index.get(i), i);
         }
+        List<Block> samples = samples();
+        newestSeen = samples.isEmpty() ? null : samples.get(0);
         startSurvey();
     }
 
     void close() {
         open = false;
-        picking = false;
         survey = null;
-        dropped = null;
     }
 
     private void startSurvey() {
@@ -159,13 +154,64 @@ final class RigFilterWindow {
         treeBuilt = false;
     }
 
+    private QuantumMiningRigBlockEntity rig() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.getBlockEntity(menu.machinePos()) instanceof QuantumMiningRigBlockEntity rig
+                ? rig : null;
+    }
+
     /** The filter as the client last received it (the Rig's update tag). */
     private RigFilter filter() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.level.getBlockEntity(menu.machinePos()) instanceof QuantumMiningRigBlockEntity rig) {
-            return rig.filter();
+        QuantumMiningRigBlockEntity rig = rig();
+        return rig != null ? rig.filter() : new RigFilter();
+    }
+
+    /** The brought-in blocks as the client last received them, newest first. */
+    private List<Block> samples() {
+        QuantumMiningRigBlockEntity rig = rig();
+        return rig != null ? rig.samples() : List.of();
+    }
+
+    // --- Bringing blocks in ---
+
+    /** The area a block is put down on: the list. Screen space; null while closed. */
+    Rect2i dropArea(int screenW, int screenH) {
+        if (!open) {
+            return null;
         }
-        return new RigFilter();
+        return new Rect2i(panelX(screenW) + VIEW_X, panelY(screenH) + VIEW_Y, VIEW_W, VIEW_H);
+    }
+
+    /** A stack brought onto the list (inventory, recipe viewer, hand): its block joins the list. */
+    boolean bringIn(ItemStack stack) {
+        if (!(stack.getItem() instanceof BlockItem blockItem)) {
+            return false;
+        }
+        Block block = blockItem.getBlock();
+        List<Block> samples = samples();
+        if (!samples.contains(block) && samples.size() >= IndustryBalance.RIG_MAX_SAMPLES) {
+            return false;
+        }
+        button.accept(RigFilter.encode(RigFilter.OP_ADD_SAMPLE, BuiltInRegistries.BLOCK.getId(block)));
+        // Already there: it moves up, and opens.
+        expanded.add(sampleKey(block));
+        view = View.SURVEY;
+        scroll = 0;
+        return true;
+    }
+
+    private static String sampleKey(Block block) {
+        return "sample." + BuiltInRegistries.BLOCK.getKey(block);
+    }
+
+    /** The newest brought-in block arrives unfolded. */
+    private void followSamples() {
+        List<Block> samples = samples();
+        Block newest = samples.isEmpty() ? null : samples.get(0);
+        if (newest != null && newest != newestSeen) {
+            expanded.add(sampleKey(newest));
+        }
+        newestSeen = newest;
     }
 
     // --- Rows ---
@@ -177,29 +223,26 @@ final class RigFilterWindow {
             List<TagKey<Block>> tags = new ArrayList<>(filter.tags());
             tags.sort(RigFilterSurvey.TAG_ORDER);
             for (TagKey<Block> tag : tags) {
-                rows.add(new Row(RigFilterSurvey.tagKey(tag),
-                        new RigFilterSurvey.Node(RigFilterSurvey.tagKey(tag), tag, null, 0, List.of()), 0,
-                        Component.literal(tag.location().toString()), false));
+                rows.add(tagRow(tag, 0));
             }
             List<Block> blocks = new ArrayList<>(filter.blocks());
             blocks.sort(RigFilterSurvey.BLOCK_ORDER);
             for (Block block : blocks) {
-                rows.add(new Row(RigFilterSurvey.blockKey(block), RigFilterSurvey.blockNode(block, 0), 0,
-                        block.getName(), false));
+                rows.add(new Row(RigFilterSurvey.blockKey(block), RigFilterSurvey.blockNode(block, 0), null, 0,
+                        block.getName()));
             }
             return rows;
         }
-        if (dropped != null) {
-            rows.add(new Row("dropped", null, 0,
-                    Component.translatable("gui.krios_industry.rig_filter.dropped", dropped.getName()), true));
-            rows.add(new Row(RigFilterSurvey.blockKey(dropped), RigFilterSurvey.blockNode(dropped, 1), 1,
-                    Component.translatable("gui.krios_industry.rig_filter.this_block", dropped.getName()), false));
-            List<TagKey<Block>> tags = new ArrayList<>(dropped.builtInRegistryHolder().tags().toList());
-            tags.sort(RigFilterSurvey.TAG_ORDER);
-            for (TagKey<Block> tag : tags) {
-                rows.add(new Row(RigFilterSurvey.tagKey(tag),
-                        new RigFilterSurvey.Node(RigFilterSurvey.tagKey(tag), tag, null, 1, List.of()), 1,
-                        Component.literal(tag.location().toString()), false));
+        for (Block sample : samples()) {
+            rows.add(new Row(sampleKey(sample), null, sample, 0, sample.getName()));
+            if (expanded.contains(sampleKey(sample))) {
+                rows.add(new Row(RigFilterSurvey.blockKey(sample), RigFilterSurvey.blockNode(sample, 1), null, 1,
+                        Component.translatable("gui.krios_industry.rig_filter.this_block", sample.getName())));
+                List<TagKey<Block>> tags = new ArrayList<>(sample.builtInRegistryHolder().tags().toList());
+                tags.sort(RigFilterSurvey.TAG_ORDER);
+                for (TagKey<Block> tag : tags) {
+                    rows.add(tagRow(tag, 1));
+                }
             }
         }
         for (RigFilterSurvey.Node node : tree) {
@@ -208,9 +251,15 @@ final class RigFilterWindow {
         return rows;
     }
 
+    private static Row tagRow(TagKey<Block> tag, int depth) {
+        return new Row(RigFilterSurvey.tagKey(tag),
+                new RigFilterSurvey.Node(RigFilterSurvey.tagKey(tag), tag, null, depth, List.of()), null, depth,
+                Component.literal(tag.location().toString()));
+    }
+
     private void flatten(RigFilterSurvey.Node node, List<Row> rows) {
         Component label = node.isTag() ? Component.literal(node.tag().location().toString()) : node.block().getName();
-        rows.add(new Row(node.key(), node, node.depth(), label, false));
+        rows.add(new Row(node.key(), node, null, node.depth(), label));
         if (node.isTag() && expanded.contains(node.key())) {
             for (RigFilterSurvey.Node child : node.children()) {
                 flatten(child, rows);
@@ -260,6 +309,11 @@ final class RigFilterWindow {
         return (screenH - H) / 2;
     }
 
+    /** The window's own frame, border included: what recipe viewers keep their panels off. */
+    static Rect2i frame(int screenW, int screenH) {
+        return new Rect2i(panelX(screenW) - 2, panelY(screenH) - 2, W + 4, H + 4);
+    }
+
     private static boolean in(double mouseX, double mouseY, int x, int y, int w, int h) {
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
@@ -281,10 +335,23 @@ final class RigFilterWindow {
         return px + VIEW_X + 4 + row.depth() * 12;
     }
 
+    /** Inventory index of a grid cell: three rows of the main inventory, then the hotbar. */
+    private static int inventoryIndex(int row, int column) {
+        return row < 3 ? 9 + row * 9 + column : column;
+    }
+
+    private static int cellX(int px, int column) {
+        return px + GRID_X + column * CELL;
+    }
+
+    private static int cellY(int py, int row) {
+        return py + GRID_Y + row * CELL + (row == 3 ? HOTBAR_GAP : 0);
+    }
+
     // --- Render ---
 
     void render(GuiGraphics gui, Font font, int screenW, int screenH, int feedStatus, int mouseX, int mouseY) {
-        if (!isShown()) {
+        if (!open) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -295,6 +362,7 @@ final class RigFilterWindow {
             tree = RigFilterSurvey.tree(survey.counts().keySet());
             treeBuilt = true;
         }
+        followSamples();
         int px = panelX(screenW);
         int py = panelY(screenH);
         gui.pose().pushPose();
@@ -317,7 +385,7 @@ final class RigFilterWindow {
         gui.fill(px + W - 16, py + 3, px + W - 4, py + 15, closeHover ? 0xFF6B2F2F : 0xFF262B35);
         gui.drawCenteredString(font, "X", px + W - 10, py + 5, 0xFFE8EAF0);
 
-        // The survey bar and the drop slot.
+        // The survey bar, and how blocks come in.
         int bx = px + SURVEY_X;
         int by = py + BAR_Y;
         boolean surveyHover = in(mouseX, mouseY, bx, by, SURVEY_W, 12);
@@ -330,30 +398,32 @@ final class RigFilterWindow {
                         survey.progressPermille() / 10)
                 : Component.translatable("gui.krios_industry.rig_filter.chunks", survey.chunksLoaded(), survey.chunks());
         gui.drawString(font, status, bx + SURVEY_W + 6, by + 2, 0xFFA9AFBD, false);
-        Component dropHint = Component.translatable("gui.krios_industry.rig_filter.drop_hint");
-        gui.drawString(font, dropHint, px + SLOT_X - 4 - font.width(dropHint), by + 2, 0xFFA9AFBD, false);
-        int sx = px + SLOT_X;
-        int sy = py + SLOT_Y;
-        gui.fill(sx, sy, sx + 18, sy + 18, 0xFF0C0E13);
-        gui.fill(sx + 1, sy + 1, sx + 17, sy + 17, in(mouseX, mouseY, sx, sy, 18, 18) ? 0xFF262B35 : 0xFF1B202A);
-        if (dropped != null) {
-            gui.renderFakeItem(new ItemStack(dropped), sx + 1, sy + 1);
-        }
+        List<Block> samples = samples();
+        Component hint = samples.size() >= IndustryBalance.RIG_MAX_SAMPLES
+                ? Component.translatable("gui.krios_industry.rig_filter.list_full", IndustryBalance.RIG_MAX_SAMPLES)
+                : Component.translatable("gui.krios_industry.rig_filter.list_hint");
+        gui.drawString(font, hint, px + W - 6 - font.width(hint), by + 2,
+                samples.size() >= IndustryBalance.RIG_MAX_SAMPLES ? AMBER : 0xFFA9AFBD, false);
 
-        // The viewport.
+        // The list.
         int vx = px + VIEW_X;
         int vy = py + VIEW_Y;
-        gui.fill(vx - 1, vy - 1, vx + VIEW_W + 1, vy + VIEW_H + 1, 0xFF0C0E13);
+        boolean dropping = !menu.getCarried().isEmpty() && in(mouseX, mouseY, vx, vy, VIEW_W, VIEW_H);
+        gui.fill(vx - 1, vy - 1, vx + VIEW_W + 1, vy + VIEW_H + 1, dropping ? AMBER : 0xFF0C0E13);
         gui.fill(vx, vy, vx + VIEW_W, vy + VIEW_H, 0xFF12151B);
         List<Row> rows = rows();
         scroll = Math.min(scroll, maxScroll(rows.size()));
+        Component tooltip = null;
         gui.enableScissor(vx, vy, vx + VIEW_W, vy + VIEW_H);
         for (int i = 0; i < rows.size(); i++) {
             int y = rowY(py, i);
             if (y + ROW_H < vy || y > vy + VIEW_H) {
                 continue;
             }
-            renderRow(gui, font, px, y, rows.get(i), filter, mouseX, mouseY);
+            Component hover = renderRow(gui, font, px, y, rows.get(i), filter, mouseX, mouseY);
+            if (hover != null) {
+                tooltip = hover;
+            }
         }
         if (rows.isEmpty()) {
             Component empty = view == View.CHECKED
@@ -364,7 +434,6 @@ final class RigFilterWindow {
             gui.drawString(font, empty, vx + 4, vy + 4, 0xFFA9AFBD, false);
         }
         gui.disableScissor();
-        // Scrollbar.
         gui.fill(px + 310, vy, px + 314, vy + VIEW_H, 0xFF1B202A);
         int max = maxScroll(rows.size());
         if (max > 0) {
@@ -372,28 +441,28 @@ final class RigFilterWindow {
             int thumbY = vy + (VIEW_H - thumb) * scroll / max;
             gui.fill(px + 310, thumbY, px + 314, thumbY + thumb, 0xFF0A6E87);
         }
+        gui.fill(px, py + DIVIDER_Y, px + W, py + DIVIDER_Y + 1, 0xFF0A6E87);
 
-        // Blocks that drop nothing, in amber.
+        // The read-only inventory grid.
+        ItemStack hovered = renderGrid(gui, px, py, mouseX, mouseY);
+
+        // Blocks that drop nothing, then the filter's count and Uncheck all.
         Component warning = warning();
         if (warning != null) {
-            int amber = 0xFFFFB03A;
-            int wx = px + 6;
+            int wx = px + SIDE_X;
             int wy = py + WARN_Y;
             for (int row = 0; row < 9; row++) {
                 int half = row / 2;
-                gui.fill(wx + 5 - half, wy + 1 + row, wx + 6 + half, wy + 2 + row, amber);
+                gui.fill(wx + 5 - half, wy + 1 + row, wx + 6 + half, wy + 2 + row, AMBER);
             }
             gui.fill(wx + 5, wy + 3, wx + 6, wy + 7, 0xFF10141B);
             gui.fill(wx + 5, wy + 8, wx + 6, wy + 9, 0xFF10141B);
-            gui.drawWordWrap(font, warning, px + 20, wy + 1, 292, amber);
+            gui.drawWordWrap(font, warning, wx + 14, wy + 1, W - SIDE_X - 20, AMBER);
         }
-
-        // Footer.
-        gui.fill(px, py + FOOTER_Y, px + W, py + FOOTER_Y + 1, 0xFF0A6E87);
-        gui.drawString(font, Component.translatable("gui.krios_industry.rig_filter.count", filter.size()), px + 6,
-                py + 232, 0xFFE8EAF0, false);
-        gui.drawString(font, Component.translatable("gui.krios_industry.rig_filter.empty_mines_all"), px + 116,
-                py + 232, 0xFFA9AFBD, false);
+        gui.drawString(font, Component.translatable("gui.krios_industry.rig_filter.count", filter.size()),
+                px + SIDE_X, py + COUNT_Y, 0xFFE8EAF0, false);
+        gui.drawString(font, Component.translatable("gui.krios_industry.rig_filter.empty_mines_all"), px + SIDE_X,
+                py + EMPTY_Y, 0xFFA9AFBD, false);
         boolean clearHover = !filter.isEmpty() && in(mouseX, mouseY, px + CLEAR_X, py + CLEAR_Y, CLEAR_W, CLEAR_H);
         gui.fill(px + CLEAR_X, py + CLEAR_Y, px + CLEAR_X + CLEAR_W, py + CLEAR_Y + CLEAR_H, 0xFF0C0E13);
         gui.fill(px + CLEAR_X + 1, py + CLEAR_Y + 1, px + CLEAR_X + CLEAR_W - 1, py + CLEAR_Y + CLEAR_H - 1,
@@ -401,11 +470,13 @@ final class RigFilterWindow {
         gui.drawCenteredString(font, Component.translatable("gui.krios_industry.rig_filter.clear"),
                 px + CLEAR_X + CLEAR_W / 2, py + CLEAR_Y + 2, filter.isEmpty() ? 0xFF5A6170 : 0xFFE8EAF0);
 
-        if (in(mouseX, mouseY, sx, sy, 18, 18)) {
-            gui.renderComponentTooltip(font, List.of(
-                    Component.translatable("gui.krios_industry.rig_filter.drop_hint"),
-                    Component.translatable("gui.krios_industry.rig_filter.drop_tooltip")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+        if (hovered != null && !hovered.isEmpty()) {
+            gui.renderComponentTooltip(font, List.of(hovered.getHoverName(),
+                    Component.translatable(hovered.getItem() instanceof BlockItem
+                            ? "gui.krios_industry.rig_filter.grid_add" : "gui.krios_industry.rig_filter.not_a_block")
+                            .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+        } else if (tooltip != null) {
+            gui.renderTooltip(font, tooltip, mouseX, mouseY);
         }
         gui.pose().popPose();
     }
@@ -418,15 +489,61 @@ final class RigFilterWindow {
         gui.drawCenteredString(font, label, x + w / 2, y + 3, active ? 0xFF31D8FF : 0xFFA9AFBD);
     }
 
-    private void renderRow(GuiGraphics gui, Font font, int px, int y, Row row, RigFilter filter, int mouseX,
+    /** The grid of the player's inventory, drawn at three quarters; returns the stack under the cursor. */
+    private ItemStack renderGrid(GuiGraphics gui, int px, int py, int mouseX, int mouseY) {
+        Minecraft mc = Minecraft.getInstance();
+        ItemStack hovered = null;
+        for (int row = 0; row < 4; row++) {
+            for (int column = 0; column < 9; column++) {
+                int x = cellX(px, column);
+                int y = cellY(py, row);
+                ItemStack stack = mc.player != null ? mc.player.getInventory().getItem(inventoryIndex(row, column))
+                        : ItemStack.EMPTY;
+                boolean hover = in(mouseX, mouseY, x, y, CELL, CELL);
+                boolean block = stack.getItem() instanceof BlockItem;
+                gui.fill(x, y, x + CELL, y + CELL, 0xFF0C0E13);
+                gui.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1,
+                        hover && block ? 0xFF34404F : 0xFF1B202A);
+                if (!stack.isEmpty()) {
+                    gui.pose().pushPose();
+                    gui.pose().translate(x, y, 0);
+                    gui.pose().scale(0.75F, 0.75F, 1F);
+                    gui.renderFakeItem(stack, 0, 0);
+                    gui.pose().popPose();
+                    if (!block) {
+                        // Not a block: dimmed, it cannot join the list.
+                        gui.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0xA010141B);
+                    }
+                }
+                if (hover) {
+                    hovered = stack;
+                }
+            }
+        }
+        return hovered;
+    }
+
+    /** Draws a row; returns its tooltip when the cursor is on its cross. */
+    private Component renderRow(GuiGraphics gui, Font font, int px, int y, Row row, RigFilter filter, int mouseX,
             int mouseY) {
         int vx = px + VIEW_X;
-        if (in(mouseX, mouseY, vx, y - 1, VIEW_W, ROW_H)) {
+        boolean rowHover = in(mouseX, mouseY, vx, y - 1, VIEW_W, ROW_H);
+        if (rowHover) {
             gui.fill(vx + 1, y - 1, vx + VIEW_W - 1, y + ROW_H - 2, 0xFF171B22);
         }
-        if (row.header()) {
-            gui.drawString(font, row.label(), vx + 4, y, 0xFFFFB03A, false);
-            return;
+        if (row.sample() != null) {
+            // A brought-in block's head line: amber, its fold, its cross.
+            gui.drawString(font, expanded.contains(row.key()) ? "v" : ">", vx + 4, y, AMBER, false);
+            gui.pose().pushPose();
+            gui.pose().translate(vx + 14, y, 0);
+            gui.pose().scale(0.5F, 0.5F, 1F);
+            gui.renderFakeItem(new ItemStack(row.sample()), 0, 0);
+            gui.pose().popPose();
+            gui.drawString(font, row.label(), vx + 25, y, AMBER, false);
+            int cx = vx + VIEW_W - CROSS_W - 2;
+            boolean crossHover = in(mouseX, mouseY, cx, y - 1, CROSS_W, ROW_H - 1);
+            gui.drawString(font, "x", cx + 2, y, crossHover ? 0xFFE5484D : 0xFFA9AFBD, false);
+            return crossHover ? Component.translatable("gui.krios_industry.rig_filter.remove_sample") : null;
         }
         int x = boxX(px, row);
         Check check = checkOf(row.node(), filter);
@@ -456,8 +573,9 @@ final class RigFilterWindow {
                     : survey.counts().containsKey(row.node().block());
             Component where = Component.translatable(found ? "gui.krios_industry.rig_filter.in_zone"
                     : "gui.krios_industry.rig_filter.not_surveyed");
-            gui.drawString(font, where, vx + VIEW_W - 4 - font.width(where), y, found ? 0xFFA9AFBD : 0xFFFFB03A, false);
+            gui.drawString(font, where, vx + VIEW_W - 4 - font.width(where), y, found ? 0xFFA9AFBD : AMBER, false);
         }
+        return null;
     }
 
     /** The blocks found that drop nothing, counted, or null when there are none. */
@@ -486,7 +604,7 @@ final class RigFilterWindow {
     // --- Input ---
 
     boolean click(int screenW, int screenH, double mouseX, double mouseY, int mouseButton) {
-        if (!isShown()) {
+        if (!open) {
             return false;
         }
         if (mouseButton != 0) {
@@ -504,47 +622,72 @@ final class RigFilterWindow {
             scroll = 0;
         } else if (in(mouseX, mouseY, px + SURVEY_X, py + BAR_Y, SURVEY_W, 12)) {
             startSurvey();
-        } else if (in(mouseX, mouseY, px + SLOT_X, py + SLOT_Y, 18, 18)) {
-            ItemStack carried = menu.getCarried();
-            if (carried.getItem() instanceof BlockItem blockItem) {
-                dropped = blockItem.getBlock();
-                view = View.SURVEY;
-                scroll = 0;
-            } else if (carried.isEmpty()) {
-                if (dropped != null) {
-                    dropped = null;
-                } else {
-                    picking = true;
-                }
-            }
         } else if (in(mouseX, mouseY, px + CLEAR_X, py + CLEAR_Y, CLEAR_W, CLEAR_H)) {
             if (!filter().isEmpty()) {
                 button.accept(QuantumMiningRigBlockEntity.BUTTON_FILTER_CLEAR);
             }
         } else if (in(mouseX, mouseY, px + VIEW_X, py + VIEW_Y, VIEW_W, VIEW_H)) {
-            List<Row> rows = rows();
-            for (int i = 0; i < rows.size(); i++) {
-                int y = rowY(py, i);
-                Row row = rows.get(i);
-                if (row.header() || mouseY < y - 1 || mouseY >= y + ROW_H - 1) {
-                    continue;
-                }
-                int x = boxX(px, row);
-                boolean onBox = mouseX >= x - 2 && mouseX < x + BOX + 2;
-                boolean folds = view == View.SURVEY && row.node().isTag() && !row.node().children().isEmpty();
-                if (onBox || !folds) {
-                    toggle(row.node());
-                } else if (!expanded.remove(row.key())) {
-                    expanded.add(row.key());
-                }
-                break;
+            ItemStack carried = menu.getCarried();
+            if (!carried.isEmpty()) {
+                // A block in hand put down on the list joins it; the stack stays in hand.
+                bringIn(carried);
+                return true;
             }
+            clickRow(px, py, mouseX, mouseY);
+        } else {
+            clickGrid(px, py, mouseX, mouseY);
         }
         return true;
     }
 
+    private void clickRow(int px, int py, double mouseX, double mouseY) {
+        List<Row> rows = rows();
+        for (int i = 0; i < rows.size(); i++) {
+            int y = rowY(py, i);
+            Row row = rows.get(i);
+            if (mouseY < y - 1 || mouseY >= y + ROW_H - 1) {
+                continue;
+            }
+            if (row.sample() != null) {
+                int cx = px + VIEW_X + VIEW_W - CROSS_W - 2;
+                if (mouseX >= cx && mouseX < cx + CROSS_W) {
+                    button.accept(RigFilter.encode(RigFilter.OP_REMOVE_SAMPLE,
+                            BuiltInRegistries.BLOCK.getId(row.sample())));
+                    expanded.remove(row.key());
+                } else if (!expanded.remove(row.key())) {
+                    expanded.add(row.key());
+                }
+                return;
+            }
+            int x = boxX(px, row);
+            boolean onBox = mouseX >= x - 2 && mouseX < x + BOX + 2;
+            boolean folds = view == View.SURVEY && row.node().isTag() && !row.node().children().isEmpty();
+            if (onBox || !folds) {
+                toggle(row.node());
+            } else if (!expanded.remove(row.key())) {
+                expanded.add(row.key());
+            }
+            return;
+        }
+    }
+
+    private void clickGrid(int px, int py, double mouseX, double mouseY) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        for (int row = 0; row < 4; row++) {
+            for (int column = 0; column < 9; column++) {
+                if (in(mouseX, mouseY, cellX(px, column), cellY(py, row), CELL, CELL)) {
+                    bringIn(mc.player.getInventory().getItem(inventoryIndex(row, column)));
+                    return;
+                }
+            }
+        }
+    }
+
     boolean scroll(int screenW, int screenH, double mouseX, double mouseY, double delta) {
-        if (!isShown()) {
+        if (!open) {
             return false;
         }
         int px = panelX(screenW);
@@ -555,17 +698,12 @@ final class RigFilterWindow {
         return true;
     }
 
-    /** Escape cancels a pick, else closes the window; the window takes every key while open. */
     boolean key(int keyCode) {
         if (!open) {
             return false;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            if (picking) {
-                pick(null);
-            } else {
-                close();
-            }
+            close();
         }
         return true;
     }
@@ -573,13 +711,15 @@ final class RigFilterWindow {
     // --- Controls and readout (ADR-033) ---
 
     /**
-     * The window's controls: its tabs, buttons and slot, and every row in
-     * view by its key ("filter.tag.c:ores/iron" checks the tag,
-     * "filter.fold.c:ores" unfolds it, "filter.block.minecraft:stone").
+     * The window's controls: its tabs and buttons; every row in view by its
+     * key ("filter.tag.c:ores/iron" checks the tag, "filter.fold.c:ores"
+     * unfolds it, "filter.block.minecraft:stone"); a brought-in block's fold
+     * and cross ("filter.sample.minecraft:obsidian", "filter.unsample...");
+     * and each inventory cell holding something ("filter.inv.8").
      */
     List<KriosTerminalScreen.Control> controls(int screenW, int screenH) {
         List<KriosTerminalScreen.Control> list = new ArrayList<>();
-        if (!isShown()) {
+        if (!open) {
             return list;
         }
         int px = panelX(screenW);
@@ -590,17 +730,26 @@ final class RigFilterWindow {
         list.add(new KriosTerminalScreen.Control("filter.view.checked", px + TAB_CHECKED_X + TAB_CHECKED_W / 2,
                 py + 9, view == View.CHECKED));
         list.add(new KriosTerminalScreen.Control("filter.survey", px + SURVEY_X + SURVEY_W / 2, py + BAR_Y + 6, null));
-        list.add(new KriosTerminalScreen.Control("filter.slot", px + SLOT_X + 9, py + SLOT_Y + 9, dropped != null));
         list.add(new KriosTerminalScreen.Control("filter.clear", px + CLEAR_X + CLEAR_W / 2, py + CLEAR_Y + 6, null));
+        list.add(new KriosTerminalScreen.Control("filter.list", px + VIEW_X + VIEW_W / 2, py + VIEW_Y + VIEW_H / 2,
+                null));
         Set<String> named = new HashSet<>();
         RigFilter filter = filter();
         List<Row> rows = rows();
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            if (row.header() || !rowVisible(py, i)) {
+            if (!rowVisible(py, i)) {
                 continue;
             }
             int y = rowY(py, i);
+            if (row.sample() != null) {
+                String id = BuiltInRegistries.BLOCK.getKey(row.sample()).toString();
+                list.add(new KriosTerminalScreen.Control("filter.sample." + id, px + VIEW_X + 40, y + BOX / 2,
+                        expanded.contains(row.key())));
+                list.add(new KriosTerminalScreen.Control("filter.unsample." + id,
+                        px + VIEW_X + VIEW_W - CROSS_W / 2 - 2, y + BOX / 2, null));
+                continue;
+            }
             int x = boxX(px, row);
             String name = "filter." + row.key();
             if (named.add(name)) {
@@ -615,15 +764,28 @@ final class RigFilterWindow {
                 }
             }
         }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            for (int row = 0; row < 4; row++) {
+                for (int column = 0; column < 9; column++) {
+                    int index = inventoryIndex(row, column);
+                    if (!mc.player.getInventory().getItem(index).isEmpty()) {
+                        list.add(new KriosTerminalScreen.Control("filter.inv." + index,
+                                cellX(px, column) + CELL / 2, cellY(py, row) + CELL / 2, null));
+                    }
+                }
+            }
+        }
         return list;
     }
 
     /** Scrolls the list until the named row is in view, as the wheel would. */
     void reveal(String control, int screenH) {
-        if (!isShown() || !control.startsWith("filter.")) {
+        if (!open || !control.startsWith("filter.")) {
             return;
         }
         String key = control.startsWith("filter.fold.") ? "tag." + control.substring("filter.fold.".length())
+                : control.startsWith("filter.unsample.") ? "sample." + control.substring("filter.unsample.".length())
                 : control.substring("filter.".length());
         List<Row> rows = rows();
         int py = panelY(screenH);
@@ -650,7 +812,6 @@ final class RigFilterWindow {
         }
         RigFilter filter = filter();
         out.put("view", view == View.SURVEY ? "survey" : "checked");
-        out.put("picking", picking);
         out.put("surveying", survey != null && !survey.done());
         out.put("chunksLoaded", survey != null ? survey.chunksLoaded() : 0);
         out.put("found", survey != null && survey.done() ? survey.counts().size() : 0);
@@ -660,7 +821,12 @@ final class RigFilterWindow {
         filter.tags().stream().sorted(RigFilterSurvey.TAG_ORDER).forEach(t -> checked.add(RigFilterSurvey.tagKey(t)));
         filter.blocks().stream().sorted(RigFilterSurvey.BLOCK_ORDER).forEach(b -> checked.add(RigFilterSurvey.blockKey(b)));
         out.put("checked", String.join(",", checked));
-        out.put("dropped", dropped == null ? "" : BuiltInRegistries.BLOCK.getKey(dropped).toString());
+        List<String> samples = new ArrayList<>();
+        for (Block block : samples()) {
+            samples.add(BuiltInRegistries.BLOCK.getKey(block).toString());
+        }
+        out.put("samples", String.join(",", samples));
+        out.put("sampleCount", samples.size());
         out.put("rows", rows().size());
         return out;
     }

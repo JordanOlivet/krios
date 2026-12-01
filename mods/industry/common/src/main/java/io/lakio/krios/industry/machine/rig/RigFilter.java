@@ -35,7 +35,10 @@ public final class RigFilter {
     public static final int OP_REMOVE_BLOCK = 1;
     public static final int OP_ADD_TAG = 2;
     public static final int OP_REMOVE_TAG = 3;
-    private static final int OP_COUNT = 4;
+    /** The list of brought-in blocks (kept by the Rig beside the filter, not part of it). */
+    public static final int OP_ADD_SAMPLE = 4;
+    public static final int OP_REMOVE_SAMPLE = 5;
+    private static final int OP_COUNT = 6;
 
     /** First filter button id, clear of the zone fields ({@link ZoneEditButtons}) and every other button. */
     static final int BASE = 1 << 24;
@@ -117,6 +120,11 @@ public final class RigFilter {
         return (id - BASE) % SPAN;
     }
 
+    /** Whether a button edits the list of brought-in blocks rather than the filter. */
+    public static boolean isSampleButton(int id) {
+        return isButton(id) && (op(id) == OP_ADD_SAMPLE || op(id) == OP_REMOVE_SAMPLE);
+    }
+
     /** Every block tag, sorted by name: a tag's rank here is its index on the button channel. */
     public static List<TagKey<Block>> tagIndex() {
         List<TagKey<Block>> all = new ArrayList<>(BuiltInRegistries.BLOCK.getTagNames().toList());
@@ -138,6 +146,10 @@ public final class RigFilter {
                 }
                 Block block = BuiltInRegistries.BLOCK.byId(index);
                 return op(id) == OP_ADD_BLOCK ? add(block) : remove(block);
+            }
+            case OP_ADD_SAMPLE, OP_REMOVE_SAMPLE -> {
+                // The list of brought-in blocks is the Rig's, not the filter's.
+                return false;
             }
             default -> {
                 List<TagKey<Block>> all = tagIndex();

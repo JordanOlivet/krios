@@ -122,6 +122,8 @@ public final class IndustryBalance {
      * server config takes it over with the protection work (PR 4).
      */
     public static final int RIG_MAX_SIDE = 256;
+    /** Blocks the filter's list of brought-in blocks holds at most (user: a wide cap, 2026-12-01). */
+    public static final int RIG_MAX_SAMPLES = 100;
 
     /** Energy of one mined block of this hardness (before Efficiency and the config). */
     public static int mineEnergy(float hardness) {

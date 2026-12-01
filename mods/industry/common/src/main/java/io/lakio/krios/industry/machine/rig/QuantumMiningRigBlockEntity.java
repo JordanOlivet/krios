@@ -116,6 +116,12 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     private boolean done;
     private boolean removeFluids;
     private final RigFilter filter = new RigFilter();
+    /**
+     * Blocks the players brought into the filter window (from the inventory
+     * or a recipe viewer), newest first: each heads the window's tree with its
+     * tags. Shared by every player, kept with the Rig, not part of the filter.
+     */
+    private final List<Block> samples = new java.util.ArrayList<>();
     /** Slice being mined, -1 when none is chosen yet. */
     private int sliceIndex = -1;
     private int layerY;
@@ -227,6 +233,38 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         return filter;
     }
 
+    /** The blocks brought into the filter window, newest first. */
+    public List<Block> samples() {
+        return java.util.Collections.unmodifiableList(samples);
+    }
+
+    /**
+     * A block brought in goes first (one already there moves up); a new one
+     * is refused once the list is full. A block leaves on its cross. The
+     * filter does not change, so the Rig keeps running.
+     */
+    private void editSamples(int id) {
+        int index = RigFilter.index(id);
+        if (index >= BuiltInRegistries.BLOCK.size()) {
+            return;
+        }
+        Block block = BuiltInRegistries.BLOCK.byId(index);
+        if (block.defaultBlockState().isAir()) {
+            return;
+        }
+        boolean had = samples.remove(block);
+        if (RigFilter.op(id) == RigFilter.OP_ADD_SAMPLE) {
+            if (!had && samples.size() >= IndustryBalance.RIG_MAX_SAMPLES) {
+                return;
+            }
+            samples.add(0, block);
+        } else if (!had) {
+            return;
+        }
+        setChanged();
+        syncToClients();
+    }
+
     /** A filter edit: progress restarts from the top and the Rig pauses, as for a new zone. */
     private void filterChanged() {
         running = false;
@@ -237,6 +275,10 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
 
     @Override
     protected boolean handleMachineButton(int id) {
+        if (RigFilter.isSampleButton(id)) {
+            editSamples(id);
+            return true;
+        }
         if (RigFilter.isButton(id)) {
             if (filter.apply(id)) {
                 filterChanged();
@@ -596,6 +638,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             zone.save(tag);
         }
         filter.save(tag);
+        saveSamples(tag);
         return tag;
     }
 
@@ -610,6 +653,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         tag.putBoolean("Done", done);
         tag.putBoolean("RemoveFluids", removeFluids);
         filter.save(tag);
+        saveSamples(tag);
         tag.putInt("Slice", sliceIndex);
         tag.putInt("LayerY", layerY);
         tag.putInt("Cell", cellIndex);
@@ -633,6 +677,15 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         done = tag.getBoolean("Done");
         removeFluids = tag.getBoolean("RemoveFluids");
         filter.load(tag);
+        samples.clear();
+        for (net.minecraft.nbt.Tag entry : tag.getList("FilterSamples", net.minecraft.nbt.Tag.TAG_STRING)) {
+            net.minecraft.resources.ResourceLocation key = net.minecraft.resources.ResourceLocation.tryParse(
+                    entry.getAsString());
+            if (key != null && BuiltInRegistries.BLOCK.containsKey(key)
+                    && samples.size() < IndustryBalance.RIG_MAX_SAMPLES) {
+                samples.add(BuiltInRegistries.BLOCK.get(key));
+            }
+        }
         sliceIndex = tag.contains("Slice") ? tag.getInt("Slice") : -1;
         layerY = tag.getInt("LayerY");
         cellIndex = tag.getInt("Cell");
@@ -642,6 +695,14 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         for (String key : mined.getAllKeys()) {
             minedCounts.put(key, mined.getInt(key));
         }
+    }
+
+    private void saveSamples(CompoundTag tag) {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (Block block : samples) {
+            list.add(net.minecraft.nbt.StringTag.valueOf(BuiltInRegistries.BLOCK.getKey(block).toString()));
+        }
+        tag.put("FilterSamples", list);
     }
 
     // --- MenuProvider ---
