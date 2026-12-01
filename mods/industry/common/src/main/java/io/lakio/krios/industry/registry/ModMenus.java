@@ -58,6 +58,10 @@ public final class ModMenus {
             register("bio_synthesizer", () -> Services.REGISTRAR.createMenuType(
                     io.lakio.krios.industry.machine.synth.BioSynthesizerMenu::new));
 
+    public static final Supplier<MenuType<io.lakio.krios.industry.machine.rig.QuantumMiningRigMenu>> QUANTUM_MINING_RIG =
+            register("quantum_mining_rig", () -> Services.REGISTRAR.createMenuType(
+                    io.lakio.krios.industry.machine.rig.QuantumMiningRigMenu::new));
+
     private ModMenus() {
     }
 

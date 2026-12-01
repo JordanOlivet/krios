@@ -37,6 +37,7 @@ command setblock 22 200 4 krios_industry:breeding_pod[facing=north]
 command setblock 26 200 4 krios_industry:harvest_pod[facing=north]
 command setblock 30 200 4 krios_industry:phase_death_field[facing=north]
 command setblock 34 200 4 krios_industry:bio_synthesizer[facing=north]
+command setblock 38 200 4 krios_industry:quantum_mining_rig[facing=north]
 command item replace block 8 200 2 container.0 with minecraft:coal_block 16
 command item replace block 12 200 2 container.0 with minecraft:cobblestone 32
 command item replace block 14 200 2 container.0 with minecraft:raw_iron 16
@@ -269,6 +270,31 @@ screenshot 13-bio-synthesizer
 close
 wait ticks 5
 
+# The Quantum Mining Rig (ADR-040): it waits for the order, Start runs it,
+# a second press pauses it.
+tp 38.5 200 1.5 0 20
+wait ticks 15
+use 38 200 4
+wait screen
+wait ticks 8
+state
+#expect state krios.title Quantum Mining Rig
+#expect state krios.running false
+#expect state krios.voice gui.krios_industry.voice.quantum_mining_rig.waiting_order
+#expect state krios.zone 16x16 y-64..200
+screenshot 13b-quantum-mining-rig
+krios press start
+wait ticks 30
+state
+#expect state krios.running true
+krios press start
+wait ticks 10
+state
+#expect state krios.running false
+#expect state krios.voice gui.krios_industry.voice.quantum_mining_rig.paused
+close
+wait ticks 5
+
 # KOIOS: a casing of the formed shell opens the core, then the Codex.
 tp 5.5 200 1.5 0 10
 wait ticks 15
@@ -292,7 +318,7 @@ state
 #expect state krios.codex.open true
 #expect state krios.codexUnread false
 #expect state krios.codex.page koios
-#expect state krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,network,conduit,calibrator
+#expect state krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,quantum_mining_rig,network,conduit,calibrator
 #expect state krios.codex.locked modules,critical
 screenshot 15-codex
 krios press codex.entry.progression

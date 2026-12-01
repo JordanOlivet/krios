@@ -33,6 +33,8 @@ public class KriosIndustryClient implements ClientModInitializer {
                 io.lakio.krios.industry.client.screen.PhaseDeathFieldScreen::new);
         MenuScreens.register(ModMenus.BIO_SYNTHESIZER.get(),
                 io.lakio.krios.industry.client.screen.BioSynthesizerScreen::new);
+        MenuScreens.register(ModMenus.QUANTUM_MINING_RIG.get(),
+                io.lakio.krios.industry.client.screen.QuantumMiningRigScreen::new);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             io.lakio.krios.industry.client.render.ZoneHologramRenderer.render(context.matrixStack(),
                     context.tickCounter().getGameTimeDeltaPartialTick(false));

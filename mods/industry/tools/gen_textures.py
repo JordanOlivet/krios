@@ -721,6 +721,64 @@ def bio_synthesizer_top():
     return img
 
 
+def quantum_mining_rig_side():
+    img = Img(16, 16)
+    img.noise_rect(0, 0, 16, 16, METAL, 5, 191)
+    bevel(img)
+    # Hazard stripes along the base: heavy machinery.
+    for x in range(1, 15):
+        img.set(x, 13, ENERGY if (x // 2) % 2 == 0 else JOINT)
+    for x in (2, 13):
+        img.rect(x, 2, 1, 10, COPPER_D)
+    # Drill shaft window: a dark gap with a copper bit.
+    img.rect(6, 3, 4, 9, JOINT)
+    img.outline(6, 3, 4, 9, METAL_EDGE)
+    img.rect(7, 4, 2, 5, COPPER_D)
+    img.set(7, 9, COPPER)
+    img.set(8, 10, COPPER)
+    return img
+
+
+def quantum_mining_rig_front(lit):
+    img = quantum_mining_rig_side()
+    # Depth readout (4,3)-(12,11): strata bars, the cursor layer lit.
+    img.rect(4, 3, 8, 8, JOINT)
+    img.outline(4, 3, 8, 8, METAL_EDGE)
+    for i, y in enumerate((4, 6, 8)):
+        img.rect(5, y, 6 - i * 2, 1, CYAN_DIM)
+    img.rect(5, 9, 6, 1, ENERGY if lit else AMBER_D)
+    img.set(10, 9, CYAN_HI if lit else CYAN_DIM)
+    return img
+
+
+def quantum_mining_rig_top():
+    img = Img(16, 16)
+    img.noise_rect(0, 0, 16, 16, METAL, 4, 197)
+    img.outline(0, 0, 16, 16, METAL_EDGE)
+    # Drill head seen from above: a copper ring around a cyan core.
+    img.rect(4, 4, 8, 8, JOINT)
+    img.outline(4, 4, 8, 8, METAL_EDGE)
+    img.outline(5, 5, 6, 6, COPPER_D)
+    img.rect(6, 6, 4, 4, COPPER)
+    img.rect(7, 7, 2, 2, CYAN)
+    return img
+
+
+def drill_head():
+    """Drill head: a copper cone with a diamond tip on a gunmetal collar."""
+    img = Img(16, 16)
+    img.rect(4, 2, 8, 3, METAL)
+    img.outline(4, 2, 8, 3, METAL_EDGE)
+    img.rect(6, 3, 4, 1, CYAN_DIM)
+    # The cone narrows two pixels every other row; the thread alternates.
+    for i, w in enumerate((8, 6, 6, 4, 4, 2, 2)):
+        img.rect(8 - w // 2, 5 + i, w, 1, COPPER if i % 2 == 0 else COPPER_D)
+    img.set(7, 12, CYAN)
+    img.set(8, 12, CYAN)
+    img.set(7, 13, CYAN_HI)
+    return img
+
+
 def engram():
     """Engram: a data crystal in a copper cradle, bio-green core
     (software glow on a hardware mount)."""
@@ -1306,6 +1364,11 @@ def main():
         "item/calibrator.png": calibrator(),
         "item/compute_chip.png": compute_chip(),
         "item/actuator.png": actuator(),
+        "item/drill_head.png": drill_head(),
+        "block/quantum_mining_rig_side.png": quantum_mining_rig_side(),
+        "block/quantum_mining_rig_front.png": quantum_mining_rig_front(False),
+        "block/quantum_mining_rig_front_lit.png": quantum_mining_rig_front(True),
+        "block/quantum_mining_rig_top.png": quantum_mining_rig_top(),
         "item/upgrade_kit_tier2.png": upgrade_kit(),
         "item/speed_module.png": module(SPEED_GLYPH, CYAN),
         "item/efficiency_module.png": module(EFFICIENCY_GLYPH, ENERGY),

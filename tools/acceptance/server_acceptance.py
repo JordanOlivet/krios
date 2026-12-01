@@ -411,6 +411,8 @@ PLACED_ONLY = [
     ("40 200 2", "krios_industry:harvest_pod_tier2[facing=south]"),
     ("42 200 2", "krios_industry:phase_death_field_tier2[facing=south]"),
     ("44 200 2", "krios_industry:bio_synthesizer_tier2[facing=south]"),
+    # Never started here: its zone would reach the bottom of the world.
+    ("46 200 2", "krios_industry:quantum_mining_rig[facing=south]"),
 ]
 ZONE_MACHINES = [
     (FARMER, "krios_industry:chrono_farmer[facing=north]"),
@@ -477,7 +479,7 @@ def phase_build(c: Checks, server: Server, r: Rcon) -> int:
     c.check("core placed in its shell", "Changed the block" in out, out)
     c.check("core is FORMED", "passed" in r.cmd(f"execute if block {CORE} krios_core:koios_core[formed=true]"))
     c.check("casings are FORMED", "passed" in r.cmd("execute if block 4 200 4 krios_core:neural_casing[formed=true]"))
-    r.cmd("fill 4 200 3 44 200 3 krios_core:neural_conduit")
+    r.cmd("fill 4 200 3 46 200 3 krios_core:neural_conduit")
 
     for pos, block in LINE_MACHINES + PLACED_ONLY + ZONE_MACHINES:
         out = r.cmd(f"setblock {pos} {block}")

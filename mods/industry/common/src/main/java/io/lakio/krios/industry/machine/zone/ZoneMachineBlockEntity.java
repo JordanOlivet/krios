@@ -390,6 +390,23 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
     }
 
     /**
+     * The zone as a box, inclusive (the hologram draws it): the square of
+     * the last synced edge behind the screen, {@link #zoneHeight} tall from
+     * the machine's Y. Null while no edge is known. Machines with another
+     * shape override it.
+     */
+    @Nullable
+    public net.minecraft.world.level.levelgen.structure.BoundingBox zoneBounds() {
+        if (syncedEdge <= 0) {
+            return null;
+        }
+        BlockPos min = io.lakio.krios.industry.machine.ZoneGeometry.min(worldPosition, zoneDirection(), syncedEdge);
+        BlockPos max = io.lakio.krios.industry.machine.ZoneGeometry.max(worldPosition, zoneDirection(), syncedEdge);
+        return new net.minecraft.world.level.levelgen.structure.BoundingBox(min.getX(), min.getY(), min.getZ(),
+                max.getX(), min.getY() + zoneHeight() - 1, max.getZ());
+    }
+
+    /**
      * The zone lies BEHIND the screen (user call after the first play
      * test): the screen faces the player at placement, so the zone extends
      * where the player was looking — set up from the field's edge.

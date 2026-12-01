@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CHC",
+    "AKA",
+    "NAN"
+  ],
+  "key": {
+    "C": {
+      "item": "krios_core:chronite_shard"
+    },
+    "H": {
+      "item": "krios_industry:drill_head"
+    },
+    "A": {
+      "item": "krios_industry:actuator"
+    },
+    "K": {
+      "item": "krios_industry:upgrade_kit_tier2"
+    },
+    "N": {
+      "tag": "c:ingots/neurite"
+    }
+  },
+  "result": {
+    "id": "krios_industry:quantum_mining_rig",
+    "count": 1
+  }
+}

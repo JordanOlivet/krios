@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import io.lakio.krios.industry.client.ZoneHologramState;
-import io.lakio.krios.industry.machine.ZoneGeometry;
 import io.lakio.krios.industry.machine.zone.ZoneMachineBlockEntity;
 import io.lakio.krios.core.tool.CalibratorItem;
 import net.minecraft.client.Minecraft;
@@ -20,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -28,8 +28,9 @@ import org.joml.Matrix4f;
  * over the zone's crop layer with a faint floor. Shown for every zone
  * machine in range while the Calibrator is held, and for the machines the
  * player pinned from their terminal. The zone edge reaches the client
- * through the machine's BE update tag; the shape comes from the same
- * {@link ZoneGeometry} the server scans. Hooked after the translucent
+ * through the machine's BE update tag; the box comes from the machine's
+ * {@link ZoneMachineBlockEntity#zoneBounds()}, the same geometry the server
+ * works (the Mining Rig's own box included). Hooked after the translucent
  * stage with the other overlays.
  */
 public final class ZoneHologramRenderer {
@@ -75,16 +76,13 @@ public final class ZoneHologramRenderer {
             if (!(minecraft.level.getBlockEntity(pos) instanceof ZoneMachineBlockEntity machine)) {
                 continue;
             }
-            int edge = machine.zoneEdgeForDisplay();
-            if (edge <= 0) {
+            BoundingBox box = machine.zoneBounds();
+            if (box == null) {
                 continue;
             }
-            BlockPos min = ZoneGeometry.min(pos, machine.zoneDirection(), edge);
-            BlockPos max = ZoneGeometry.max(pos, machine.zoneDirection(), edge);
             poseStack.pushPose();
-            poseStack.translate(min.getX() - camera.x, min.getY() - camera.y, min.getZ() - camera.z);
-            drawZone(poseStack.last().pose(), vc,
-                    max.getX() - min.getX() + 1, machine.zoneHeight(), max.getZ() - min.getZ() + 1, pulse);
+            poseStack.translate(box.minX() - camera.x, box.minY() - camera.y, box.minZ() - camera.z);
+            drawZone(poseStack.last().pose(), vc, box.getXSpan(), box.getYSpan(), box.getZSpan(), pulse);
             poseStack.popPose();
         }
         buffers.endBatch();

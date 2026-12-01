@@ -73,6 +73,11 @@ public final class ModBlockEntities {
                     io.lakio.krios.industry.machine.synth.BioSynthesizerBlockEntity::new,
                     ModBlocks.BIO_SYNTHESIZER.get(), ModBlocks.BIO_SYNTHESIZER_TIER2.get()));
 
+    public static final Supplier<BlockEntityType<io.lakio.krios.industry.machine.rig.QuantumMiningRigBlockEntity>> QUANTUM_MINING_RIG =
+            register("quantum_mining_rig", () -> Services.REGISTRAR.createBlockEntityType(
+                    io.lakio.krios.industry.machine.rig.QuantumMiningRigBlockEntity::new,
+                    ModBlocks.QUANTUM_MINING_RIG.get()));
+
     private ModBlockEntities() {
     }
 

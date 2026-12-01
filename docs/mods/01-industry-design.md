@@ -551,6 +551,18 @@ Open after the mockup: whether the Calibrator sets the zone's corners in the wor
 - Every number here (the base pace, the 1/16, the costs, the recipe quantities, the energy buffer) is a placeholder to tune in play.
 - Texture drafts are new files only. (The mockup of the terminal and of the filter tree is done, 2026-12-01, above.)
 
+**First build: the Rig digs (PR 1, 2026-12-01)**
+
+Built without the zone map, the filter, the placer's name and the two modules (PRs 2 to 5). Settled at build, to judge in play:
+
+- **The zone** is one chunk (16×16) behind the machine, centered on its axis, from the machine's level down to the bottom of the world. It is cut along chunk borders into slices, mined row by row of chunks (north to south, west to east), each slice from the top down. A slice whose chunk unloads mid-way is left; it restarts from its top once loaded again, its empty cells passing at 1/16 of the time.
+- **Energy**: 10 + 20 per point of hardness (stone 40, deepslate and ores 70, obsidian 1,010), before Efficiency and the config. At 16 blocks a second through stone and deepslate the Rig draws about 40 E/t, a little more than a tier 2 Thermal Reactor gives.
+- **Fluids**: with the option on, every fluid cell is emptied (water and lava, sources and flows); a source costs 10 E. Off, fluid cells are skipped and a mined waterlogged block leaves its water.
+- **The tool**: the first netherite tool among pickaxe, shovel, axe and hoe that suits the block, the pickaxe when none does; Fortune at the counted Yield points. No experience orbs, no `spawnAfterBreak` (no silverfish from infested stone).
+- **Done** reads after the last slice; Start then becomes Restart, which sweeps the zone again from the top.
+- Until the Zone annex (PR 2), the zone's size and heights and the hologram eye sit in the center of the terminal. The hologram draws any machine's box (`ZoneMachineBlockEntity.zoneBounds`).
+- Names: Quantum Mining Rig / Foreuse quantique; the drill head / Tête de forage (diamonds, iron, an actuator).
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.

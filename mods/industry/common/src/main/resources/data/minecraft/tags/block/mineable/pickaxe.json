@@ -21,6 +21,7 @@
     "krios_industry:phase_death_field",
     "krios_industry:phase_death_field_tier2",
     "krios_industry:bio_synthesizer",
-    "krios_industry:bio_synthesizer_tier2"
+    "krios_industry:bio_synthesizer_tier2",
+    "krios_industry:quantum_mining_rig"
   ]
 }
