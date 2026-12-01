@@ -177,7 +177,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
             // Under the overlay nothing is hovered: no slot tooltip pokes through it.
             super.render(gui, -1, -1, partialTick);
             zoneMap.render(gui, font, width, height, terminalStatus(), mouseX, mouseY);
-            filterWindow.render(gui, font, width, height, terminalStatus(), mouseX, mouseY);
+            filterWindow.render(gui, font, width, height, terminalAreas(), mouseX, mouseY);
             return;
         }
         super.render(gui, mouseX, mouseY, partialTick);
@@ -299,9 +299,22 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
             return List.of(new Rect2i(0, 0, width, height));
         }
         if (filterWindow.isOpen()) {
-            return List.of(RigFilterWindow.frame(width, height));
+            List<Rect2i> areas = new java.util.ArrayList<>(super.extraAreas());
+            areas.add(RigFilterWindow.frame(width, height));
+            return areas;
         }
         return super.extraAreas();
+    }
+
+    /**
+     * The terminal's own footprint: its frame and its annexes. The filter
+     * window dims only these, the places recipe viewers keep off anyway, so
+     * their list beside stays readable while the window is open.
+     */
+    private List<Rect2i> terminalAreas() {
+        List<Rect2i> areas = new java.util.ArrayList<>(super.extraAreas());
+        areas.add(new Rect2i(leftPos - 2, topPos - 2, imageWidth + 4, imageHeight + 4));
+        return areas;
     }
 
     @Override
