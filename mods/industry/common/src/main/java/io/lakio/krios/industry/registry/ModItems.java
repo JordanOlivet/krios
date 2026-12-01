@@ -20,6 +20,10 @@ public final class ModItems {
     public static final Supplier<Item> ACTUATOR = register("actuator",
             () -> new Item(new Item.Properties()));
 
+    /** Second intermediate, born with the Quantum Mining Rig (ADR-040). */
+    public static final Supplier<Item> DRILL_HEAD = register("drill_head",
+            () -> new Item(new Item.Properties()));
+
     public static final Supplier<Item> SPEED_MODULE = register("speed_module",
             () -> new ModuleItem(ModuleType.SPEED, 1,
                     IndustryBalance.SPEED_UNLOCK_LEVEL, new Item.Properties().stacksTo(16)));

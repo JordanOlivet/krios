@@ -91,6 +91,10 @@ public final class ModBlocks {
     public static final Supplier<Block> BIO_SYNTHESIZER_TIER2 = registerWithItem("bio_synthesizer_tier2",
             () -> new io.lakio.krios.industry.machine.synth.BioSynthesizerBlock(machineProperties(9), 2));
 
+    /** Born at tier 2 (ADR-020, ADR-040): its draw and reach need the tier 2 economy. */
+    public static final Supplier<Block> QUANTUM_MINING_RIG = registerWithItem("quantum_mining_rig",
+            () -> new io.lakio.krios.industry.machine.rig.QuantumMiningRigBlock(machineProperties(10), 2));
+
     /**
      * Shared machine block properties: sculpted models (not full cubes) and
      * a real glow while LIT. Both tiers of a machine share the same shell.

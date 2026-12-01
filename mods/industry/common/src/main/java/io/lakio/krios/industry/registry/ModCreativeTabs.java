@@ -39,8 +39,10 @@ public final class ModCreativeTabs {
                         output.accept(ModBlocks.PHASE_DEATH_FIELD_TIER2.get());
                         output.accept(ModBlocks.BIO_SYNTHESIZER.get());
                         output.accept(ModBlocks.BIO_SYNTHESIZER_TIER2.get());
+                        output.accept(ModBlocks.QUANTUM_MINING_RIG.get());
                         output.accept(ModItems.ENGRAM.get());
                         output.accept(ModItems.ACTUATOR.get());
+                        output.accept(ModItems.DRILL_HEAD.get());
                         output.accept(ModItems.SPEED_MODULE.get());
                         output.accept(ModItems.EFFICIENCY_MODULE.get());
                         output.accept(ModItems.YIELD_MODULE.get());

@@ -40,6 +40,12 @@ public class IndustryGameTests {
 
     @GameTestGenerator
     public List<TestFunction> tests() {
+        List<TestFunction> tests = new java.util.ArrayList<>(machineTests());
+        tests.addAll(MiningRigGameTests.tests());
+        return tests;
+    }
+
+    private static List<TestFunction> machineTests() {
         return List.of(
                 new TestFunction(BATCH, "reactor_keeps_the_bucket", CoreGameTests.ARENA, 100, 0L, true,
                         IndustryGameTests::reactorKeepsTheBucket),

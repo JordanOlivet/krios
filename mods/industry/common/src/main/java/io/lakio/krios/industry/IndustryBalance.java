@@ -93,6 +93,38 @@ public final class IndustryBalance {
     public static final int LURE_TICKS_PER_POINT = 100;
     public static final int FISH_MIN_WAIT_TICKS = 20;
 
+    // Quantum Mining Rig (ADR-040), placeholders to tune in play.
+    /** Base data XP per KOIOS operation of the Rig (farm class permille). */
+    public static final int MINE_BASE_XP = GRIND_BASE_XP * FARM_XP_PERMILLE / 1000;
+    /** One KOIOS operation per this many blocks of the same kind. */
+    public static final int MINE_BLOCKS_PER_OPERATION = 64;
+    /** Energy of a mined block: a base, plus a share per point of hardness. */
+    public static final int MINE_ENERGY_BASE = 10;
+    public static final int MINE_ENERGY_PER_HARDNESS = 20;
+    /** Removing one fluid source (the "remove fluids" option). */
+    public static final int FLUID_REMOVE_ENERGY = 10;
+    /**
+     * Time units of one Rig action: a mined block costs all of them, a
+     * skipped cell (air, a protected block, a fluid left alone) one, so a
+     * skipped cell takes 1/16 of a mined block's time.
+     */
+    public static final int MINE_TIME_UNITS = 16;
+    public static final int SKIP_TIME_UNITS = 1;
+
+    /** Energy of one mined block of this hardness (before Efficiency and the config). */
+    public static int mineEnergy(float hardness) {
+        return MINE_ENERGY_BASE + Math.round(Math.max(0F, hardness) * MINE_ENERGY_PER_HARDNESS);
+    }
+
+    /**
+     * Rig time units one wake may spend: the zone budget (actions per wake,
+     * effective tier included) in mined blocks, times Speed's pace,
+     * (2 + points) / 2 — four Speed II at tier 2 make 80 blocks a second.
+     */
+    public static int rigWakeUnits(int budget, int speedPoints) {
+        return budget * MINE_TIME_UNITS * (2 + speedPoints) / 2;
+    }
+
     /** One extra random tick forced on a growing crop (Speed modules). */
     public static final int GROWTH_TICK_ENERGY = 15;
 

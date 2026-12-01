@@ -39,5 +39,7 @@ public final class KriosIndustryClient {
                 io.lakio.krios.industry.client.screen.PhaseDeathFieldScreen::new);
         event.register(ModMenus.BIO_SYNTHESIZER.get(),
                 io.lakio.krios.industry.client.screen.BioSynthesizerScreen::new);
+        event.register(ModMenus.QUANTUM_MINING_RIG.get(),
+                io.lakio.krios.industry.client.screen.QuantumMiningRigScreen::new);
     }
 }

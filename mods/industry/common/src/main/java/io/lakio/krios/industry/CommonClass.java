@@ -33,7 +33,7 @@ public class CommonClass {
         String prefix = "gui." + Constants.MOD_ID + ".codex.";
         String[] machines = {"thermal_reactor", "magma_reactor", "photon_array", "fractal_grinder", "plasma_forge",
                 "chrono_farmer", "cyclic_forester", "quantum_lure", "breeding_pod", "harvest_pod",
-                "phase_death_field", "bio_synthesizer"};
+                "phase_death_field", "bio_synthesizer", "quantum_mining_rig"};
         for (int i = 0; i < machines.length; i++) {
             CodexEntries.register(100 + i, prefix + machines[i], 1, false);
         }
