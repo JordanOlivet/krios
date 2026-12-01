@@ -105,11 +105,18 @@ public final class IndustryBalance {
     public static final int FLUID_REMOVE_ENERGY = 10;
     /**
      * Time units of one Rig action: a mined block costs all of them, a
-     * skipped cell (air, a protected block, a fluid left alone) one, so a
-     * skipped cell takes 1/16 of a mined block's time.
+     * skipped cell (a protected block, a fluid left alone, later the rock a
+     * filter leaves) one, so a skipped cell takes 1/16 of a mined block's
+     * time. Air costs none (user, first play test: there is nothing in it
+     * to sort), so every start can sweep the zone again from the top.
      */
     public static final int MINE_TIME_UNITS = 16;
     public static final int SKIP_TIME_UNITS = 1;
+    /**
+     * Cells a Rig reads per wake at most, whatever their cost in time: the
+     * server's guard once air is free. A chunk section of air is one read.
+     */
+    public static final int RIG_MAX_READS_PER_WAKE = 8192;
 
     /** Energy of one mined block of this hardness (before Efficiency and the config). */
     public static int mineEnergy(float hardness) {

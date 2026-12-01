@@ -43,7 +43,73 @@ public final class MiningRigGameTests {
                 new TestFunction(BATCH, "mining_rig_catches_a_chest_content", CoreGameTests.ARENA, 300, 0L, true,
                         MiningRigGameTests::catchesAChestContent),
                 new TestFunction(BATCH, "mining_rig_removes_fluids_only_on_the_option", CoreGameTests.ARENA, 400,
-                        0L, true, MiningRigGameTests::removesFluidsOnlyOnTheOption));
+                        0L, true, MiningRigGameTests::removesFluidsOnlyOnTheOption),
+                new TestFunction(BATCH, "mining_rig_sweeps_again_from_the_top_after_a_pause", CoreGameTests.ARENA,
+                        400, 0L, true, MiningRigGameTests::sweepsAgainFromTheTopAfterAPause),
+                new TestFunction(BATCH, "mining_rig_passes_empty_sections_and_mines_below", CoreGameTests.ARENA,
+                        300, 0L, true, MiningRigGameTests::passesEmptySectionsAndMinesBelow));
+    }
+
+    /**
+     * Every start sweeps again from the top: a block put back in a layer
+     * already dug, while the Rig was paused, is mined after the restart.
+     */
+    private static void sweepsAgainFromTheTopAfterAPause(GameTestHelper helper) {
+        BlockPos top = ZONE.above(3);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 2; x++) {
+                for (int z = 0; z < 2; z++) {
+                    helper.setBlock(ZONE.offset(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE.offset(1, 3, 1));
+        start(rig);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (int x = 0; x < 2; x++) {
+                        for (int z = 0; z < 2; z++) {
+                            helper.assertBlockPresent(Blocks.AIR, top.offset(x, 0, z));
+                        }
+                    }
+                    helper.assertTrue(rig.isRunning(), "the Rig finished before the pause");
+                })
+                .thenExecute(() -> {
+                    start(rig); // pause
+                    helper.assertTrue(!rig.isRunning(), "the Rig did not pause");
+                    helper.setBlock(top, Blocks.STONE);
+                    start(rig);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(rig.isDone(), "the Rig is not done"))
+                .thenExecute(() -> {
+                    helper.assertBlockPresent(Blocks.AIR, top);
+                    helper.assertValueEqual(buffered(rig, Items.COBBLESTONE), 17, "cobblestone in the buffer");
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * A chunk section of air is passed in one read; the blocks of the
+     * section below are still mined.
+     */
+    private static void passesEmptySectionsAndMinesBelow(GameTestHelper helper) {
+        for (int x = 0; x < 2; x++) {
+            for (int z = 0; z < 2; z++) {
+                helper.setBlock(ZONE.offset(x, 0, z), Blocks.STONE);
+            }
+        }
+        // Forty layers of air above the stones: at least two whole sections.
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE.offset(1, 40, 1));
+        start(rig);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(rig.isDone(), "the Rig is not done");
+            for (int x = 0; x < 2; x++) {
+                for (int z = 0; z < 2; z++) {
+                    helper.assertBlockPresent(Blocks.AIR, ZONE.offset(x, 0, z));
+                }
+            }
+            helper.assertValueEqual(buffered(rig, Items.COBBLESTONE), 4, "cobblestone in the buffer");
+        });
     }
 
     /** A Rig fed by a reactor, its zone set to the box between two relative corners. */
