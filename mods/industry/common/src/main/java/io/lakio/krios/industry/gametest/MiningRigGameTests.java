@@ -55,7 +55,83 @@ public final class MiningRigGameTests {
                 new TestFunction(BATCH, "mining_rig_keeps_a_drawn_zone_drawable", CoreGameTests.ARENA, 100, 0L,
                         true, MiningRigGameTests::keepsADrawnZoneDrawable),
                 new TestFunction(BATCH, "mining_rig_runs_on_when_the_same_zone_is_applied", CoreGameTests.ARENA, 100,
-                        0L, true, MiningRigGameTests::runsOnWhenTheSameZoneIsApplied));
+                        0L, true, MiningRigGameTests::runsOnWhenTheSameZoneIsApplied),
+                new TestFunction(BATCH, "mining_rig_mines_only_the_filtered_block", CoreGameTests.ARENA, 300, 0L,
+                        true, MiningRigGameTests::minesOnlyTheFilteredBlock),
+                new TestFunction(BATCH, "mining_rig_filters_by_tag", CoreGameTests.ARENA, 300, 0L, true,
+                        MiningRigGameTests::filtersByTag),
+                new TestFunction(BATCH, "mining_rig_pauses_on_a_filter_edit", CoreGameTests.ARENA, 100, 0L, true,
+                        MiningRigGameTests::pausesOnAFilterEdit));
+    }
+
+    /** Stone on the top layer of the 2 x 2 x 2 zone, the ores below. */
+    private static void fillWithOres(GameTestHelper helper) {
+        for (int x = 0; x < 2; x++) {
+            for (int z = 0; z < 2; z++) {
+                helper.setBlock(ZONE.offset(x, 1, z), Blocks.STONE);
+            }
+        }
+        helper.setBlock(ZONE, Blocks.IRON_ORE);
+        helper.setBlock(ZONE.offset(1, 0, 0), Blocks.DEEPSLATE_IRON_ORE);
+        helper.setBlock(ZONE.offset(0, 0, 1), Blocks.COAL_ORE);
+        helper.setBlock(ZONE.offset(1, 0, 1), Blocks.STONE);
+    }
+
+    private static int tagRank(net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag) {
+        return io.lakio.krios.industry.machine.rig.RigFilter.tagIndex().indexOf(tag);
+    }
+
+    /** A filter naming one block: that block is mined, everything else stays, the stone above included. */
+    private static void minesOnlyTheFilteredBlock(GameTestHelper helper) {
+        fillWithOres(helper);
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE.offset(1, 1, 1));
+        rig.handleButton(io.lakio.krios.industry.machine.rig.RigFilter.encode(
+                io.lakio.krios.industry.machine.rig.RigFilter.OP_ADD_BLOCK,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(Blocks.IRON_ORE)));
+        start(rig);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(rig.isDone(), "the Rig is not done");
+            helper.assertBlockPresent(Blocks.AIR, ZONE);
+            helper.assertBlockPresent(Blocks.DEEPSLATE_IRON_ORE, ZONE.offset(1, 0, 0));
+            helper.assertBlockPresent(Blocks.COAL_ORE, ZONE.offset(0, 0, 1));
+            helper.assertBlockPresent(Blocks.STONE, ZONE.offset(0, 1, 0));
+            helper.assertValueEqual(buffered(rig, Items.RAW_IRON), 1, "raw iron in the buffer");
+            helper.assertValueEqual(buffered(rig, Items.COBBLESTONE), 0, "cobblestone in the buffer");
+        });
+    }
+
+    /** A filter naming a tag: every block carrying it is mined, the rest stays. */
+    private static void filtersByTag(GameTestHelper helper) {
+        fillWithOres(helper);
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE.offset(1, 1, 1));
+        int rank = tagRank(net.minecraft.tags.BlockTags.IRON_ORES);
+        helper.assertTrue(rank >= 0, "minecraft:iron_ores is a block tag");
+        rig.handleButton(io.lakio.krios.industry.machine.rig.RigFilter.encode(
+                io.lakio.krios.industry.machine.rig.RigFilter.OP_ADD_TAG, rank));
+        start(rig);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(rig.isDone(), "the Rig is not done");
+            helper.assertBlockPresent(Blocks.AIR, ZONE);
+            helper.assertBlockPresent(Blocks.AIR, ZONE.offset(1, 0, 0));
+            helper.assertBlockPresent(Blocks.COAL_ORE, ZONE.offset(0, 0, 1));
+            helper.assertBlockPresent(Blocks.STONE, ZONE.offset(1, 1, 1));
+            helper.assertValueEqual(buffered(rig, Items.RAW_IRON), 2, "raw iron in the buffer");
+        });
+    }
+
+    /** Checking an entry pauses a running Rig; Uncheck all empties the filter. */
+    private static void pausesOnAFilterEdit(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE);
+        start(rig);
+        helper.assertTrue(rig.isRunning(), "the Rig did not start");
+        rig.handleButton(io.lakio.krios.industry.machine.rig.RigFilter.encode(
+                io.lakio.krios.industry.machine.rig.RigFilter.OP_ADD_BLOCK,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(Blocks.STONE)));
+        helper.assertTrue(!rig.isRunning(), "a filter edit did not pause the Rig");
+        helper.assertValueEqual(rig.filter().size(), 1, "entries after a check");
+        rig.handleButton(QuantumMiningRigBlockEntity.BUTTON_FILTER_CLEAR);
+        helper.assertTrue(rig.filter().isEmpty(), "Uncheck all left entries");
+        helper.succeed();
     }
 
     /** The zone map's buttons, as the client sends them: one per field, then Apply. */

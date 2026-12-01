@@ -42,16 +42,25 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     private final RigZoneAnnex zoneAnnex;
     private final RigZoneMap zoneMap;
+    private final RigFilterAnnex filterAnnex;
+    private final RigFilterWindow filterWindow;
 
     public QuantumMiningRigScreen(QuantumMiningRigMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         zoneAnnex = new RigZoneAnnex(menu);
         zoneMap = new RigZoneMap(menu, this::blocksPerSecond, this::clickButton);
+        filterAnnex = new RigFilterAnnex(menu);
+        filterWindow = new RigFilterWindow(menu, this::clickButton);
+    }
+
+    /** Whether one of the two overlays (zone map, filter) covers the terminal. */
+    private boolean overlayOpen() {
+        return zoneMap.isOpen() || filterWindow.isOpen();
     }
 
     @Override
     protected AnnexPanel[] createExtraAnnexes() {
-        return new AnnexPanel[] {zoneAnnex};
+        return new AnnexPanel[] {zoneAnnex, filterAnnex};
     }
 
     @Override
@@ -153,20 +162,30 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         return zoneAnnex.editHit(leftPos, topPos, imageWidth, mouseX, mouseY);
     }
 
+    private boolean filterEditHit(double mouseX, double mouseY) {
+        AnnexPanel.stack(annexPanels());
+        return filterAnnex.editHit(leftPos, topPos, imageWidth, mouseX, mouseY);
+    }
+
     private boolean startHit(double mouseX, double mouseY) {
         return hit(mouseX, mouseY, START_X, START_Y, START_W, START_H);
     }
 
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
-        if (zoneMap.isOpen()) {
+        if (overlayOpen()) {
             // Under the overlay nothing is hovered: no slot tooltip pokes through it.
             super.render(gui, -1, -1, partialTick);
             zoneMap.render(gui, font, width, height, terminalStatus(), mouseX, mouseY);
+            filterWindow.render(gui, font, width, height, terminalStatus(), mouseX, mouseY);
             return;
         }
         super.render(gui, mouseX, mouseY, partialTick);
-        if (editHit(mouseX, mouseY)) {
+        if (filterEditHit(mouseX, mouseY)) {
+            gui.renderComponentTooltip(font, List.of(Component.translatable("gui.krios_industry.rig.filter_edit"),
+                    Component.translatable("gui.krios_industry.rig.filter_edit_hint").withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY);
+        } else if (editHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(Component.translatable("gui.krios_industry.rig.zone_edit"),
                     Component.translatable("gui.krios_industry.rig.zone_edit_hint").withStyle(ChatFormatting.GRAY)),
                     mouseX, mouseY);
@@ -187,12 +206,17 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (zoneMap.click(width, height, mouseX, mouseY, button)) {
+        if (zoneMap.click(width, height, mouseX, mouseY, button)
+                || filterWindow.click(width, height, mouseX, mouseY, button)) {
             return true;
         }
         if (button == 0) {
             if (editHit(mouseX, mouseY)) {
                 zoneMap.open();
+                return true;
+            }
+            if (filterEditHit(mouseX, mouseY)) {
+                filterWindow.open();
                 return true;
             }
             if (eyeHit(mouseX, mouseY)) {
@@ -213,7 +237,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (zoneMap.drag(width, height, mouseX, mouseY, dragX, dragY)) {
+        if (zoneMap.drag(width, height, mouseX, mouseY, dragX, dragY) || filterWindow.isOpen()) {
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -221,7 +245,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (zoneMap.release()) {
+        if (zoneMap.release() || filterWindow.isOpen()) {
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -229,7 +253,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (zoneMap.scroll(width, height, mouseX, mouseY, scrollY)) {
+        if (zoneMap.scroll(width, height, mouseX, mouseY, scrollY)
+                || filterWindow.scroll(width, height, mouseX, mouseY, scrollY)) {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -237,7 +262,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (zoneMap.key(keyCode)) {
+        if (zoneMap.key(keyCode) || filterWindow.key(keyCode)) {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -246,13 +271,19 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     @Override
     public void removed() {
         zoneMap.close();
+        filterWindow.close();
         super.removed();
     }
 
-    /** The open zone map is a full-screen overlay: recipe viewers step aside. */
+    /** An open overlay covers the whole screen: recipe viewers step aside. */
     @Override
     public List<Rect2i> extraAreas() {
-        return zoneMap.isOpen() ? List.of(new Rect2i(0, 0, width, height)) : super.extraAreas();
+        return overlayOpen() ? List.of(new Rect2i(0, 0, width, height)) : super.extraAreas();
+    }
+
+    @Override
+    public void reveal(String control) {
+        filterWindow.reveal(control, height);
     }
 
     // --- Controls and readout (ADR-033) ---
@@ -260,8 +291,9 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     @Override
     public List<Control> controls() {
         List<Control> list = super.controls();
-        if (zoneMap.isOpen()) {
+        if (overlayOpen()) {
             list.addAll(zoneMap.controls(width, height));
+            list.addAll(filterWindow.controls(width, height));
             return list;
         }
         list.add(new Control("start", leftPos + START_X + START_W / 2, topPos + START_Y + START_H / 2,
@@ -276,6 +308,11 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         int[] edit = zoneAnnex.editRect(leftPos, topPos, imageWidth);
         if (edit != null) {
             list.add(new Control("zone.edit", edit[0] + edit[2] / 2, edit[1] + edit[3] / 2, zoneMap.isOpen()));
+        }
+        int[] filterEdit = filterAnnex.editRect(leftPos, topPos, imageWidth);
+        if (filterEdit != null) {
+            list.add(new Control("filter.edit", filterEdit[0] + filterEdit[2] / 2, filterEdit[1] + filterEdit[3] / 2,
+                    filterWindow.isOpen()));
         }
         return list;
     }
@@ -293,6 +330,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         out.put("zone", menu.sizeX() + "x" + menu.sizeZ() + " y" + menu.minY() + ".." + menu.maxY());
         out.put("chunksLoaded", menu.chunksLoaded());
         out.put("zonemap", zoneMap.readout());
+        out.put("filterSize", menu.filterSize());
+        out.put("filter", filterWindow.readout());
         return out;
     }
 

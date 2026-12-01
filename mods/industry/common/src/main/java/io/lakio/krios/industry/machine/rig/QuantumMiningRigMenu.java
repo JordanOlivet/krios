@@ -93,6 +93,11 @@ public class QuantumMiningRigMenu extends ZoneMachineMenu {
         return data(QuantumMiningRigBlockEntity.DATA_CHUNKS_LOADED);
     }
 
+    /** Entries checked in the filter (0: the Rig mines everything). */
+    public int filterSize() {
+        return data(QuantumMiningRigBlockEntity.DATA_FILTER_SIZE);
+    }
+
     /** The layer being mined (signed: ContainerData ships shorts). */
     public int layer() {
         return (short) data(QuantumMiningRigBlockEntity.DATA_LAYER);
