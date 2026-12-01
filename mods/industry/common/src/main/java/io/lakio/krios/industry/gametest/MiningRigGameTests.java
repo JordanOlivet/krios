@@ -61,7 +61,60 @@ public final class MiningRigGameTests {
                 new TestFunction(BATCH, "mining_rig_filters_by_tag", CoreGameTests.ARENA, 300, 0L, true,
                         MiningRigGameTests::filtersByTag),
                 new TestFunction(BATCH, "mining_rig_pauses_on_a_filter_edit", CoreGameTests.ARENA, 100, 0L, true,
-                        MiningRigGameTests::pausesOnAFilterEdit));
+                        MiningRigGameTests::pausesOnAFilterEdit),
+                new TestFunction(BATCH, "mining_rig_keeps_a_list_of_brought_in_blocks", CoreGameTests.ARENA, 100, 0L,
+                        true, MiningRigGameTests::keepsAListOfBroughtInBlocks));
+    }
+
+    private static int sampleButton(int op, net.minecraft.world.level.block.Block block) {
+        return io.lakio.krios.industry.machine.rig.RigFilter.encode(op,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getId(block));
+    }
+
+    /**
+     * The blocks brought into the filter window: newest first, no twice the
+     * same, 100 at most, kept with the Rig; editing the list leaves the filter
+     * alone and the Rig running.
+     */
+    private static void keepsAListOfBroughtInBlocks(GameTestHelper helper) {
+        int add = io.lakio.krios.industry.machine.rig.RigFilter.OP_ADD_SAMPLE;
+        int remove = io.lakio.krios.industry.machine.rig.RigFilter.OP_REMOVE_SAMPLE;
+        QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE);
+        start(rig);
+        rig.handleButton(sampleButton(add, Blocks.OBSIDIAN));
+        rig.handleButton(sampleButton(add, Blocks.STONE));
+        rig.handleButton(sampleButton(add, Blocks.OBSIDIAN));
+        helper.assertValueEqual(rig.samples(), List.of(Blocks.OBSIDIAN, Blocks.STONE), "the list, newest first");
+        helper.assertTrue(rig.isRunning(), "a list edit paused the Rig");
+        helper.assertTrue(rig.filter().isEmpty(), "a list edit changed the filter");
+        rig.handleButton(sampleButton(remove, Blocks.STONE));
+        helper.assertValueEqual(rig.samples(), List.of(Blocks.OBSIDIAN), "the list after a cross");
+        // Saved with the Rig.
+        net.minecraft.nbt.CompoundTag saved = rig.saveWithoutMetadata(helper.getLevel().registryAccess());
+        rig.handleButton(sampleButton(remove, Blocks.OBSIDIAN));
+        helper.assertTrue(rig.samples().isEmpty(), "the list is not empty");
+        rig.loadCustomOnly(saved, helper.getLevel().registryAccess());
+        helper.assertValueEqual(rig.samples(), List.of(Blocks.OBSIDIAN), "the list read back");
+        // 100 at most: the 101st block is refused.
+        int max = io.lakio.krios.industry.IndustryBalance.RIG_MAX_SAMPLES;
+        net.minecraft.world.level.block.Block extra = null;
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (block.defaultBlockState().isAir() || block == Blocks.OBSIDIAN) {
+                continue;
+            }
+            if (rig.samples().size() < max) {
+                rig.handleButton(sampleButton(add, block));
+            } else {
+                extra = block;
+                break;
+            }
+        }
+        helper.assertValueEqual(rig.samples().size(), max, "a full list");
+        helper.assertTrue(extra != null, "a block left to try");
+        rig.handleButton(sampleButton(add, extra));
+        helper.assertValueEqual(rig.samples().size(), max, "the list past its cap");
+        helper.assertTrue(!rig.samples().contains(extra), "the 101st block joined");
+        helper.succeed();
     }
 
     /** Stone on the top layer of the 2 x 2 x 2 zone, the ores below. */

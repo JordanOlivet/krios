@@ -109,7 +109,7 @@ class MiningZoneTest {
     void filterButtonsCarryTheirOperationAndIndex() {
         Set<Integer> ids = new HashSet<>();
         int[] indexes = {0, 1, 1234, (1 << 20) - 1};
-        for (int op = RigFilter.OP_ADD_BLOCK; op <= RigFilter.OP_REMOVE_TAG; op++) {
+        for (int op = RigFilter.OP_ADD_BLOCK; op <= RigFilter.OP_REMOVE_SAMPLE; op++) {
             for (int index : indexes) {
                 int id = RigFilter.encode(op, index);
                 assertTrue(RigFilter.isButton(id));
@@ -120,6 +120,9 @@ class MiningZoneTest {
                 assertFalse(ZoneEditButtons.isField(id));
             }
         }
+        assertTrue(RigFilter.isSampleButton(RigFilter.encode(RigFilter.OP_ADD_SAMPLE, 3)));
+        assertTrue(RigFilter.isSampleButton(RigFilter.encode(RigFilter.OP_REMOVE_SAMPLE, 3)));
+        assertFalse(RigFilter.isSampleButton(RigFilter.encode(RigFilter.OP_ADD_TAG, 3)));
         assertFalse(RigFilter.isButton(QuantumMiningRigBlockEntity.BUTTON_FILTER_CLEAR));
         assertFalse(RigFilter.isButton(ZoneEditButtons.encode(ZoneEditButtons.FIELD_TOP, 4095)));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,

@@ -90,6 +90,13 @@ public class KriosIndustryJeiPlugin implements IModPlugin {
                 MAGMA_REACTOR, helper), MAGMA_REACTOR);
     }
 
+    /** Blocks dragged from JEI's list onto the Mining Rig's filter window. */
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGhostIngredientHandler(io.lakio.krios.industry.client.screen.QuantumMiningRigScreen.class,
+                new RigFilterGhostHandler());
+    }
+
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalysts(GRINDING,

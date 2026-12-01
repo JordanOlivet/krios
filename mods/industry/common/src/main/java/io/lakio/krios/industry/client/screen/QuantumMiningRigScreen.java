@@ -55,7 +55,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     /** Whether one of the two overlays (zone map, filter) covers the terminal. */
     private boolean overlayOpen() {
-        return zoneMap.isOpen() || filterWindow.isShown();
+        return zoneMap.isOpen() || filterWindow.isOpen();
     }
 
     @Override
@@ -181,17 +181,6 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
             return;
         }
         super.render(gui, mouseX, mouseY, partialTick);
-        if (filterWindow.isPicking()) {
-            // The filter window waits behind: a banner over the title says what the next click does.
-            gui.pose().pushPose();
-            gui.pose().translate(0, 0, 400);
-            gui.fill(leftPos, topPos, leftPos + imageWidth, topPos + 18, 0xFF1B202A);
-            gui.fill(leftPos, topPos + 17, leftPos + imageWidth, topPos + 18, 0xFFFFB03A);
-            gui.drawCenteredString(font, Component.translatable("gui.krios_industry.rig_filter.picking"),
-                    leftPos + imageWidth / 2, topPos + 5, 0xFFFFB03A);
-            gui.pose().popPose();
-            return;
-        }
         if (filterEditHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(Component.translatable("gui.krios_industry.rig.filter_edit"),
                     Component.translatable("gui.krios_industry.rig.filter_edit_hint").withStyle(ChatFormatting.GRAY)),
@@ -216,31 +205,20 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     }
 
     /**
-     * A click while the filter window waits for a pick: a slot holding a
-     * block gives its block (the item stays where it is), a click off the
-     * slots cancels, a slot holding anything else is ignored.
+     * Where a block dragged from a recipe viewer is put down: the filter
+     * window's list, while it is open (JEI's and EMI's drop handlers ask).
      */
-    private void pickClick(double mouseX, double mouseY) {
-        for (net.minecraft.world.inventory.Slot slot : menu.slots) {
-            if (slot.isActive() && mouseX >= leftPos + slot.x && mouseX < leftPos + slot.x + 16
-                    && mouseY >= topPos + slot.y && mouseY < topPos + slot.y + 16) {
-                if (slot.getItem().getItem() instanceof net.minecraft.world.item.BlockItem blockItem) {
-                    filterWindow.pick(blockItem.getBlock());
-                }
-                return;
-            }
-        }
-        filterWindow.pick(null);
+    public Rect2i filterDropArea() {
+        return filterWindow.dropArea(width, height);
+    }
+
+    /** A block dragged from a recipe viewer onto the filter's list joins it; false for anything else. */
+    public boolean dropOnFilter(net.minecraft.world.item.ItemStack stack) {
+        return filterWindow.isOpen() && filterWindow.bringIn(stack);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (filterWindow.isPicking()) {
-            if (button == 0) {
-                pickClick(mouseX, mouseY);
-            }
-            return true;
-        }
         if (zoneMap.click(width, height, mouseX, mouseY, button)
                 || filterWindow.click(width, height, mouseX, mouseY, button)) {
             return true;
@@ -281,7 +259,6 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (zoneMap.release() || filterWindow.isOpen()) {
-            // The release of a pick's click is swallowed too: the slot under it must not react.
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -311,10 +288,20 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         super.removed();
     }
 
-    /** An open overlay covers the whole screen: recipe viewers step aside. */
+    /**
+     * The zone map covers the whole screen: recipe viewers step aside. The
+     * filter window claims only its frame, so their ingredient list stays in
+     * view and a block can be dragged from it onto the filter's list.
+     */
     @Override
     public List<Rect2i> extraAreas() {
-        return overlayOpen() ? List.of(new Rect2i(0, 0, width, height)) : super.extraAreas();
+        if (zoneMap.isOpen()) {
+            return List.of(new Rect2i(0, 0, width, height));
+        }
+        if (filterWindow.isOpen()) {
+            return List.of(RigFilterWindow.frame(width, height));
+        }
+        return super.extraAreas();
     }
 
     @Override
