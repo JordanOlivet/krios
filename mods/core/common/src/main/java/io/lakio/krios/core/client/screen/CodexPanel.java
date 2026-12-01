@@ -149,11 +149,12 @@ public class CodexPanel {
         int x = panelX(screenW);
         int y = panelY(screenH);
 
-        // Lift the whole overlay above the host screen's chrome (items sit at
-        // z~232, tooltips at 400): without this the terminal's header glyphs
-        // bleed through the panel frame.
+        // Lift the whole overlay above the host screen's chrome: without this
+        // the terminal's header glyphs bleed through the panel frame. The
+        // slots' count text sits at z 300 (100 for the slot, 200 for its
+        // decorations) and is drawn last, so the overlay goes above it.
         gui.pose().pushPose();
-        gui.pose().translate(0, 0, 300);
+        gui.pose().translate(0, 0, 400);
 
         // Dimmed backdrop + framed panel: this reads as "a codex", not a popup.
         gui.fill(0, 0, screenW, screenH, 0xB0000000);

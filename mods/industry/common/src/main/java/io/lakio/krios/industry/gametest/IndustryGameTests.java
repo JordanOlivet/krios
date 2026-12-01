@@ -45,10 +45,41 @@ public class IndustryGameTests {
         return tests;
     }
 
+    /**
+     * Switching a grinder to balance spreads what its columns already hold
+     * (user, play test 2026-12-01): a stack in the first column is split
+     * across the empty ones; a column holding another item keeps it.
+     */
+    private static void grinderBalancesItsColumnsWhenSwitched(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, io.lakio.krios.industry.registry.ModBlocks.FRACTAL_GRINDER_TIER2.get());
+        FractalGrinderBlockEntity grinder = helper.getBlockEntity(pos);
+        int first = FractalGrinderBlockEntity.INPUT_FIRST;
+        int toggle = io.lakio.krios.industry.machine.MachineMenu.BUTTON_TOGGLE_DISTRIBUTION;
+        // Two kinds: each keeps its column.
+        grinder.setItem(first, new ItemStack(Items.COBBLESTONE, 31));
+        grinder.setItem(first + 1, new ItemStack(Items.RAW_IRON, 1));
+        grinder.handleFaceButton(toggle);
+        helper.assertValueEqual(grinder.getItem(first).getCount(), 31, "cobblestone beside the iron");
+        helper.assertTrue(grinder.getItem(first + 1).is(Items.RAW_IRON) && grinder.getItem(first + 1).getCount() == 1,
+                "the raw iron column kept its item");
+        grinder.handleFaceButton(toggle);
+        // One kind and an empty column: split across both, the first one taking the rest.
+        grinder.setItem(first + 1, ItemStack.EMPTY);
+        grinder.handleFaceButton(toggle);
+        helper.assertTrue(grinder.getItem(first).is(Items.COBBLESTONE) && grinder.getItem(first).getCount() == 16,
+                "first column: 16 cobblestone, got " + grinder.getItem(first));
+        helper.assertTrue(grinder.getItem(first + 1).is(Items.COBBLESTONE) && grinder.getItem(first + 1).getCount() == 15,
+                "second column: 15 cobblestone, got " + grinder.getItem(first + 1));
+        helper.succeed();
+    }
+
     private static List<TestFunction> machineTests() {
         return List.of(
                 new TestFunction(BATCH, "reactor_keeps_the_bucket", CoreGameTests.ARENA, 100, 0L, true,
                         IndustryGameTests::reactorKeepsTheBucket),
+                new TestFunction(BATCH, "grinder_balances_its_columns_when_switched", CoreGameTests.ARENA, 20, 0L,
+                        true, IndustryGameTests::grinderBalancesItsColumnsWhenSwitched),
                 new TestFunction(BATCH, "grinder_off_network_runs_at_furnace_pace", CoreGameTests.ARENA, 400, 0L, true,
                         IndustryGameTests::grinderOffNetworkRunsAtFurnacePace),
                 new TestFunction(BATCH, "machine_tier_capped_by_the_core", CoreGameTests.ARENA, 200, 0L, true,

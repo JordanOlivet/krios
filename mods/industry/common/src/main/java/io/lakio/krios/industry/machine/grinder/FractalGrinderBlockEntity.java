@@ -157,6 +157,10 @@ public class FractalGrinderBlockEntity extends BlockEntity
     public boolean handleFaceButton(int id) {
         if (id == io.lakio.krios.industry.machine.MachineMenu.BUTTON_TOGGLE_DISTRIBUTION) {
             inputBalance = !inputBalance;
+            if (inputBalance) {
+                io.lakio.krios.industry.machine.InputDistribution.rebalance(this, INPUT_FIRST,
+                        activePhysicalColumns());
+            }
             setChanged();
             return true;
         }
