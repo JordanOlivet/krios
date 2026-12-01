@@ -178,6 +178,22 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
             super.render(gui, -1, -1, partialTick);
             zoneMap.render(gui, font, width, height, terminalStatus(), mouseX, mouseY);
             filterWindow.render(gui, font, width, height, terminalAreas(), mouseX, mouseY);
+            if (filterWindow.isOpen()) {
+                // The window sits at z 400 to cover the slots' counts; once drawn, the depth is
+                // cleared, so what comes after shows above it: the stack held on the cursor
+                // (vanilla drew it before the window) and a block dragged from JEI or EMI.
+                gui.flush();
+                com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT,
+                        net.minecraft.client.Minecraft.ON_OSX);
+                net.minecraft.world.item.ItemStack carried = menu.getCarried();
+                if (!carried.isEmpty()) {
+                    gui.pose().pushPose();
+                    gui.pose().translate(0, 0, 232);
+                    gui.renderItem(carried, mouseX - 8, mouseY - 8);
+                    gui.renderItemDecorations(font, carried, mouseX - 8, mouseY - 8);
+                    gui.pose().popPose();
+                }
+            }
             return;
         }
         super.render(gui, mouseX, mouseY, partialTick);
