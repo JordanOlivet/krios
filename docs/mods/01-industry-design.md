@@ -559,6 +559,7 @@ Built without the zone map, the filter, the placer's name and the two modules (P
 - **Energy**: 10 + 20 per point of hardness (stone 40, deepslate and ores 70, obsidian 1,010), before Efficiency and the config. At 16 blocks a second through stone and deepslate the Rig draws about 40 E/t, a little more than a tier 2 Thermal Reactor gives.
 - **Fluids**: with the option on, every fluid cell is emptied (water and lava, sources and flows); a source costs 10 E. Off, fluid cells are skipped and a mined waterlogged block leaves its water.
 - **The tool**: the first netherite tool among pickaxe, shovel, axe and hoe that suits the block, the pickaxe when none does; Fortune at the counted Yield points. No experience orbs, no `spawnAfterBreak` (no silverfish from infested stone).
+- **Krios blocks never mined** means the infrastructure: what carries the network or holds a block entity (conduits, casings, cores, machines). Neurite and chronite ores are mined like any ore (user, first play test).
 - **Done** reads after the last slice; Start then becomes Restart, which sweeps the zone again from the top.
 - Until the Zone annex (PR 2), the zone's size and heights and the hologram eye sit in the center of the terminal. The hologram draws any machine's box (`ZoneMachineBlockEntity.zoneBounds`).
 - Names: Quantum Mining Rig / Foreuse quantique; the drill head / Tête de forage (diamonds, iron, an actuator).
