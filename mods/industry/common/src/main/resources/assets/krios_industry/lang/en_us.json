@@ -275,7 +275,7 @@
   "gui.krios_industry.rig.start": "Start",
   "gui.krios_industry.rig.pause": "Pause",
   "gui.krios_industry.rig.restart": "Restart",
-  "gui.krios_industry.rig.start_hint": "Chunk by chunk, each from the top down. The Rig never mines without the order.",
+  "gui.krios_industry.rig.start_hint": "Chunk by chunk, each from the top down. Every start sweeps the zone again from the top: what is dug passes in an instant. The Rig never mines without the order.",
   "gui.krios_industry.stats.mining_pace": "Blocks mined per second (tier, Speed modules)",
   "gui.krios_industry.stats.fortune": "Fortune level — counted Yield points / the cap (2 per tier). Amber: modules beyond the cap sit idle.",
   "gui.krios_industry.stats.zone": "Zone size",

@@ -275,7 +275,7 @@
   "gui.krios_industry.rig.start": "Démarrer",
   "gui.krios_industry.rig.pause": "Pause",
   "gui.krios_industry.rig.restart": "Relancer",
-  "gui.krios_industry.rig.start_hint": "Chunk par chunk, chacun du haut vers le bas. La foreuse ne creuse jamais sans ton ordre.",
+  "gui.krios_industry.rig.start_hint": "Chunk par chunk, chacun du haut vers le bas. Chaque démarrage repasse toute la zone depuis le haut : ce qui est déjà creusé défile en un instant. La foreuse ne creuse jamais sans ton ordre.",
   "gui.krios_industry.stats.mining_pace": "Blocs minés par seconde (tier, modules Vitesse)",
   "gui.krios_industry.stats.fortune": "Niveau de Fortune — points Rendement comptés / plafond (2 par tier). En ambre : des modules au-delà du plafond restent inactifs.",
   "gui.krios_industry.stats.zone": "Taille de la zone",

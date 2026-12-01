@@ -11,6 +11,7 @@ import io.lakio.krios.industry.machine.zone.ZoneMachineBlockEntity;
 import io.lakio.krios.industry.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -183,9 +185,10 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
                 if (running) {
                     running = false;
                 } else {
-                    if (done) {
-                        resetProgress();
-                    }
+                    // Every start sweeps the zone again from the top (user, first
+                    // play test): what was dug passes for free, what appeared
+                    // since (or was missed) is mined.
+                    resetProgress();
                     running = true;
                     started = true;
                     wakeSoon();
@@ -221,7 +224,9 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         List<MiningZone.Slice> all = slices();
         ItemStack[] tools = tools(level, work.yieldPoints);
         int units = IndustryBalance.rigWakeUnits(work.budget, work.speedPoints);
-        while (units > 0) {
+        // Air costs no time: the reads are what bounds a wake then.
+        int reads = 0;
+        while (units > 0 && reads < IndustryBalance.RIG_MAX_READS_PER_WAKE) {
             if (sliceIndex >= all.size()) {
                 sliceIndex = -1;
             }
@@ -230,6 +235,11 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
                 break;
             }
             MiningZone.Slice slice = all.get(sliceIndex);
+            reads++;
+            if (cellIndex == 0 && skipEmptySection(level, slice)) {
+                progressed = true;
+                continue;
+            }
             int spent = mineCell(level, work, slice.cell(layerY, cellIndex), tools);
             if (spent < 0) {
                 break;
@@ -277,6 +287,27 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         return false;
     }
 
+    /**
+     * At the start of a layer: when the chunk section holding it has only
+     * air, the Rig drops below the section in one read instead of reading
+     * its cells (a dug pit sweeps again in an instant).
+     */
+    private boolean skipEmptySection(Level level, MiningZone.Slice slice) {
+        if (level.isOutsideBuildHeight(layerY)) {
+            return false;
+        }
+        int sectionIndex = level.getSectionIndex(layerY);
+        LevelChunkSection section = level.getChunk(slice.chunkX(), slice.chunkZ()).getSection(sectionIndex);
+        if (!section.hasOnlyAir()) {
+            return false;
+        }
+        layerY = SectionPos.sectionToBlockCoord(level.getSectionYFromSectionIndex(sectionIndex)) - 1;
+        if (layerY < zone().minY()) {
+            completed.set(sliceIndex);
+        }
+        return true;
+    }
+
     private void advance(MiningZone.Slice slice) {
         if (++cellIndex < slice.cellsPerLayer()) {
             return;
@@ -290,7 +321,10 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     /** One cell: the time units it took, or -1 when the Rig must stop (buffer full, no energy). */
     private int mineCell(ServerLevel level, Work work, BlockPos pos, ItemStack[] tools) {
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || isProtected(level, pos, state)) {
+        if (state.isAir()) {
+            return 0;
+        }
+        if (isProtected(level, pos, state)) {
             return IndustryBalance.SKIP_TIME_UNITS;
         }
         FluidState fluid = state.getFluidState();
