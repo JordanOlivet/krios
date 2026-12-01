@@ -360,18 +360,40 @@ state
 #expect state krios.running false
 command item replace entity @s hotbar.8 with minecraft:obsidian
 wait ticks 5
-slot 48
 krios press filter.slot
 wait ticks 2
 state
+#expect state krios.filter.picking true
+screenshot 13e-rig-filter-picking
+cursor slot 48
+click
+cursor off
+wait ticks 2
+state
+#expect state krios.filter.picking false
 #expect state krios.filter.dropped minecraft:obsidian
-screenshot 13e-rig-filter-dropped
-slot 48
+screen
+#expect slot 48 minecraft:obsidian x1
+#expect carried empty
+screenshot 13e2-rig-filter-dropped
 krios press filter.view.checked
 wait ticks 2
 state
 #expect state krios.filter.view checked
 #expect state krios.filter.rows 1
+# Escape cancels a pick and brings the window back.
+krios press filter.view.survey
+krios press filter.slot
+krios press filter.slot
+wait ticks 2
+state
+#expect state krios.filter.picking true
+key escape
+wait ticks 2
+state
+#expect state krios.filter.picking false
+#expect state krios.filter.open true
+krios press filter.view.checked
 screenshot 13f-rig-filter-checked
 krios press filter.clear
 wait ticks 5
