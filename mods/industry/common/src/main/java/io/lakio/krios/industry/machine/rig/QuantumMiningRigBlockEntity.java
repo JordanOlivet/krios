@@ -48,7 +48,7 @@ import org.jetbrains.annotations.Nullable;
  * <li>Drops through the block's loot table with the right netherite tool,
  * Fortune at the counted Yield points; a container's content is caught as
  * it spills. A full buffer pauses the Rig (thermostat model).</li>
- * <li>Never mined: unbreakable blocks, Krios blocks, the
+ * <li>Never mined: unbreakable blocks, the Krios infrastructure (not its ores), the
  * {@code krios_industry:mining_rig_protected} tag.</li>
  * <li>A chunk that is not loaded is left for later; once every loaded
  * chunk is done the Rig waits for the others, probing them at no cost.</li>
@@ -330,11 +330,21 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         return IndustryBalance.MINE_TIME_UNITS;
     }
 
-    /** Never mined (ADR-040): unbreakable blocks, Krios blocks, the protected tag. */
+    /**
+     * Never mined (ADR-040): unbreakable blocks, the protected tag, and the
+     * Krios infrastructure — conduits, casings, cores, machines: what
+     * carries the network or holds a block entity. Krios ores are mined
+     * like any other (user, first play test).
+     */
     public static boolean isProtected(Level level, BlockPos pos, BlockState state) {
         return state.getDestroySpeed(level, pos) < 0
                 || state.is(PROTECTED)
-                || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().startsWith("krios");
+                || isKriosInfrastructure(state);
+    }
+
+    private static boolean isKriosInfrastructure(BlockState state) {
+        return (state.getBlock() instanceof io.lakio.krios.core.network.NetworkConductor || state.hasBlockEntity())
+                && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().startsWith("krios");
     }
 
     /** This wake's tools, Fortune at the counted Yield points. */

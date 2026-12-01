@@ -118,11 +118,15 @@ public final class MiningRigGameTests {
         });
     }
 
-    /** Unbreakable blocks and Krios blocks stay; the rest of the zone goes. */
+    /**
+     * Unbreakable blocks and the Krios infrastructure stay; the rest of the
+     * zone goes, Krios ores included.
+     */
     private static void neverMinesProtectedBlocks(GameTestHelper helper) {
         helper.setBlock(ZONE, Blocks.BEDROCK);
         helper.setBlock(ZONE.east(), io.lakio.krios.core.registry.ModBlocks.NEURAL_CONDUIT.get());
         helper.setBlock(ZONE.south(), Blocks.STONE);
+        helper.setBlock(ZONE.south().east(), io.lakio.krios.core.registry.ModBlocks.NEURITE_ORE.get());
         QuantumMiningRigBlockEntity rig = placeRig(helper, ZONE, ZONE.offset(1, 0, 1));
         start(rig);
         helper.succeedWhen(() -> {
@@ -130,6 +134,7 @@ public final class MiningRigGameTests {
             helper.assertBlockPresent(Blocks.BEDROCK, ZONE);
             helper.assertBlockPresent(io.lakio.krios.core.registry.ModBlocks.NEURAL_CONDUIT.get(), ZONE.east());
             helper.assertBlockPresent(Blocks.AIR, ZONE.south());
+            helper.assertBlockPresent(Blocks.AIR, ZONE.south().east());
         });
     }
 
