@@ -117,6 +117,11 @@ public final class IndustryBalance {
      * server's guard once air is free. A chunk section of air is one read.
      */
     public static final int RIG_MAX_READS_PER_WAKE = 8192;
+    /**
+     * Longest side of a Rig's zone, the same at every tier (ADR-040); the
+     * server config takes it over with the protection work (PR 4).
+     */
+    public static final int RIG_MAX_SIDE = 256;
 
     /** Energy of one mined block of this hardness (before Efficiency and the config). */
     public static int mineEnergy(float hardness) {

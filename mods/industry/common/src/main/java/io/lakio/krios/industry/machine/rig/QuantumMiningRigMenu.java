@@ -6,21 +6,58 @@ import io.lakio.krios.industry.machine.zone.ZoneMachineMenu;
 import io.lakio.krios.industry.registry.ModMenus;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
+import org.jetbrains.annotations.Nullable;
 
-/** Quantum Mining Rig menu: no inputs, the 3x3 buffer, the bay, the excavation's progress. */
+/**
+ * Quantum Mining Rig menu: no inputs, the 3x3 buffer, the bay, the
+ * excavation's progress, and the zone map's edit. The edit arrives as one
+ * button per field ({@link ZoneEditButtons}), kept here for this player
+ * until the Apply button hands it to the Rig.
+ */
 public class QuantumMiningRigMenu extends ZoneMachineMenu {
+
+    /** The Rig, on the server; null on the client. */
+    @Nullable
+    private final QuantumMiningRigBlockEntity rig;
+    /** Fields received since the last apply; null while none was. */
+    @Nullable
+    private int[] pending;
 
     /** Client constructor. */
     public QuantumMiningRigMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.QUANTUM_MINING_RIG.get(), containerId, playerInventory, 0,
                 ZoneMachineBlockEntity.BUFFER_SLOTS, QuantumMiningRigBlockEntity.DATA_COUNT,
                 stack -> false, ModuleType::isProcessAxis);
+        rig = null;
     }
 
     public QuantumMiningRigMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(ModMenus.QUANTUM_MINING_RIG.get(), containerId, playerInventory, container, data,
                 0, ZoneMachineBlockEntity.BUFFER_SLOTS, stack -> false, ModuleType::isProcessAxis);
+        rig = container instanceof QuantumMiningRigBlockEntity be ? be : null;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (rig != null && !player.level().isClientSide) {
+            if (ZoneEditButtons.isField(id)) {
+                if (pending == null) {
+                    pending = ZoneEditButtons.fields(rig.extents());
+                }
+                pending[ZoneEditButtons.field(id)] = ZoneEditButtons.value(id);
+                return true;
+            }
+            if (id == QuantumMiningRigBlockEntity.BUTTON_ZONE_APPLY) {
+                if (pending != null) {
+                    rig.applyZone(ZoneEditButtons.extents(pending));
+                    pending = null;
+                }
+                return true;
+            }
+        }
+        return super.clickMenuButton(player, id);
     }
 
     private boolean flag(int flag) {
@@ -51,6 +88,11 @@ public class QuantumMiningRigMenu extends ZoneMachineMenu {
         return Math.max(1, data(QuantumMiningRigBlockEntity.DATA_CHUNKS));
     }
 
+    /** Chunks of the zone the server holds loaded now. */
+    public int chunksLoaded() {
+        return data(QuantumMiningRigBlockEntity.DATA_CHUNKS_LOADED);
+    }
+
     /** The layer being mined (signed: ContainerData ships shorts). */
     public int layer() {
         return (short) data(QuantumMiningRigBlockEntity.DATA_LAYER);
@@ -74,5 +116,12 @@ public class QuantumMiningRigMenu extends ZoneMachineMenu {
 
     public int maxY() {
         return (short) data(QuantumMiningRigBlockEntity.DATA_MAX_Y);
+    }
+
+    /** The zone as the map draws it: extents behind the machine. */
+    public MiningZone.Extents extents() {
+        return new MiningZone.Extents(data(QuantumMiningRigBlockEntity.DATA_LEFT),
+                data(QuantumMiningRigBlockEntity.DATA_RIGHT),
+                Math.max(1, data(QuantumMiningRigBlockEntity.DATA_DEPTH)), minY(), maxY());
     }
 }

@@ -32,14 +32,65 @@ public record MiningZone(int minX, int minY, int minZ, int maxX, int maxY, int m
      * machine's level down to {@code bottomY}.
      */
     public static MiningZone behind(BlockPos machine, Direction back, int side, int bottomY) {
+        return of(machine, back, new Extents(side / 2, side - 1 - side / 2, side,
+                Math.min(bottomY, machine.getY()), machine.getY()));
+    }
+
+    /**
+     * A zone drawn behind a machine (the zone map, ADR-040): its side
+     * against the machine is fixed, the three others are dragged, the two
+     * heights set by numbers. Seen from the machine looking behind it,
+     * {@code left} and {@code right} are how far the zone reaches beside the
+     * machine's column, {@code depth} how far behind it. The zone always
+     * holds the machine's column, so it always touches the machine.
+     */
+    public record Extents(int left, int right, int depth, int bottom, int top) {
+
+        public int width() {
+            return left + right + 1;
+        }
+
+        /**
+         * The nearest drawable extents: the machine's column kept, no side
+         * past {@code maxSide} (the right side gives way first), both
+         * heights inside the world, the bottom not above the top.
+         */
+        public Extents clamp(int maxSide, int minY, int maxY) {
+            int l = Math.max(0, Math.min(maxSide - 1, left));
+            int r = Math.max(0, Math.min(maxSide - 1 - l, right));
+            int t = Math.max(minY, Math.min(maxY, top));
+            int b = Math.max(minY, Math.min(t, bottom));
+            return new Extents(l, r, Math.max(1, Math.min(maxSide, depth)), b, t);
+        }
+    }
+
+    /** The box of {@code extents} behind a machine. */
+    public static MiningZone of(BlockPos machine, Direction back, Extents extents) {
         BlockPos near = machine.relative(back);
-        BlockPos far = near.relative(back, side - 1);
+        BlockPos far = near.relative(back, Math.max(1, extents.depth()) - 1);
         Direction lateral = back.getClockWise();
-        BlockPos a = near.relative(lateral, -side / 2);
-        BlockPos b = far.relative(lateral, side - 1 - side / 2);
-        return new MiningZone(Math.min(a.getX(), b.getX()), Math.min(bottomY, machine.getY()),
-                Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), machine.getY(),
+        BlockPos a = near.relative(lateral, -extents.left());
+        BlockPos b = far.relative(lateral, extents.right());
+        return new MiningZone(Math.min(a.getX(), b.getX()), Math.min(extents.bottom(), extents.top()),
+                Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(extents.bottom(), extents.top()),
                 Math.max(a.getZ(), b.getZ()));
+    }
+
+    /** This box as extents behind a machine: the inverse of {@link #of}. */
+    public Extents extents(BlockPos machine, Direction back) {
+        return new Extents(reach(machine, back.getCounterClockWise()), reach(machine, back.getClockWise()),
+                reach(machine, back), minY, maxY);
+    }
+
+    /** How far the box reaches from the machine's column toward {@code dir}. */
+    private int reach(BlockPos machine, Direction dir) {
+        int far = Math.max(along(dir, minX, minZ), along(dir, maxX, maxZ));
+        far = Math.max(far, Math.max(along(dir, minX, maxZ), along(dir, maxX, minZ)));
+        return far - along(dir, machine.getX(), machine.getZ());
+    }
+
+    private static int along(Direction dir, int x, int z) {
+        return x * dir.getStepX() + z * dir.getStepZ();
     }
 
     public int sizeX() {

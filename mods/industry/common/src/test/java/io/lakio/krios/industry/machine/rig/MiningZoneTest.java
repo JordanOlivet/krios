@@ -35,6 +35,77 @@ class MiningZoneTest {
     }
 
     @Test
+    void extentsGoBackToTheSameBoxOnEveryFacing() {
+        BlockPos machine = new BlockPos(-37, 12, 451);
+        MiningZone.Extents drawn = new MiningZone.Extents(3, 40, 25, -20, 30);
+        for (Direction back : Direction.Plane.HORIZONTAL) {
+            MiningZone zone = MiningZone.of(machine, back, drawn);
+            assertEquals(drawn, zone.extents(machine, back), back.getName());
+            assertEquals(44 * 25 * 51, zone.volume(), back.getName());
+            // The side against the machine is the row right behind it.
+            assertTrue(zone.contains(machine.relative(back).atY(0)), back.getName());
+            assertFalse(zone.contains(machine.atY(0)), back.getName());
+        }
+    }
+
+    @Test
+    void leftAndRightAreSeenFromTheMachineLookingBehindIt() {
+        BlockPos machine = new BlockPos(0, 64, 0);
+        // Behind is north: the left is west, the right east.
+        MiningZone zone = MiningZone.of(machine, Direction.NORTH, new MiningZone.Extents(2, 5, 3, 60, 64));
+        assertEquals(-2, zone.minX());
+        assertEquals(5, zone.maxX());
+        assertEquals(-3, zone.minZ());
+        assertEquals(-1, zone.maxZ());
+    }
+
+    @Test
+    void theDefaultZoneIsTheDefaultExtents() {
+        BlockPos machine = new BlockPos(100, 70, 200);
+        MiningZone zone = MiningZone.behind(machine, Direction.EAST, MiningZone.DEFAULT_SIDE, -64);
+        assertEquals(new MiningZone.Extents(8, 7, 16, -64, 70), zone.extents(machine, Direction.EAST));
+    }
+
+    @Test
+    void clampKeepsTheMachineColumnTheSideLimitAndTheWorld() {
+        MiningZone.Extents wild = new MiningZone.Extents(-4, 900, 0, 500, -900);
+        MiningZone.Extents kept = wild.clamp(256, -64, 319);
+        assertEquals(0, kept.left());
+        assertEquals(255, kept.right());
+        assertEquals(256, kept.width());
+        assertEquals(1, kept.depth());
+        assertEquals(-64, kept.top());
+        assertEquals(-64, kept.bottom());
+        MiningZone.Extents wide = new MiningZone.Extents(300, 300, 999, -999, 999).clamp(256, -64, 319);
+        assertEquals(new MiningZone.Extents(255, 0, 256, -64, 319), wide);
+        MiningZone.Extents fine = new MiningZone.Extents(10, 12, 40, 0, 63);
+        assertEquals(fine, fine.clamp(256, -64, 319));
+    }
+
+    @Test
+    void zoneEditButtonsCarryEveryFieldAndValue() {
+        int[] values = {-4096, -2032, -64, 0, 1, 255, 256, 2031, 4095};
+        Set<Integer> ids = new HashSet<>();
+        for (int field = 0; field < ZoneEditButtons.FIELD_COUNT; field++) {
+            for (int value : values) {
+                int id = ZoneEditButtons.encode(field, value);
+                assertTrue(ZoneEditButtons.isField(id));
+                assertEquals(field, ZoneEditButtons.field(id));
+                assertEquals(value, ZoneEditButtons.value(id));
+                assertTrue(ids.add(id));
+            }
+        }
+        // Clear of the machine and face buttons, and a value past the span is clamped, not wrapped.
+        assertFalse(ZoneEditButtons.isField(QuantumMiningRigBlockEntity.BUTTON_ZONE_APPLY));
+        assertFalse(ZoneEditButtons.isField(95));
+        assertEquals(4095, ZoneEditButtons.value(ZoneEditButtons.encode(ZoneEditButtons.FIELD_TOP, 99_999)));
+        assertEquals(ZoneEditButtons.FIELD_TOP,
+                ZoneEditButtons.field(ZoneEditButtons.encode(ZoneEditButtons.FIELD_TOP, 99_999)));
+        MiningZone.Extents e = new MiningZone.Extents(1, 2, 3, -4, 5);
+        assertEquals(e, ZoneEditButtons.extents(ZoneEditButtons.fields(e)));
+    }
+
+    @Test
     void slicesCoverEveryCellOnceAndStayInsideTheirChunk() {
         // 20 x 18 cells straddling four chunks on each axis border.
         MiningZone zone = new MiningZone(-6, 0, 10, 13, 2, 27);

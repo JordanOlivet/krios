@@ -282,6 +282,7 @@ state
 #expect state krios.running false
 #expect state krios.voice gui.krios_industry.voice.quantum_mining_rig.waiting_order
 #expect state krios.zone 16x16 y-64..200
+#expect state krios.chunksLoaded 4
 screenshot 13b-quantum-mining-rig
 krios press start
 wait ticks 30
@@ -292,6 +293,38 @@ wait ticks 10
 state
 #expect state krios.running false
 #expect state krios.voice gui.krios_industry.voice.quantum_mining_rig.paused
+# The zone map (PR 2): the Zone annex opens it over the terminal; the far
+# side is dragged 40 pixels south (10 blocks at 4 pixels a block), the top
+# lowered by one, and Apply makes it the Rig's zone. The drag goes through
+# the game's own mouse path (Rehearsal's cursor point and drag).
+krios set panel.zone on
+krios press zone.edit
+wait ticks 10
+state
+#expect state krios.zonemap.open true
+#expect state krios.zonemap.zone 16x16 y-64..200
+#expect state krios.zonemap.pixelsPerBlock 4.0
+#expect state krios.zonemap.canApply false
+cursor point zonemap.side.depth
+drag 0 40
+cursor off
+krios press zonemap.top.down
+wait ticks 5
+state
+#expect state krios.zonemap.depth 26
+#expect state krios.zonemap.zone 16x26 y-64..199
+#expect state krios.zonemap.canApply true
+screenshot 13c-rig-zone-map
+krios press zonemap.apply
+wait ticks 10
+state
+#expect state krios.zone 16x26 y-64..199
+#expect state krios.zonemap.canApply false
+krios press zonemap.close
+wait ticks 2
+state
+#expect state krios.zonemap.open false
+#expect state krios.running false
 close
 wait ticks 5
 
