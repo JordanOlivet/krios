@@ -25,6 +25,7 @@ command fill 4 200 4 6 202 6 krios_core:neural_casing
 command setblock 5 201 5 krios_core:koios_core
 command fill 4 200 3 44 200 3 krios_core:neural_conduit
 command setblock 8 200 2 krios_industry:thermal_reactor
+command setblock 8 201 2 minecraft:chest
 command setblock 10 200 2 krios_industry:photon_array
 command setblock 12 200 2 krios_industry:fractal_grinder
 command setblock 14 200 2 krios_industry:plasma_forge
@@ -137,11 +138,18 @@ state
 #expect state krios.effectiveTier 1
 #expect state krios.energyCapacity 16000
 screenshot 06-fractal-grinder-tier2
-# The distribution toggle goes through the server and comes back in the menu's data.
+# The distribution toggle goes through the server and comes back in the menu's data;
+# switching to balance spreads what the columns already hold at once.
+command item replace block 16 200 2 container.0 with minecraft:stick 31
+command item replace block 16 200 2 container.1 with air
+wait ticks 5
 krios set distribution on
 wait ticks 10
 state
 #expect state krios.distribution balance
+screen
+#expect slot 0 minecraft:stick x16
+#expect slot 1 minecraft:stick x15
 krios set distribution off
 wait ticks 10
 state

@@ -254,13 +254,16 @@ public class HologramFacePanel extends AnnexPanel {
         buffers.endBatch();
         for (Direction dir : Direction.values()) {
             BlockState neighbor = minecraft.level.getBlockState(machinePos.relative(dir));
-            if (neighbor.isAir() || neighbor.getRenderShape() != RenderShape.MODEL) {
+            if (neighbor.isAir() || neighbor.getRenderShape() == RenderShape.INVISIBLE) {
                 continue;
             }
             pose.pushPose();
             pose.translate(dir.getStepX() - 0.5F, dir.getStepY() - 0.5F, dir.getStepZ() - 0.5F);
-            MultiBufferSource ghost = type -> new GhostVertexConsumer(
-                    buffers.getBuffer(RenderType.translucentMovingBlock()), 55);
+            // A block drawn by its block entity (a chest, a shulker box) comes through its item
+            // renderer and its own sheet: it is ghosted on that sheet, made translucent.
+            MultiBufferSource ghost = neighbor.getRenderShape() == RenderShape.MODEL
+                    ? type -> new GhostVertexConsumer(buffers.getBuffer(RenderType.translucentMovingBlock()), 55)
+                    : type -> new GhostVertexConsumer(buffers.getBuffer(translucentOf(type)), 55);
             minecraft.getBlockRenderer().renderSingleBlock(neighbor, pose, ghost,
                     0xF000F0, OverlayTexture.NO_OVERLAY);
             pose.popPose();
@@ -284,6 +287,27 @@ public class HologramFacePanel extends AnnexPanel {
         gui.disableScissor();
 
         renderControls(gui, font, x, y, bits, mouseX, mouseY);
+    }
+
+    /** The sheets block entities draw with (chests, shulker boxes, beds, banners, signs, pots). */
+    private static final net.minecraft.resources.ResourceLocation[] ENTITY_SHEETS = {
+            net.minecraft.client.renderer.Sheets.CHEST_SHEET, net.minecraft.client.renderer.Sheets.SHULKER_SHEET,
+            net.minecraft.client.renderer.Sheets.BED_SHEET, net.minecraft.client.renderer.Sheets.BANNER_SHEET,
+            net.minecraft.client.renderer.Sheets.SIGN_SHEET,
+            net.minecraft.client.renderer.Sheets.DECORATED_POT_SHEET};
+
+    /**
+     * The translucent counterpart of an entity render type on a known sheet,
+     * so a ghost's alpha shows; any other type as it is (drawn solid).
+     */
+    private static RenderType translucentOf(RenderType type) {
+        for (net.minecraft.resources.ResourceLocation sheet : ENTITY_SHEETS) {
+            if (type == RenderType.entityCutout(sheet) || type == RenderType.entityCutoutNoCull(sheet)
+                    || type == RenderType.entitySolid(sheet)) {
+                return RenderType.entityTranslucent(sheet);
+            }
+        }
+        return type;
     }
 
     // ------------------------------------------------------------ controls
