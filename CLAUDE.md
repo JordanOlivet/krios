@@ -13,6 +13,7 @@ Read first, in order: `docs/STATUS.md` (where the project stands and what is nex
 All Gradle work happens inside a mod directory (`mods/industry` for day-to-day work: its dev runs load core as well; `mods/core` to build or run core alone):
 
 ```powershell
+uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, both mods' unit tests (before each commit; CI runs it)
 cd mods\industry
 .\gradlew.bat build --no-daemon          # builds common + fabric + neoforge jars
 .\gradlew.bat neoforge:runServer         # dev server (run dir: neoforge\run, eula.txt required)
@@ -23,6 +24,8 @@ tools\run-client.bat [neoforge|fabric]   # from repo root: launch a dev client f
 Dev runs load a recipe viewer (ADR-029): `dev_recipe_viewer` in each mod's `gradle.properties` (`jei`, `emi`, `both`, `none`), or `-Pdev_recipe_viewer=emi` for one run. `-Pquickplay=<world folder>` opens a dev client straight into that singleplayer world.
 
 Python 3 goes through **uv** (`uv run <script>`; bare `python` may be 2.7).
+
+The check (ADR-045) is `uv run tools/check.py`, from the repository root: Krios has no root Gradle build, so it is a script. Its file size ratchet holds the source files to 600 lines: `ratchet-baseline.txt` lists the files already above, none of them may grow, and no other file may pass the threshold. It also fails when a listed file shrank and its entry was not lowered: run `uv run tools/check.py --update-baseline`, which lowers and removes entries; never raise or add one by hand.
 
 Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
 
@@ -56,7 +59,7 @@ uv run tools/acceptance/client_acceptance.py neoforge --prod --server local   # 
 - **Terminals in scenarios**: a scenario reads a terminal as data and presses its controls by name (`state`, `krios set panel.faces on`, `#expect state krios.voice …`, ADR-033): every terminal says what it shows in `KriosTerminalScreen.readout()` and names its controls in `controls()`, so a new screen or a new control overrides those two and its scenario step never clicks one of our terminals at a pixel. Add a check or a scenario step with the feature it covers.
 - **Unit tests** (JUnit 5, ADR-034) live in each mod's `common/src/test` and cover the logic that needs no world: `KoiosBalance`, the diversity window, `FaceConfig`, `EnergyBuffer`, `MachineTiers`, Industry's unlock levels against core's ladder; `gradlew build` runs them, so CI does.
 - **GameTests**: a rule that needs registries or a world is a GameTest (ADR-035): a `@GameTestGenerator` class in each mod's `common/.../gametest` (plain vanilla, one rule per `TestFunction`, all in core's empty arena `krios_core:gametest/empty`), registered by NeoForge's `RegisterGameTestsEvent` and Fabric's `fabric-gametest` entrypoint, run by `runGameTestServer` / `runGametest`. A new machine rule gets its GameTest, and every new test is proven able to fail (a planted bug, then the file restored).
-- **CI**: Industry's CI runs `check_assets.py` and `gametest.py` after its build (ADR-036), so both mods' asset checks and game tests gate every pull request that touches a mod; the server and client acceptance tools stay local; a manual client play test remains the first look at anything new.
+- **CI**: Industry's CI runs the check (`check.py`, which runs `check_assets.py`) and `gametest.py` after its build (ADR-036, ADR-045), so both mods' asset checks and game tests gate every pull request that touches a mod; the server and client acceptance tools stay local; a manual client play test remains the first look at anything new.
 
 ## Hot paths
 
@@ -99,6 +102,7 @@ The process (plan, branches and pull requests, review, definition of done, ADRs,
 - Language: docs/code/commits in English; conversation with the user in French.
 - The journal is `docs/journal/`, one file per subject. The daily logs of `docs/progress/` end on 2026-12-02 and stay as an archive: read them for what came before, never add to them.
 - The Markdown files are not hard-wrapped: one line per paragraph and per list item. Only the archived daily logs keep the wrap they were written with.
+- The check has no formatter and no static analysis yet: each comes in a pull request of its own.
 - The tests have more levels than the common three: a static asset check beside the unit tests, and two end-to-end tools (servers, clients); see "Test levels".
 - Docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main` (the user, 2026-11-25, after 0.1.0); everything else (code, build, workflows, assets) goes through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict.
 

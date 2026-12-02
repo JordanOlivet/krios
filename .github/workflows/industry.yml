@@ -6,15 +6,21 @@ on:
     paths:
       - 'mods/industry/**'
       - 'mods/core/**'
+      - 'tools/check.py'
       - 'tools/check_assets.py'
       - 'tools/acceptance/gametest.py'
+      - 'ratchet-baseline.txt'
+      - 'docs/adr/**'
       - '.github/workflows/industry.yml'
   pull_request:
     paths:
       - 'mods/industry/**'
       - 'mods/core/**'
+      - 'tools/check.py'
       - 'tools/check_assets.py'
       - 'tools/acceptance/gametest.py'
+      - 'ratchet-baseline.txt'
+      - 'docs/adr/**'
       - '.github/workflows/industry.yml'
 
 jobs:
@@ -23,5 +29,6 @@ jobs:
     with:
       working-directory: mods/industry
       artifact-name: krios_industry-jars
-      # Industry loads core: both mods' assets are checked and both mods' game tests run, on both loaders.
-      checks: uv run tools/check_assets.py && uv run tools/acceptance/gametest.py
+      # The project's check (ADR-045: both mods' assets, the file sizes, the ADR numbers, both mods' unit
+      # tests), then both mods' game tests on both loaders, since Industry loads core.
+      checks: uv run tools/check.py && uv run tools/acceptance/gametest.py
