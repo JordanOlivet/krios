@@ -1,0 +1,59 @@
+# Architecture Decision Records
+
+One file per structuring decision, `NNN-title.md`. This index has one line per decision. Decisions are **binding**. A decision file is never rewritten: a new decision amends or supersedes it, and this index marks the old one.
+
+- **Status** here says whether a decision still holds: `active`, or `superseded by NNN`. "amended by" names the later decisions that change a part of it: read them with it. It was first filled from the relation each decision states in its opening lines ("Amends ADR-023"); a decision amended only further down its text is not marked.
+- The status line inside a file is the one it was written with.
+- A file is one line per paragraph and per list item, with no hard wrap.
+- To add a decision: take the next free number on your branch, write the file, add its line here, and mark the decisions it amends or supersedes. The check fails when two files share a number; the branch merged second renumbers its own at the rebase.
+
+| ADR | Decision | Date | Status |
+|-----|----------|------|--------|
+| [001](001-multi-loader-via-multiloader-template.md) | Multi-loader via MultiLoader Template | 2026-09-20 | active |
+| [002](002-minecraft-1-21-1-java-21.md) | Minecraft 1.21.1, Java 21 | 2026-09-20 | active |
+| [003](003-java-not-kotlin.md) | Java, not Kotlin | 2026-09-20 | active |
+| [004](004-monorepo.md) | Monorepo | 2026-09-20 | active |
+| [005](005-energy.md) | Energy: internal system exposed as FE / TRE | 2026-09-20 | active |
+| [006](006-batch-processing-as-a-core-constraint.md) | Batch processing as a core constraint | 2026-09-20 | active |
+| [007](007-datapack-driven-recipes-difficulty-config.md) | Datapack-driven recipes + difficulty config | 2026-09-20 | active, amended by 037 |
+| [008](008-material-compat-through-c.md) | Material compat through `c:` tags | 2026-09-20 | active, amended by 037 |
+| [009](009-versioning.md) | Versioning: SemVer per mod, monorepo tags | 2026-09-20 | active |
+| [010](010-ci.md) | CI: reusable workflows in ci-workflows | 2026-09-20 | active, amended by 035 |
+| [011](011-license.md) | License: LGPL-3.0, code and assets alike | 2026-09-20 | active |
+| [012](012-performance-is-a-founding-constraint.md) | Performance is a founding constraint | 2026-09-20 | active |
+| [013](013-network-engine-lives-in-industry-behind-strict-isolation.md) | Network engine lives in Industry behind strict isolation | 2026-09-25 | active |
+| [014](014-ecosystem-wide-art-direction.md) | Ecosystem-wide art direction: "cold signal / warm metal", diegetic | 2026-09-28 | active |
+| [015](015-per-world-server-config-in-common-edited-in-game-by-command.md) | Per-world server config in common, edited in game by command | 2026-09-29 | active, amended by 019, 040, 041 |
+| [016](016-command-namespace.md) | Command namespace: canonical root = modid, diegetic aliases | 2026-09-29 | active, amended by 019 |
+| [017](017-scheduled-wake-ups-ride-vanilla-scheduled-block-ticks.md) | Scheduled wake-ups ride vanilla scheduled block ticks | 2026-10-01 | active |
+| [018](018-krios-core-is-a-content-mod.md) | krios_core is a content mod: the three-mod ecosystem architecture | 2026-10-01 | active |
+| [019](019-layered-difficulty-config.md) | Layered difficulty config: global in core, per-mod overrides | 2026-10-01 | active |
+| [020](020-machine-lines-span-t1-t4.md) | Machine lines span t1→t4; simulated forms stand beside them | 2026-10-06 | active |
+| [021](021-naming-register.md) | Naming register: advanced-tech line names, cosmic simulated forms | 2026-10-06 | active |
+| [022](022-zone-machines-pace-themselves-on-scheduled-ticks-with-idle.md) | Zone machines pace themselves on scheduled ticks with idle backoff | 2026-10-08 | active, amended by 040 |
+| [023](023-mixins.md) | Mixins: common, minimal, only where no loader API exists | 2026-10-08 | active |
+| [024](024-autonomous-machines-take-no-consumable-prerequisite.md) | Autonomous machines take no consumable prerequisite; tool enchantments become modules | 2026-10-09 | active |
+| [025](025-the-zone-machine-core-splits.md) | The zone-machine core splits: zone core, planting layer, direct clients | 2026-10-09 | active |
+| [026](026-the-reaper-array-merges-into-the-phase-death-field.md) | The Reaper Array merges into the Phase Death Field | 2026-10-13 | active |
+| [027](027-machines-tick-through-a-managed-device-scheduler.md) | Machines tick through a managed device scheduler | 2026-10-13 | active |
+| [028](028-krios-core-is-extracted-before-the-first-public-release.md) | krios_core is extracted before the first public release | 2026-11-22 | active |
+| [029](029-recipe-viewers.md) | Recipe viewers: native JEI and EMI plugins, optional, in common code | 2026-11-23 | active, amended by 032 |
+| [030](030-acceptance-tests-run-without-the-user.md) | Acceptance tests run without the user: servers over RCON, clients under Rehearsal | 2026-11-23 | active, amended by 031, 033, 034, 035, 036 |
+| [031](031-upgrade-test.md) | Upgrade test: a release's world is rebuilt from its published jars, never archived | 2026-11-25 | active |
+| [032](032-recipe-transfer.md) | Recipe transfer: vanilla clicks, routed by the machine's menu | 2026-11-25 | active |
+| [033](033-terminals-describe-themselves.md) | Terminals describe themselves: a readout and named controls, read by tests | 2026-11-25 | active |
+| [034](034-unit-tests.md) | Unit tests: JUnit in each mod's common, run by every build | 2026-11-25 | active |
+| [035](035-gametests.md) | GameTests: in each mod's jar, a vanilla generator in common, registered per loader | 2026-11-25 | active, amended by 036 |
+| [036](036-ci-runs-the-asset-checks-and-the-gametests.md) | CI runs the asset checks and the GameTests | 2026-11-25 | active |
+| [037](037-every-ore-through-the-grinder.md) | Every ore through the grinder: Krios dusts for the vanilla metals, tag results for the rest | 2026-11-26 | active, amended by 038 |
+| [038](038-yield-doubles-then-stops-at-two-points-per-tier.md) | Yield doubles, then stops at two points per tier | 2026-11-27 | active |
+| [039](039-the-magma-reactor.md) | The Magma Reactor: lava in bulk, fluid faces, Energy capped per tier | 2026-11-27 | active |
+| [040](040-the-quantum-mining-rig.md) | The Quantum Mining Rig: a detached zone, a filter, chunk loading as a module | 2026-11-30 | active, amended by 041 |
+| [041](041-a-mod-declares-its-own-settings-in-cores-server-config.md) | A mod declares its own settings in core's server config | 2026-12-01 | active |
+| [042](042-chunk-loading-through-krioss-own-tickets-saved-with-the.md) | Chunk loading through Krios's own tickets, saved with the level | 2026-12-02 | active |
+| [043](043-the-hud.md) | The HUD: an element the player places, behind a key with no default | 2026-12-02 | active |
+
+## Resolved outside ADRs
+
+- Base Java package: **`io.lakio.krios.<mod>`** — user owns lakio.io (2026-09-20).
+- Remote: https://github.com/JordanOlivet/krios, private until first release (2026-09-20).

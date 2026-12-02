@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Monorepo for **Krios**, an ecosystem of original Minecraft mods (MC 1.21.1, Java 21, NeoForge + Fabric via the MultiLoader pattern — no Forge, no Architectury). Two mods so far: `mods/core` (Krios: Core, the spine every Krios mod requires — ADR-018/028) and `mods/industry` (Krios: Industry, the machines). Each mod is a standalone Gradle build; there is no root build. Industry includes `../core` as a composite build, so building or running Industry builds and loads core too.
 
-Read first, in order: the latest `docs/progress/YYYY-MM-DD.md` (session resume point), `docs/DECISIONS.md` (ADRs — binding), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
+Read first, in order: the latest `docs/progress/YYYY-MM-DD.md` (session resume point), `docs/adr/README.md` (the index of the ADRs — binding; open the ones the work touches), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
 
 ## Commands
 
@@ -72,7 +72,7 @@ Textures started as script-generated placeholders (`tools/gen_textures.py`, pure
 ## Conventions and process
 
 - Language: docs/code/commits in English; conversation with the user in French.
-- ADRs in `docs/DECISIONS.md`: append a new entry to change a decision, don't edit history. New structural choices get an ADR.
+- ADRs in `docs/adr/`, one file per decision and an index: add a new file to change a decision and mark the old one in the index, don't edit history. New structural choices get an ADR.
 - Progress log: one `docs/progress/YYYY-MM-DD.md` per working day, written at session end (state, what was validated, prioritized next steps).
 - Git: Conventional Commits. The bootstrap is over (user, 2026-11-25, after 0.1.0): docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main`; everything else (code, build, workflows, assets) goes by default through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict. Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
 - CI: thin callers in `.github/workflows/` delegating to reusable workflows in `JordanOlivet/ci-workflows` (pinned `@main` until that repo's next proper release, then `@v1`). Never direct-push ci-workflows once its CI shape is finalized — PR + `VERSION` bump there.
