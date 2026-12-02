@@ -34,3 +34,38 @@ Validated by the user before any change.
 - `CLAUDE.md` is dense: every line that goes is accounted for.
 
 **Decided with the plan** (the user): the check is a Python script at the root, since Krios has no root Gradle build; the project's skills are tracked, as Farfield's are; no hot path is declared for now; `templates/multiloader/README.md` is unwrapped with the rest (it explains how to use the template; the template itself is what must not be edited in place).
+
+## Done
+
+- `docs/adr/`: 43 files and the index, written by the split script (`364f997`). The two lines of "Resolved outside ADRs" sit under the index's table; the empty "Open questions" section went. `docs/DECISIONS.md` is removed.
+- Six hard-wrapped Markdown files unwrapped (`8d17ddf`): the two design docs, the test automation analysis, the listing's and the acceptance tools' READMEs, the template's README. The other files were already one line per paragraph.
+- `CLAUDE.md` on the common template, `docs/STATUS.md`, ADR-044 (`33e9ea5`). The tests' paragraph became a table of levels and a list; no hot path is declared.
+- The project's skills tracked by git (`0eb0546`): five active ones and six archived ones, 14 files, without the counters and the evidence files.
+- The check, `uv run tools/check.py`, with `ratchet-baseline.txt` (14 files), Industry's workflow and ADR-045.
+
+## Verified
+
+- The split changes no word: the script joined the 43 files and the two sections that were not decisions back into the original text, byte for byte (sha256 `63c99bbe...6d0d6` on both sides). The index links and the decision files are the same set.
+- The unwrap changes no word: for each of the six files, the Markdown renders to the same HTML before and after, and the words are the same in the same order. No text line is left following another without a blank line between them.
+- No line of the old `CLAUDE.md` is lost by accident: 22 sentences or clauses are not found word for word in the new one, each replaced on purpose (the lead-ins of the tests' list, the Conventions section, the "read first" line, two titles).
+- The skills were read in full before they became public: no URL, host, path, account or e-mail in the 14 files.
+- The check on Windows, clean, on the final tree: `0 finding(s)`, `ratchet sizes: 289 files checked, 14 over 600 lines, none grew`, `ratchet adr: 45 decisions in docs\adr, no number used twice`, `BUILD SUCCESSFUL` for each mod's unit tests, `check: 5 steps passed`.
+- The check fails when it must. Three violations planted, then removed: a listed file one line longer (`grew from 625 to 626 lines`), a new file of 601 lines (`over the threshold of 600`), a second file numbered 44. `check: 2 of 5 steps failed: file sizes, ADR numbers`. The listed file was compared byte for byte with its backup after the run.
+- `uv run tools/check.py --update-baseline` on the clean tree: `14 entries before, 14 after`.
+
+## Found on the way
+
+- The split script of the migration procedure took a section that is not a decision for the end of the decision before it. It was corrected before the split here: such a section now ends the decision and is copied under the index's table.
+- The check's first run failed on both unit test steps: started as `cmd /c gradlew.bat`, the wrapper is not found when the shell sets `NoDefaultCurrentDirectoryInExePath`. The script starts it by its full path.
+- A unit test run leaves an untracked `mods/industry/common/logs/`. The check now makes that folder appear at every run: stage files by name.
+
+## Not verified
+
+- No test level reaches the documentation: the split's and the unwrap's proofs stand in.
+- `tools/check.py` has no test of its own: it only starts the five steps and reports. It was seen failing and passing.
+
+## Tried and ruled out
+
+- A Gradle task for the check: each mod is its own build, there is no root one.
+- A `.gitattributes` to settle the line endings (the working tree is CRLF, by the machine's git setting): it would rewrite every checked out file, for nothing this move needs.
+- A pathspec leaving `templates/` out of the file size ratchet: its files are far under the threshold.
