@@ -14,7 +14,12 @@ OPTIONS = {
     "tutorialStep": "none",
     "narrator": "0",
     "guiScale": "2",
+    # Krios binds no key by default: the scenarios press this one to move the Calibrator's hint.
+    "key_key.krios_core.calibrator_hint": "key.keyboard.h",
 }
+
+# The data version of the game the suite runs (1.21.1), for an options.txt the tool creates.
+OPTIONS_DATA_VERSION = 3955
 
 
 def write_options(run_dir: Path) -> None:
@@ -31,4 +36,8 @@ def write_options(run_dir: Path) -> None:
         else:
             out.append(line)
     out += [f"{key}:{value}" for key, value in OPTIONS.items() if key not in seen]
+    # A file with no version is read as one from before 1.13, where a key is a number:
+    # the key line above then fails the whole load, and every option falls back to its default.
+    if not any(line.startswith("version:") for line in out):
+        out.insert(0, f"version:{OPTIONS_DATA_VERSION}")
     file.write_text("\n".join(out) + "\n", encoding="ascii", newline="\n")

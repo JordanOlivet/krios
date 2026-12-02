@@ -1,11 +1,13 @@
 package io.lakio.krios.core.client;
 
 import io.lakio.krios.core.Constants;
+import io.lakio.krios.core.client.hud.CalibratorHint;
 import io.lakio.krios.core.client.render.BlueprintRenderer;
 import io.lakio.krios.core.client.render.FaceOverlayRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /** Game-bus client hooks (the mod-bus registrations live in KriosCoreClient). */
@@ -13,6 +15,11 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class KriosCoreClientGame {
 
     private KriosCoreClientGame() {
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        CalibratorHint.clientTick();
     }
 
     @SubscribeEvent

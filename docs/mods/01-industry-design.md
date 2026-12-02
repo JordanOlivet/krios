@@ -605,6 +605,16 @@ Settled at build, to judge in play:
 - **Recipes** (placeholders): Silk Touch from a Yield module, string, an amethyst shard, neurite ingots and a chronite shard; chunk loading from an ender pearl, neurite ingots, a chronite shard and redstone.
 - **Textures**: drafts in palette A (new files only), for the user to polish: a whole block for Silk Touch, a 2×2 chunk grid for chunk loading.
 
+**Sixth build: the Calibrator's hint on screen (PR 6, 2026-12-02)**
+
+In core, as ADR-043: while the Calibrator is in the main hand, a frame lists what its clicks do with what is aimed at.
+
+- **Nothing aimed at**: the zones shown as holograms (Industry's line), the click on a machine for the diagnostic, the sneak-click on a block for the blueprint.
+- **A network block** (a machine, a conduit): its name, the size of its zone when it has one (Industry's line), the diagnostic, the blueprint.
+- **A casing of a formed KOIOS shell**: the diagnostic, the sneak-click that puts the screen on that face.
+- **A plain block**: the blueprint.
+- **The player places it** (user: in a pack, the HUD elements of several mods overlap): a key with no default opens a screen where the frame is dragged, hidden or put back in its default corner, the top left. The frame grows with its text (the mockup's 190×50 is its smallest size), since the keys are written as the player bound them.
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.

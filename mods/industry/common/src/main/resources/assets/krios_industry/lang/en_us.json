@@ -340,6 +340,8 @@
   "gui.krios_industry.stats.mining_pace": "Blocks mined per second (tier, Speed modules)",
   "gui.krios_industry.stats.fortune": "Fortune level — counted Yield points / the cap (2 per tier). Amber: modules beyond the cap sit idle. A Silk Touch module overrides it: Silk.",
   "gui.krios_industry.stats.silk": "Silk",
+  "hud.krios_industry.calibrator.zone": "Zone %s × %s × %s",
+  "hud.krios_industry.calibrator.zones_shown": "Zones shown: %s",
   "gui.krios_industry.stats.zone": "Zone size",
   "gui.krios_industry.codex.quantum_mining_rig.title": "Quantum Mining Rig",
   "gui.krios_industry.codex.quantum_mining_rig.body": "Mines the whole volume behind it, one chunk at a time, each from the top down, and only on your order. Unbreakable blocks and my own machines are never touched; a mined chest's content lands in the buffer. Energy follows the hardness of each block, Speed quickens the pace, Yield modules are Fortune, a Silk Touch module overrides them, and a Chunk Loading module lets it dig on with no one around, one chunk after another. A full buffer pauses it: the logistics are yours."

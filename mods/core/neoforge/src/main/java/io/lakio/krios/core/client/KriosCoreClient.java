@@ -1,6 +1,7 @@
 package io.lakio.krios.core.client;
 
 import io.lakio.krios.core.Constants;
+import io.lakio.krios.core.client.hud.CalibratorHint;
 import io.lakio.krios.core.client.render.EmissiveOverlayModel;
 import io.lakio.krios.core.client.render.KoiosCoreRenderer;
 import io.lakio.krios.core.client.screen.CalibratorScreen;
@@ -15,6 +16,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -27,6 +30,17 @@ public final class KriosCoreClient {
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.KOIOS_CORE.get(), KoiosCoreScreen::new);
         event.register(ModMenus.CALIBRATOR.get(), CalibratorScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
+        event.register(CalibratorHint.LAYOUT_KEY);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "calibrator_hint"),
+                (gui, deltaTracker) -> CalibratorHint.render(gui));
     }
 
     @SubscribeEvent

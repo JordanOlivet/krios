@@ -21,7 +21,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  * and {@link #renderTerminalOverlays} at the very end of render.
  */
 public abstract class KriosTerminalScreen<T extends AbstractContainerMenu>
-        extends net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<T> {
+        extends net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<T> implements NamedScreen {
 
     // Palette A.
     public static final int COLOR_TEXT = 0xE8EAF0;
@@ -72,6 +72,7 @@ public abstract class KriosTerminalScreen<T extends AbstractContainerMenu>
      * test or a tool presses without knowing a pixel. Subclasses add theirs
      * to the list they get from super.
      */
+    @Override
     public List<Control> controls() {
         return new ArrayList<>();
     }
@@ -81,6 +82,7 @@ public abstract class KriosTerminalScreen<T extends AbstractContainerMenu>
      * row of a list that scrolls), the way a player would: nothing to do by
      * default, and for a name the terminal does not know.
      */
+    @Override
     public void reveal(String control) {
     }
 
@@ -90,6 +92,7 @@ public abstract class KriosTerminalScreen<T extends AbstractContainerMenu>
      * in display order. Subclasses add theirs to the map they get from
      * super.
      */
+    @Override
     public Map<String, Object> readout() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("title", title.getString());
@@ -148,6 +151,7 @@ public abstract class KriosTerminalScreen<T extends AbstractContainerMenu>
     }
 
     /** True during the boot flicker, which swallows the first click. */
+    @Override
     public boolean isBooting() {
         return bootActive();
     }
