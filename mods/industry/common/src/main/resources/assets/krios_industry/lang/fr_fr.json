@@ -276,7 +276,7 @@
   "gui.krios_industry.rig.restart": "Relancer",
   "gui.krios_industry.rig.start_hint": "Chunk par chunk, chacun du haut vers le bas. Chaque démarrage repasse toute la zone depuis le haut : ce qui est déjà creusé défile en un instant. La foreuse ne creuse jamais sans ton ordre.",
   "gui.krios_industry.rig.refused": "%s refusés",
-  "gui.krios_industry.rig.refused_hint": "Blocs qu'une protection a refusés au propriétaire de la foreuse pendant ce balayage (un claim, la protection du spawn, la bordure du monde). Ils restent en place et ne sont pas retentés avant le prochain Démarrer.",
+  "gui.krios_industry.rig.refused_hint": "Blocs qu'une protection a refusés au propriétaire de la foreuse pendant ce balayage (un claim, la protection du spawn, la bordure du monde), ou d'un mod que le serveur protège. Ils restent en place et ne sont pas retentés avant le prochain Démarrer.",
   "gui.krios_industry.rig.owner": "Mine au nom de %s",
   "gui.krios_industry.rig.owner_none": "Posée par aucun joueur : mine au nom de Krios",
   "gui.krios_industry.rig.filter_edit": "Régler le filtre",

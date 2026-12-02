@@ -93,19 +93,25 @@ public final class MiningRigGameTests {
         helper.succeed();
     }
 
-    /** A mod the server config protects: none of its blocks is mined, the others are. */
+    /**
+     * A mod the server config protects: none of its blocks is mined, the
+     * others are. Its blocks are refused (counted for the terminal), not
+     * passed silently like bedrock or the Krios infrastructure.
+     */
     private static void neverMinesAProtectedMod(GameTestHelper helper) {
         BlockPos at = helper.absolutePos(ZONE);
         net.minecraft.world.level.block.state.BlockState stone = Blocks.STONE.defaultBlockState();
         net.minecraft.world.level.block.state.BlockState ore =
                 io.lakio.krios.core.registry.ModBlocks.NEURITE_ORE.get().defaultBlockState();
         java.util.Set<String> mods = java.util.Set.of("krios_core");
-        helper.assertTrue(QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, ore, mods),
+        helper.assertTrue(QuantumMiningRigBlockEntity.refuses(ore, mods),
                 "a block of a protected mod is minable");
-        helper.assertTrue(!QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, stone, mods),
-                "a block of another mod is protected");
-        helper.assertTrue(!QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, ore, java.util.Set.of()),
-                "an ore is protected with no mod listed");
+        helper.assertTrue(!QuantumMiningRigBlockEntity.isProtected(helper.getLevel(), at, ore),
+                "a block of a protected mod passes silently instead of being counted");
+        helper.assertTrue(!QuantumMiningRigBlockEntity.refuses(stone, mods),
+                "a block of another mod is refused");
+        helper.assertTrue(!QuantumMiningRigBlockEntity.refuses(ore, java.util.Set.of()),
+                "an ore is refused with no mod listed");
         helper.succeed();
     }
 

@@ -505,7 +505,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
         if (state.isAir()) {
             return 0;
         }
-        if (isProtected(level, pos, state, protectedMods)) {
+        if (isProtected(level, pos, state)) {
             return IndustryBalance.SKIP_TIME_UNITS;
         }
         FluidState fluid = state.getFluidState();
@@ -526,8 +526,9 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             return IndustryBalance.SKIP_TIME_UNITS;
         }
         ItemStack tool = toolFor(state, tools);
-        if (!mayBreak(level, pos, state, tool)) {
-            // A claim, spawn protection or the world border refused the owner: the block stays.
+        if (refuses(state, protectedMods) || !mayBreak(level, pos, state, tool)) {
+            // The server protects the block's mod, or a claim, spawn protection or the
+            // world border refused the owner: the block stays, counted for the terminal.
             refused++;
             return IndustryBalance.SKIP_TIME_UNITS;
         }
@@ -562,15 +563,18 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
      * like any other (user, first play test).
      */
     public static boolean isProtected(Level level, BlockPos pos, BlockState state) {
-        return isProtected(level, pos, state, java.util.Set.of());
-    }
-
-    /** As above, plus the blocks of the mods the server config protects, by mod id. */
-    public static boolean isProtected(Level level, BlockPos pos, BlockState state, java.util.Set<String> mods) {
         return state.getDestroySpeed(level, pos) < 0
                 || state.is(PROTECTED)
-                || isKriosInfrastructure(state)
-                || !mods.isEmpty() && mods.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
+                || isKriosInfrastructure(state);
+    }
+
+    /**
+     * A block of a mod the server config protects, by mod id: never mined,
+     * and counted with the refusals so the player sees why it stays (user,
+     * PR 4 play test), where the blocks above pass silently.
+     */
+    public static boolean refuses(BlockState state, java.util.Set<String> mods) {
+        return !mods.isEmpty() && mods.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
     }
 
     /**
