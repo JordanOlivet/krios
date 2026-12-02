@@ -42,6 +42,7 @@ import uuid
 from pathlib import Path
 
 import server_acceptance as sa
+from client_options import write_options
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -55,19 +56,6 @@ PLAYER = "Dev"
 # The scenarios worth a server (what crosses the wire: menus, synced values, recipes),
 # with the viewer both sides load: on Fabric a client without the server's JEI is refused.
 SERVER_SUITE = [("screens.cmd", "jei"), ("viewers-jei.cmd", "jei")]
-
-# What a quiet, unattended client needs in options.txt. guiScale 2 on the
-# 1280x720 window the run asks for gives a 640x360 GUI: a terminal (256 wide)
-# with its annex panels on both sides fits, and so does a recipe viewer's list.
-OPTIONS = {
-    "soundCategory_master": "0.0",
-    "onboardAccessibility": "false",
-    "pauseOnLostFocus": "false",
-    "skipMultiplayerWarning": "true",
-    "tutorialStep": "none",
-    "narrator": "0",
-    "guiScale": "2",
-}
 
 # Core's class that gives Rehearsal the terminals' readout and named controls (the dev
 # runs name it in the build files, under -Prehearsal).
@@ -93,23 +81,6 @@ def local_property(key: str) -> str | None:
         if line.strip().startswith(key + "="):
             return line.split("=", 1)[1].strip()
     return None
-
-
-def write_options(run_dir: Path) -> None:
-    """Sets OPTIONS in the run dir's options.txt, keeping every other line. ASCII, no BOM."""
-    file = run_dir / "options.txt"
-    lines = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
-    seen: set[str] = set()
-    out = []
-    for line in lines:
-        key = line.split(":", 1)[0]
-        if key in OPTIONS:
-            out.append(f"{key}:{OPTIONS[key]}")
-            seen.add(key)
-        else:
-            out.append(line)
-    out += [f"{key}:{value}" for key, value in OPTIONS.items() if key not in seen]
-    file.write_text("\n".join(out) + "\n", encoding="ascii", newline="\n")
 
 
 def rehearsal_jar(loader: str) -> Path:
