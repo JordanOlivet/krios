@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Monorepo for **Krios**, an ecosystem of original Minecraft mods (MC 1.21.1, Java 21, NeoForge + Fabric via the MultiLoader pattern — no Forge, no Architectury). Two mods so far: `mods/core` (Krios: Core, the spine every Krios mod requires — ADR-018/028) and `mods/industry` (Krios: Industry, the machines). Each mod is a standalone Gradle build; there is no root build. Industry includes `../core` as a composite build, so building or running Industry builds and loads core too.
+Monorepo for **Krios**, an ecosystem of original Minecraft mods (MC 1.21.1, Java 21, NeoForge + Fabric via the MultiLoader pattern — no Forge, no Architectury). Two mods so far: `mods/core` (Krios: Core, the spine every Krios mod requires — ADR-018/028) and `mods/industry` (Krios: Industry, the machines). Each mod is a standalone Gradle build; there is no root build. Industry includes `../core` as a composite build, so building or running Industry builds and loads core too. License: LGPL-3.0-or-later, code and assets (ADR-011).
 
-Read first, in order: the latest `docs/progress/YYYY-MM-DD.md` (session resume point), `docs/adr/README.md` (the index of the ADRs — binding; open the ones the work touches), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
+Read first, in order: `docs/STATUS.md` (where the project stands and what is next), `docs/adr/README.md` (the index of the ADRs — binding; open the ones the work touches), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
 
 ## Commands
 
@@ -22,7 +22,23 @@ tools\run-client.bat [neoforge|fabric]   # from repo root: launch a dev client f
 
 Dev runs load a recipe viewer (ADR-029): `dev_recipe_viewer` in each mod's `gradle.properties` (`jei`, `emi`, `both`, `none`), or `-Pdev_recipe_viewer=emi` for one run. `-Pquickplay=<world folder>` opens a dev client straight into that singleplayer world.
 
-Tests (ADR-030, details in `tools/acceptance/README.md`, the reasoning in `docs/analysis/test-automation.md`). Python 3 goes through **uv** (`uv run <script>`; bare `python` may be 2.7):
+Python 3 goes through **uv** (`uv run <script>`; bare `python` may be 2.7).
+
+Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
+
+CI: thin callers in `.github/workflows/` delegating to reusable workflows in `JordanOlivet/ci-workflows` (pinned `@main` until that repo's next proper release, then `@v1`). Never direct-push ci-workflows once its CI shape is finalized — PR + `VERSION` bump there.
+
+## Test levels
+
+| Level | Command | Runs in CI |
+|-------|---------|------------|
+| unit | `.\gradlew.bat :common:test` in `mods\core` or `mods\industry` (JUnit 5, ADR-034; `build` runs them too) | yes |
+| integration | `uv run tools/acceptance/gametest.py [--core]`: GameTests on both loaders' game test servers (ADR-035) | yes, after Industry's build (ADR-036) |
+| end-to-end | `uv run tools/acceptance/server_acceptance.py all --build` (servers over RCON) and `uv run tools/acceptance/client_acceptance.py` (clients under Rehearsal) | no: they stay local, the client needs a window |
+
+Beside them, a static check: `uv run tools/check_assets.py` (registries against resources, both mods), run in CI.
+
+Details in `tools/acceptance/README.md`, the reasoning in `docs/analysis/test-automation.md` (ADR-030):
 
 ```powershell
 uv run tools/check_assets.py                                  # static: registries against resources, both mods
@@ -35,11 +51,20 @@ uv run tools/acceptance/client_acceptance.py fabric --prod    # the same on the 
 uv run tools/acceptance/client_acceptance.py neoforge --prod --server local   # client and server, both on the jars
 ```
 
-The server tool builds a base, runs it and reads the world back, on the dev servers and on the built jars with current loaders and viewers (`tools/acceptance/versions.toml`). Its upgrade targets build that base with a release's jars (from its GitHub Releases, scenario from the tool at the release's tag) and load the world with the built jars: run them after any change to a registered id, a block entity's NBT, a data component or the server config, and list a release in `versions.toml` when its saves differ from the ones listed (ADR-031). The client tool needs a Rehearsal checkout (`rehearsal.dir` in `local.properties`, see `local.properties.example`) and runs a dev client with `-Prehearsal` in its own game directory (or with `--prod` the built jars through portablemc, in `build/acceptance/client-prod/`), window in the background, sound off; `--server local` starts the matching server and makes the player an operator through `ops.json` (never `op Dev` over RCON: the server resolves the name at Mojang). To change or rebuild Rehearsal while another session may use its checkout, work in a git worktree of it. Its screenshots land in `build/acceptance/client/` and are meant to be looked at (read them after a run and say what they show). A scenario reads a terminal as data and presses its controls by name (`state`, `krios set panel.faces on`, `#expect state krios.voice …`, ADR-033): every terminal says what it shows in `KriosTerminalScreen.readout()` and names its controls in `controls()`, so a new screen or a new control overrides those two and its scenario step never clicks one of our terminals at a pixel. Add a check or a scenario step with the feature it covers. Unit tests (JUnit 5, ADR-034) live in each mod's `common/src/test` and cover the logic that needs no world: `KoiosBalance`, the diversity window, `FaceConfig`, `EnergyBuffer`, `MachineTiers`, Industry's unlock levels against core's ladder; `gradlew build` runs them, so CI does. A rule that needs registries or a world is a GameTest (ADR-035): a `@GameTestGenerator` class in each mod's `common/.../gametest` (plain vanilla, one rule per `TestFunction`, all in core's empty arena `krios_core:gametest/empty`), registered by NeoForge's `RegisterGameTestsEvent` and Fabric's `fabric-gametest` entrypoint, run by `runGameTestServer` / `runGametest`. A new machine rule gets its GameTest, and every new test is proven able to fail (a planted bug, then the file restored). Industry's CI runs `check_assets.py` and `gametest.py` after its build (ADR-036), so both mods' asset checks and game tests gate every pull request that touches a mod; the server and client acceptance tools stay local; a manual client play test remains the first look at anything new.
+- **Server tool**: it builds a base, runs it and reads the world back, on the dev servers and on the built jars with current loaders and viewers (`tools/acceptance/versions.toml`). Its upgrade targets build that base with a release's jars (from its GitHub Releases, scenario from the tool at the release's tag) and load the world with the built jars: run them after any change to a registered id, a block entity's NBT, a data component or the server config, and list a release in `versions.toml` when its saves differ from the ones listed (ADR-031).
+- **Client tool**: it needs a Rehearsal checkout (`rehearsal.dir` in `local.properties`, see `local.properties.example`) and runs a dev client with `-Prehearsal` in its own game directory (or with `--prod` the built jars through portablemc, in `build/acceptance/client-prod/`), window in the background, sound off; `--server local` starts the matching server and makes the player an operator through `ops.json` (never `op Dev` over RCON: the server resolves the name at Mojang). To change or rebuild Rehearsal while another session may use its checkout, work in a git worktree of it. Its screenshots land in `build/acceptance/client/` and are meant to be looked at (read them after a run and say what they show).
+- **Terminals in scenarios**: a scenario reads a terminal as data and presses its controls by name (`state`, `krios set panel.faces on`, `#expect state krios.voice …`, ADR-033): every terminal says what it shows in `KriosTerminalScreen.readout()` and names its controls in `controls()`, so a new screen or a new control overrides those two and its scenario step never clicks one of our terminals at a pixel. Add a check or a scenario step with the feature it covers.
+- **Unit tests** (JUnit 5, ADR-034) live in each mod's `common/src/test` and cover the logic that needs no world: `KoiosBalance`, the diversity window, `FaceConfig`, `EnergyBuffer`, `MachineTiers`, Industry's unlock levels against core's ladder; `gradlew build` runs them, so CI does.
+- **GameTests**: a rule that needs registries or a world is a GameTest (ADR-035): a `@GameTestGenerator` class in each mod's `common/.../gametest` (plain vanilla, one rule per `TestFunction`, all in core's empty arena `krios_core:gametest/empty`), registered by NeoForge's `RegisterGameTestsEvent` and Fabric's `fabric-gametest` entrypoint, run by `runGameTestServer` / `runGametest`. A new machine rule gets its GameTest, and every new test is proven able to fail (a planted bug, then the file restored).
+- **CI**: Industry's CI runs `check_assets.py` and `gametest.py` after its build (ADR-036), so both mods' asset checks and game tests gate every pull request that touches a mod; the server and client acceptance tools stay local; a manual client play test remains the first look at anything new.
 
-Windows gotchas: a backgrounded/killed gradle `runServer` orphans the child JVM. After automated smoke tests, sweep leftovers: `Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object { $_.CommandLine -match 'krios' }`. Also, run-dir config files (`eula.txt`, `server.properties`) must be ASCII/no-BOM — a PowerShell `>` redirect writes a UTF-8 BOM and the server then reads the first key as `﻿eula` and refuses the EULA. The same trap has a second door: never round-trip source files through Windows PowerShell 5.1 text cmdlets (`Get-Content -Raw` without `-Encoding` reads UTF-8 as ANSI and mangles non-ASCII like em-dashes; `Set-Content -Encoding utf8` writes a BOM javac rejects) — use the dedicated edit tools or Python for bulk text surgery.
+## Hot paths
 
-## Architecture (mods/core + mods/industry)
+None declared: no benchmark or measurement protocol exists yet (the user, 2026-12-02). Performance is a founding constraint all the same (ADR-012): an idle machine costs nothing (ADR-027), and a change to the device scheduler or to a machine's tick is judged against that.
+
+## Architecture
+
+The two mods, `mods/core` and `mods/industry`.
 
 MultiLoader layout: `common/` (99% of the code, compiled against pure vanilla via NeoForm), `neoforge/` and `fabric/` (thin platform layers). Common cannot touch loader APIs; the bridge is **Java ServiceLoader** services declared in `platform/services/` and implemented per loader (`META-INF/services` files in each loader's resources — file *name* must be the fully qualified interface name).
 
@@ -67,14 +92,19 @@ Client code lives in `common/.../client/` of each mod (only referenced client-si
 
 The HUD (ADR-043): core draws the Calibrator's hint on screen (`client/hud/CalibratorHint`, a layer each loader registers) from `CalibratorTarget`, the reading `CalibratorItem` acts on; a mod adds its lines with a `CalibratorHints.Source` registered at client init. The player places the hint in `CalibratorHintScreen`, opened by Krios's only key binding (no default key); the place is a `HudPlacement` (a corner and a gap) in `ClientPrefs`. A screen that is no terminal joins the client tests by implementing `NamedScreen`.
 
-Textures started as script-generated placeholders (`tools/gen_textures.py`, pure-stdlib PNG writer), but the user has since hand-polished most of them in Aseprite (nearly all item textures as of 2026-09-29). **Never overwrite or regenerate any texture without asking the user first.** `gen_textures.py` (in `mods/industry/tools`, it writes core-owned textures into `mods/core`) refuses to run without an explicit filter argument; beware that substring filters can over-match (`ore` also matches `koios_core_*`) — check `git status` on the textures after any run.
+## Departures from the global rules
 
-## Conventions and process
+The process (plan, branches and pull requests, review, definition of done, ADRs, journal, status) is the one of the user's global rules (ADR-044). What is specific here:
 
 - Language: docs/code/commits in English; conversation with the user in French.
-- ADRs in `docs/adr/`, one file per decision and an index: add a new file to change a decision and mark the old one in the index, don't edit history. New structural choices get an ADR.
-- Progress log: one `docs/progress/YYYY-MM-DD.md` per working day, written at session end (state, what was validated, prioritized next steps).
-- Git: Conventional Commits. The bootstrap is over (user, 2026-11-25, after 0.1.0): docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main`; everything else (code, build, workflows, assets) goes by default through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict. Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
-- CI: thin callers in `.github/workflows/` delegating to reusable workflows in `JordanOlivet/ci-workflows` (pinned `@main` until that repo's next proper release, then `@v1`). Never direct-push ci-workflows once its CI shape is finalized — PR + `VERSION` bump there.
-- License: LGPL-3.0-or-later, code and assets (ADR-011).
-- `templates/multiloader/` is the pristine upstream template for bootstrapping new mods — never edit it in place.
+- The journal is `docs/journal/`, one file per subject. The daily logs of `docs/progress/` end on 2026-12-02 and stay as an archive: read them for what came before, never add to them.
+- The Markdown files are not hard-wrapped: one line per paragraph and per list item. Only the archived daily logs keep the wrap they were written with.
+- The tests have more levels than the common three: a static asset check beside the unit tests, and two end-to-end tools (servers, clients); see "Test levels".
+- Docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main` (the user, 2026-11-25, after 0.1.0); everything else (code, build, workflows, assets) goes through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict.
+
+## Gotchas
+
+- Windows: a backgrounded/killed gradle `runServer` orphans the child JVM. After automated smoke tests, sweep leftovers: `Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object { $_.CommandLine -match 'krios' }`.
+- Windows: run-dir config files (`eula.txt`, `server.properties`) must be ASCII/no-BOM — a PowerShell `>` redirect writes a UTF-8 BOM and the server then reads the first key as `﻿eula` and refuses the EULA. The same trap has a second door: never round-trip source files through Windows PowerShell 5.1 text cmdlets (`Get-Content -Raw` without `-Encoding` reads UTF-8 as ANSI and mangles non-ASCII like em-dashes; `Set-Content -Encoding utf8` writes a BOM javac rejects) — use the dedicated edit tools or Python for bulk text surgery.
+- Textures started as script-generated placeholders (`tools/gen_textures.py`, pure-stdlib PNG writer), but the user has since hand-polished most of them in Aseprite (nearly all item textures as of 2026-09-29). **Never overwrite or regenerate any texture without asking the user first.** `gen_textures.py` (in `mods/industry/tools`, it writes core-owned textures into `mods/core`) refuses to run without an explicit filter argument; beware that substring filters can over-match (`ore` also matches `koios_core_*`) — check `git status` on the textures after any run.
+- `templates/multiloader/` is the pristine upstream template for bootstrapping new mods — never edit it in place: copy it where the new mod starts, then edit the copy. Its `README.md` only explains how to use it.
