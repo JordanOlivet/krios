@@ -299,7 +299,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (zoneMap.drag(width, height, mouseX, mouseY, dragX, dragY) || filterWindow.isOpen()) {
+        if (zoneMap.drag(width, height, mouseX, mouseY, dragX, dragY) || filterWindow.drag(height, mouseY)) {
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -307,7 +307,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (zoneMap.release() || filterWindow.isOpen()) {
+        boolean filterOpen = filterWindow.release();
+        if (zoneMap.release() || filterOpen) {
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);

@@ -354,6 +354,23 @@ state
 #expect state krios.filter.chunksLoaded 4
 #expect state krios.filterSize 0
 screenshot 13d-rig-filter
+# The scrollbar: its thumb, caught and dragged down past the track's end,
+# scrolls the list to its end; dragged back up, to its top (the wheel
+# alone moved it before). The drag goes through the game's own mouse path.
+state
+#expect state krios.filter.scroll 0
+#expect state krios.filter.maxScroll 632
+cursor point filter.scrollbar
+drag 0 200
+cursor off
+state
+#expect state krios.filter.scroll 632
+screenshot 13d1-rig-filter-scrolled
+cursor point filter.scrollbar
+drag 0 -200
+cursor off
+state
+#expect state krios.filter.scroll 0
 krios press filter.tag.minecraft:base_stone_overworld
 wait ticks 5
 state

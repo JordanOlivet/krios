@@ -67,6 +67,8 @@ final class RigFilterWindow {
     private static final int VIEW_W = 302;
     private static final int VIEW_H = 142;
     private static final int ROW_H = 11;
+    /** The scrollbar, right of the list: 4 px drawn, 2 px more each side to catch. */
+    private static final int BAR_X = 310;
     private static final int DIVIDER_Y = 188;
     /** The read-only inventory grid: 12 px cells, three rows, then the hotbar. */
     private static final int GRID_X = 6;
@@ -109,6 +111,8 @@ final class RigFilterWindow {
     /** The newest brought-in block seen, so the next newest arrives unfolded. */
     private Block newestSeen;
     private int scroll;
+    /** Where the scrollbar's thumb was caught, from its top; -1 while it is not held. */
+    private int grab = -1;
     private final Map<TagKey<Block>, Integer> tagRanks = new HashMap<>();
 
     RigFilterWindow(QuantumMiningRigMenu menu, IntConsumer button) {
@@ -139,6 +143,7 @@ final class RigFilterWindow {
 
     void close() {
         open = false;
+        grab = -1;
         survey = null;
     }
 
@@ -322,6 +327,25 @@ final class RigFilterWindow {
         return Math.max(0, rowCount * ROW_H + 4 - VIEW_H);
     }
 
+    private static int thumbHeight(int rowCount) {
+        return Math.max(12, VIEW_H * VIEW_H / (rowCount * ROW_H + 4));
+    }
+
+    private int thumbY(int py, int rowCount) {
+        int max = maxScroll(rowCount);
+        return py + VIEW_Y + (max == 0 ? 0 : (VIEW_H - thumbHeight(rowCount)) * scroll / max);
+    }
+
+    /** Scrolls so the thumb's top sits at {@code top} (screen space), as far as the list goes. */
+    private void scrollToThumb(int py, int rowCount, double top) {
+        int travel = VIEW_H - thumbHeight(rowCount);
+        if (travel <= 0) {
+            return;
+        }
+        double at = (top - (py + VIEW_Y)) / travel;
+        scroll = (int) Math.round(Math.max(0, Math.min(1, at)) * maxScroll(rowCount));
+    }
+
     private int rowY(int py, int index) {
         return py + VIEW_Y + 2 + index * ROW_H - scroll;
     }
@@ -443,12 +467,12 @@ final class RigFilterWindow {
             gui.drawString(font, empty, vx + 4, vy + 4, 0xFFA9AFBD, false);
         }
         gui.disableScissor();
-        gui.fill(px + 310, vy, px + 314, vy + VIEW_H, 0xFF1B202A);
-        int max = maxScroll(rows.size());
-        if (max > 0) {
-            int thumb = Math.max(12, VIEW_H * VIEW_H / (rows.size() * ROW_H + 4));
-            int thumbY = vy + (VIEW_H - thumb) * scroll / max;
-            gui.fill(px + 310, thumbY, px + 314, thumbY + thumb, 0xFF0A6E87);
+        gui.fill(px + BAR_X, vy, px + BAR_X + 4, vy + VIEW_H, 0xFF1B202A);
+        if (maxScroll(rows.size()) > 0) {
+            int thumb = thumbHeight(rows.size());
+            int thumbY = thumbY(py, rows.size());
+            boolean lit = grab >= 0 || in(mouseX, mouseY, px + BAR_X - 1, thumbY, 6, thumb);
+            gui.fill(px + BAR_X, thumbY, px + BAR_X + 4, thumbY + thumb, lit ? 0xFF31D8FF : 0xFF0A6E87);
         }
         gui.fill(px, py + DIVIDER_Y, px + W, py + DIVIDER_Y + 1, 0xFF0A6E87);
 
@@ -631,6 +655,8 @@ final class RigFilterWindow {
             scroll = 0;
         } else if (in(mouseX, mouseY, px + SURVEY_X, py + BAR_Y, SURVEY_W, 12)) {
             startSurvey();
+        } else if (in(mouseX, mouseY, px + BAR_X - 2, py + VIEW_Y, 8, VIEW_H)) {
+            catchBar(py, mouseY);
         } else if (in(mouseX, mouseY, px + CLEAR_X, py + CLEAR_Y, CLEAR_W, CLEAR_H)) {
             if (!filter().isEmpty()) {
                 button.accept(QuantumMiningRigBlockEntity.BUTTON_FILTER_CLEAR);
@@ -695,6 +721,42 @@ final class RigFilterWindow {
         }
     }
 
+    /**
+     * A press on the scrollbar: on the thumb, it is caught where it was
+     * pressed; elsewhere on the track, the thumb jumps there, centred on the
+     * cursor, and is caught too, so the same press can drag on.
+     */
+    private void catchBar(int py, double mouseY) {
+        int count = rows().size();
+        if (maxScroll(count) == 0) {
+            return;
+        }
+        int thumb = thumbHeight(count);
+        int top = thumbY(py, count);
+        if (mouseY < top || mouseY >= top + thumb) {
+            scrollToThumb(py, count, mouseY - thumb / 2.0);
+            top = thumbY(py, count);
+        }
+        grab = (int) mouseY - top;
+    }
+
+    /** The mouse moved with a button down: a caught thumb follows it. */
+    boolean drag(int screenH, double mouseY) {
+        if (!open) {
+            return false;
+        }
+        if (grab >= 0) {
+            scrollToThumb(panelY(screenH), rows().size(), mouseY - grab);
+        }
+        return true;
+    }
+
+    /** A button released: the thumb is let go. */
+    boolean release() {
+        grab = -1;
+        return open;
+    }
+
     boolean scroll(int screenW, int screenH, double mouseX, double mouseY, double delta) {
         if (!open) {
             return false;
@@ -745,6 +807,10 @@ final class RigFilterWindow {
         Set<String> named = new HashSet<>();
         RigFilter filter = filter();
         List<Row> rows = rows();
+        if (maxScroll(rows.size()) > 0) {
+            list.add(new KriosTerminalScreen.Control("filter.scrollbar", px + BAR_X + 2,
+                    thumbY(py, rows.size()) + thumbHeight(rows.size()) / 2, null));
+        }
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             if (!rowVisible(py, i)) {
@@ -837,6 +903,8 @@ final class RigFilterWindow {
         out.put("samples", String.join(",", samples));
         out.put("sampleCount", samples.size());
         out.put("rows", rows().size());
+        out.put("scroll", scroll);
+        out.put("maxScroll", maxScroll(rows().size()));
         return out;
     }
 }
