@@ -54,6 +54,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LUCK_MODULE.get());
                         output.accept(ModItems.LURE_MODULE_MK2.get());
                         output.accept(ModItems.LUCK_MODULE_MK2.get());
+                        output.accept(ModItems.SILK_TOUCH_MODULE.get());
+                        output.accept(ModItems.CHUNK_LOADING_MODULE.get());
                         output.accept(ModItems.UPGRADE_KIT_TIER2.get());
                     })
                     .build());

@@ -177,6 +177,16 @@ public final class IndustryBalance {
     public static final int LUCK_UNLOCK_LEVEL = YIELD_UNLOCK_LEVEL;
     public static final int LURE2_UNLOCK_LEVEL = SPEED2_UNLOCK_LEVEL;
     public static final int LUCK2_UNLOCK_LEVEL = YIELD2_UNLOCK_LEVEL;
+    // The Mining Rig's two modules (ADR-040): chunk loading at N7 for every
+    // zone machine, Silk Touch at N8 with Yield II (it wins over Fortune).
+    public static final int CHUNK_LOADING_UNLOCK_LEVEL = EFFICIENCY2_UNLOCK_LEVEL;
+    public static final int SILK_TOUCH_UNLOCK_LEVEL = YIELD2_UNLOCK_LEVEL;
+    /**
+     * A chunk-loading machine found off the network keeps its chunks this
+     * long before letting them go (ADR-042): its KOIOS core may load a few
+     * ticks after it, and a chunk let go would never bring it back.
+     */
+    public static final int CHUNK_LOADING_OFFLINE_GRACE_TICKS = 200;
 
     /**
      * Efficiency multiplier per POINT total, permille: ~x0.8 per point

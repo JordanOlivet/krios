@@ -17,13 +17,13 @@ public class HarvestPodMenu extends CreatureZoneMenu {
     public HarvestPodMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.HARVEST_POD.get(), containerId, playerInventory, HarvestPodBlockEntity.INPUT_SLOTS,
                 ZoneMachineBlockEntity.BUFFER_SLOTS, CreatureZoneBlockEntity.CREATURE_DATA_COUNT,
-                HarvestPodBlockEntity::isContainer, ModuleType::isProcessAxis);
+                HarvestPodBlockEntity::isContainer, ModuleType::fitsZoneMachine);
     }
 
     public HarvestPodMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(ModMenus.HARVEST_POD.get(), containerId, playerInventory, container, data,
                 HarvestPodBlockEntity.INPUT_SLOTS, ZoneMachineBlockEntity.BUFFER_SLOTS,
-                HarvestPodBlockEntity::isContainer, ModuleType::isProcessAxis);
+                HarvestPodBlockEntity::isContainer, ModuleType::fitsZoneMachine);
     }
 
     /** Whether the input column holds this container (census marks). */

@@ -71,6 +71,15 @@ public final class ModItems {
             () -> new ModuleItem(ModuleType.LUCK, 2,
                     IndustryBalance.LUCK2_UNLOCK_LEVEL, new Item.Properties().stacksTo(16)));
 
+    // The Mining Rig's modules (ADR-040): switches, one is enough.
+    public static final Supplier<Item> SILK_TOUCH_MODULE = register("silk_touch_module",
+            () -> new ModuleItem(ModuleType.SILK_TOUCH, 1,
+                    IndustryBalance.SILK_TOUCH_UNLOCK_LEVEL, new Item.Properties().stacksTo(16)));
+
+    public static final Supplier<Item> CHUNK_LOADING_MODULE = register("chunk_loading_module",
+            () -> new ModuleItem(ModuleType.CHUNK_LOADING, 1,
+                    IndustryBalance.CHUNK_LOADING_UNLOCK_LEVEL, new Item.Properties().stacksTo(16)));
+
     public static final Supplier<Item> UPGRADE_KIT_TIER2 = register("upgrade_kit_tier2",
             () -> new io.lakio.krios.industry.machine.UpgradeKitItem(2, new Item.Properties().stacksTo(16)));
 

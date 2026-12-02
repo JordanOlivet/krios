@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "NCN",
+    " R "
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "N": {
+      "item": "krios_core:neurite_ingot"
+    },
+    "C": {
+      "item": "krios_core:chronite_shard"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "krios_industry:chunk_loading_module",
+    "count": 1
+  }
+}

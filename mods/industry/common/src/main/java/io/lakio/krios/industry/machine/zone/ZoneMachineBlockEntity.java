@@ -40,6 +40,7 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -124,6 +125,8 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
         public final int yieldPoints;
         public final int effectiveTier;
         public final int budget;
+        /** A chunk-loading module works this wake (ADR-042): on the network, and the server allows it. */
+        public final boolean chunkLoading;
         public int actions;
         public boolean blocked;
         public boolean starved;
@@ -131,7 +134,7 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
         private Map<String, Integer> operations;
 
         Work(boolean online, int elapsed, int speedPoints, int efficiencyPermille, int yieldPoints,
-                int effectiveTier, int budget) {
+                int effectiveTier, int budget, boolean chunkLoading) {
             this.online = online;
             this.elapsed = elapsed;
             this.speedPoints = speedPoints;
@@ -139,6 +142,7 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
             this.yieldPoints = yieldPoints;
             this.effectiveTier = effectiveTier;
             this.budget = budget;
+            this.chunkLoading = chunkLoading;
         }
 
         public boolean stopped() {
@@ -170,6 +174,8 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
     /** Yield modules' quarter carry (ADR-006), shared by the subclass. */
     protected int yieldQuarters;
     private long lastWakeTime;
+    /** Off the network with chunks held: when they are let go (0 = not counting). Not saved. */
+    private long chunkGraceUntil;
     /**
      * Game time of the next WORK wake. Wakes before it only push the
      * buffer out (user call after the Lure's play test: a non-empty buffer
@@ -527,6 +533,10 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
                 nextWorkTime = 0;
                 pauseIdle();
             }
+            if (chunkGraceUntil > now) {
+                // Off the network with chunks held: come back to let them go.
+                device.alertWithin((int) (chunkGraceUntil - now));
+            }
         } finally {
             inWake = false;
         }
@@ -608,13 +618,15 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
                 IndustryBalance.efficiencyPermille(online ? modulePoints(ModuleType.EFFICIENCY) : 0),
                 countedYieldPoints(),
                 effectiveTier,
-                IndustryBalance.ZONE_ACTIONS_BASE * MachineTiers.speedFactor(effectiveTier));
+                IndustryBalance.ZONE_ACTIONS_BASE * MachineTiers.speedFactor(effectiveTier),
+                online && loadsChunks(level));
         int storedBefore = energy.getStored();
 
         work(level, work);
         if (work.operations != null) {
             reportOperations(network, work.operations);
         }
+        holdChunks(level, work, now);
 
         int consumed = Math.max(0, storedBefore - energy.getStored());
         drawPerTick = consumed / elapsed;
@@ -789,6 +801,61 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
             }
         }
         return points;
+    }
+
+    // --- Chunk loading (ADR-042) ---
+
+    /** A chunk-loading module sits in the bay and the server allows it (online is the caller's). */
+    private boolean loadsChunks(ServerLevel level) {
+        return modulePoints(ModuleType.CHUNK_LOADING) > 0 && ZoneChunkLoads.allowed(level.getServer());
+    }
+
+    /**
+     * After the work: the chunks this machine holds now. Off the network it
+     * keeps them for a grace period (its KOIOS core may load a few ticks
+     * after it after a restart), then lets them go; with no module, or
+     * under a rule that forbids it, it lets them go at once.
+     */
+    private void holdChunks(ServerLevel level, Work work, long now) {
+        if (work.chunkLoading) {
+            chunkGraceUntil = 0;
+            ZoneChunkLoads.of(level).hold(level, worldPosition, chunksToHold());
+            return;
+        }
+        ZoneChunkLoads loads = ZoneChunkLoads.of(level);
+        if (loads.held(worldPosition).isEmpty()) {
+            chunkGraceUntil = 0;
+            return;
+        }
+        if (!work.online && loadsChunks(level)) {
+            if (chunkGraceUntil == 0) {
+                chunkGraceUntil = now + IndustryBalance.CHUNK_LOADING_OFFLINE_GRACE_TICKS;
+            }
+            if (now < chunkGraceUntil) {
+                return;
+            }
+        }
+        chunkGraceUntil = 0;
+        loads.release(level, worldPosition);
+    }
+
+    /**
+     * The chunks a chunk-loading module keeps loaded: the machine's own and
+     * every chunk its zone touches (up to nine for a 27×27 farm). The
+     * Mining Rig holds only the chunk it works.
+     */
+    protected java.util.Set<ChunkPos> chunksToHold() {
+        java.util.Set<ChunkPos> chunks = new java.util.HashSet<>();
+        chunks.add(new ChunkPos(worldPosition));
+        net.minecraft.world.level.levelgen.structure.BoundingBox zone = zoneBounds();
+        if (zone != null) {
+            for (int cx = zone.minX() >> 4; cx <= zone.maxX() >> 4; cx++) {
+                for (int cz = zone.minZ() >> 4; cz <= zone.maxZ() >> 4; cz++) {
+                    chunks.add(new ChunkPos(cx, cz));
+                }
+            }
+        }
+        return chunks;
     }
 
     /** Bay slots this machine's tier activates (2 per tier). */

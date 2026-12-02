@@ -73,6 +73,11 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         return menu.networkLevel() > 0 ? modulePoints(ModuleType.SPEED) : 0;
     }
 
+    /** A Silk Touch module works: it wins over Fortune; inert off the network. */
+    private boolean silkTouch() {
+        return menu.networkLevel() > 0 && modulePoints(ModuleType.SILK_TOUCH) > 0;
+    }
+
     /** Blocks a second: the zone budget at two wakes a second, times Speed. */
     private int blocksPerSecond() {
         int budget = IndustryBalance.ZONE_ACTIONS_BASE * MachineTiers.speedFactor(menu.getEffectiveTier());
@@ -91,7 +96,8 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
                                 IndustryBalance.efficiencyPermille(modulePoints(ModuleType.EFFICIENCY)) / 1000.0)),
                         Component.translatable("gui.krios_industry.stats.energy")),
                 new StatsPanel.Row(StatsPanel.Icon.YIELD,
-                        () -> lootingValue(modulePoints(ModuleType.YIELD), menu.getEffectiveTier()),
+                        () -> silkTouch() ? Component.translatable("gui.krios_industry.stats.silk")
+                                : lootingValue(modulePoints(ModuleType.YIELD), menu.getEffectiveTier()),
                         Component.translatable("gui.krios_industry.stats.fortune")),
                 new StatsPanel.Row(StatsPanel.Icon.OUTPUT,
                         () -> Component.literal(menu.drawPerTick() + " E/t"),
@@ -417,6 +423,7 @@ public class QuantumMiningRigScreen extends ZoneMachineScreen<QuantumMiningRigMe
         out.put("chunksLoaded", menu.chunksLoaded());
         out.put("zonemap", zoneMap.readout());
         out.put("filterSize", menu.filterSize());
+        out.put("silkTouch", silkTouch());
         out.put("refused", menu.refused());
         out.put("maxSide", menu.maxSide());
         out.put("owner", ownerLine().getString());

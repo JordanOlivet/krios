@@ -50,6 +50,8 @@ public class CommonClass {
         KoiosUnlocks.register(2, IndustryBalance.SPEED2_UNLOCK_LEVEL, prefix + "speed2");
         KoiosUnlocks.register(2, IndustryBalance.ENERGY_UNLOCK_LEVEL, prefix + "energy");
         KoiosUnlocks.register(2, IndustryBalance.EFFICIENCY2_UNLOCK_LEVEL, prefix + "efficiency2");
+        KoiosUnlocks.register(2, IndustryBalance.CHUNK_LOADING_UNLOCK_LEVEL, prefix + "chunk_loading");
         KoiosUnlocks.register(2, IndustryBalance.YIELD2_UNLOCK_LEVEL, prefix + "yield2");
+        KoiosUnlocks.register(2, IndustryBalance.SILK_TOUCH_UNLOCK_LEVEL, prefix + "silk_touch");
     }
 }

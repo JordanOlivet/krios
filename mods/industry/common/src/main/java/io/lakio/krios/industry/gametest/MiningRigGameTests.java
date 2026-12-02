@@ -33,6 +33,12 @@ public final class MiningRigGameTests {
     private static final BlockPos REACTOR = new BlockPos(0, 2, 1);
     /** The zone's lower corner; tests use a box up to 2 x 2 x 2 from here. */
     private static final BlockPos ZONE = new BlockPos(4, 1, 4);
+    /** On the network: core's shell fills 1..3, a conduit at (4, 1, 2), then the Rig and its reactor. */
+    private static final BlockPos NET_RIG = new BlockPos(5, 1, 2);
+    private static final BlockPos NET_REACTOR = new BlockPos(6, 1, 2);
+    private static final BlockPos NET_ZONE = new BlockPos(5, 1, 4);
+    /** Its own batch, run alone: it switches a server rule every other test would see. */
+    private static final String RULE_BATCH = "krios_industry_server_rule";
 
     static List<TestFunction> tests() {
         return List.of(
@@ -67,7 +73,14 @@ public final class MiningRigGameTests {
                 new TestFunction(BATCH, "mining_rig_mines_for_the_player_who_placed_it", CoreGameTests.ARENA, 100,
                         0L, true, MiningRigGameTests::minesForThePlayerWhoPlacedIt),
                 new TestFunction(BATCH, "mining_rig_never_mines_a_protected_mod", CoreGameTests.ARENA, 20, 0L, true,
-                        MiningRigGameTests::neverMinesAProtectedMod));
+                        MiningRigGameTests::neverMinesAProtectedMod),
+                new TestFunction(BATCH, "mining_rig_silk_touch_mines_blocks_whole", CoreGameTests.ARENA, 400, 0L,
+                        true, MiningRigGameTests::silkTouchMinesBlocksWhole),
+                new TestFunction(BATCH, "mining_rig_loads_the_chunk_it_mines", CoreGameTests.ARENA, 600, 0L, true,
+                        MiningRigGameTests::loadsTheChunkItMines),
+                new TestFunction(RULE_BATCH, "zone_chunk_loading_follows_its_module_and_the_server_rule",
+                        CoreGameTests.ARENA, 1200, 0L, true,
+                        MiningRigGameTests::chunkLoadingFollowsItsModuleAndTheServerRule));
     }
 
     /**
@@ -379,6 +392,116 @@ public final class MiningRigGameTests {
                 Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()),
                 Math.max(a.getZ(), b.getZ())));
         return rig;
+    }
+
+    /** A Rig on a formed tier 1 core's network, fed by a burning reactor beside it. */
+    private static QuantumMiningRigBlockEntity placeRigOnNetwork(GameTestHelper helper, BlockPos from, BlockPos to) {
+        CoreGameTests.buildShell(helper);
+        helper.setBlock(new BlockPos(4, 1, 2), io.lakio.krios.core.registry.ModBlocks.NEURAL_CONDUIT.get());
+        helper.setBlock(NET_REACTOR, ModBlocks.THERMAL_REACTOR.get());
+        ThermalReactorBlockEntity reactor = helper.getBlockEntity(NET_REACTOR);
+        reactor.setItem(ThermalReactorBlockEntity.FUEL_SLOT, new ItemStack(Items.COAL_BLOCK));
+        helper.setBlock(NET_RIG, ModBlocks.QUANTUM_MINING_RIG.get());
+        QuantumMiningRigBlockEntity rig = helper.getBlockEntity(NET_RIG);
+        BlockPos a = helper.absolutePos(from);
+        BlockPos b = helper.absolutePos(to);
+        rig.setZone(new MiningZone(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()),
+                Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()),
+                Math.max(a.getZ(), b.getZ())));
+        return rig;
+    }
+
+    private static void assertOnline(GameTestHelper helper, QuantumMiningRigBlockEntity rig) {
+        io.lakio.krios.core.network.Network network = io.lakio.krios.core.network.NetworkManager.networkOf(rig);
+        helper.assertTrue(network != null && network.isValid(), "the Rig is on no valid network");
+    }
+
+    /**
+     * Silk Touch (ADR-040): the blocks come out whole, stone as stone and an
+     * ore as its block, and it wins over Fortune sitting beside it.
+     */
+    private static void silkTouchMinesBlocksWhole(GameTestHelper helper) {
+        helper.setBlock(NET_ZONE, Blocks.STONE);
+        helper.setBlock(NET_ZONE.offset(1, 0, 0), Blocks.IRON_ORE);
+        QuantumMiningRigBlockEntity rig = placeRigOnNetwork(helper, NET_ZONE, NET_ZONE.offset(1, 0, 0));
+        int first = ZoneMachineBlockEntity.BUFFER_SLOTS;
+        rig.setItem(first, new ItemStack(io.lakio.krios.industry.registry.ModItems.SILK_TOUCH_MODULE.get()));
+        rig.setItem(first + 1, new ItemStack(io.lakio.krios.industry.registry.ModItems.YIELD_MODULE_MK2.get()));
+        helper.startSequence()
+                .thenWaitUntil(() -> assertOnline(helper, rig))
+                .thenExecute(() -> start(rig))
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(rig.isDone(), "the Rig is not done");
+                    helper.assertValueEqual(buffered(rig, Items.STONE), 1, "stone in the buffer");
+                    helper.assertValueEqual(buffered(rig, Items.IRON_ORE), 1, "iron ore in the buffer");
+                    helper.assertValueEqual(buffered(rig, Items.COBBLESTONE), 0, "cobblestone in the buffer");
+                    helper.assertValueEqual(buffered(rig, Items.RAW_IRON), 0, "raw iron in the buffer");
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Chunk loading (ADR-042): a Rig whose zone lies where no player keeps
+     * the world loaded holds the chunk of its next slice until it loads,
+     * mines it, and lets its chunks go with the module.
+     */
+    private static void loadsTheChunkItMines(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRigOnNetwork(helper, NET_ZONE, NET_ZONE);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(NET_RIG);
+        BlockPos far = at.offset(4000, 0, 0);
+        net.minecraft.world.level.ChunkPos farChunk = new net.minecraft.world.level.ChunkPos(far);
+        helper.assertTrue(!level.hasChunk(farChunk.x, farChunk.z), "the far chunk is loaded before the test");
+        rig.setZone(new MiningZone(far.getX(), far.getY(), far.getZ(), far.getX(), far.getY(), far.getZ()));
+        int first = ZoneMachineBlockEntity.BUFFER_SLOTS;
+        rig.setItem(first, new ItemStack(io.lakio.krios.industry.registry.ModItems.CHUNK_LOADING_MODULE.get()));
+        var loads = io.lakio.krios.industry.machine.zone.ZoneChunkLoads.of(level);
+        helper.startSequence()
+                .thenWaitUntil(() -> assertOnline(helper, rig))
+                .thenExecute(() -> start(rig))
+                .thenWaitUntil(() -> helper.assertTrue(loads.held(at).contains(farChunk),
+                        "the Rig does not hold its slice's chunk"))
+                .thenWaitUntil(() -> helper.assertTrue(rig.isDone(), "the Rig is not done"))
+                .thenExecute(() -> rig.setItem(first, ItemStack.EMPTY))
+                .thenWaitUntil(() -> helper.assertTrue(loads.held(at).isEmpty(),
+                        "the Rig still holds chunks without its module"))
+                .thenSucceed();
+    }
+
+    /**
+     * Chunk loading (ADR-042): with the module on the network, a zone
+     * machine holds its own chunk; the server rule set to 0 lets it go, set
+     * back to 1 holds it again; the module taken out lets it go.
+     */
+    private static void chunkLoadingFollowsItsModuleAndTheServerRule(GameTestHelper helper) {
+        QuantumMiningRigBlockEntity rig = placeRigOnNetwork(helper, NET_ZONE, NET_ZONE);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        var rule = io.lakio.krios.industry.IndustryConfig.ZONE_CHUNK_LOADING;
+        io.lakio.krios.core.config.KriosConfig.set(server, rule, 1);
+        BlockPos at = helper.absolutePos(NET_RIG);
+        net.minecraft.world.level.ChunkPos own = new net.minecraft.world.level.ChunkPos(at);
+        int first = ZoneMachineBlockEntity.BUFFER_SLOTS;
+        var loads = io.lakio.krios.industry.machine.zone.ZoneChunkLoads.of(level);
+        helper.startSequence()
+                .thenWaitUntil(() -> assertOnline(helper, rig))
+                .thenExecute(() -> {
+                    helper.assertTrue(loads.held(at).isEmpty(), "chunks held before the module");
+                    rig.setItem(first, new ItemStack(
+                            io.lakio.krios.industry.registry.ModItems.CHUNK_LOADING_MODULE.get()));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(loads.held(at).contains(own),
+                        "the machine does not hold its own chunk"))
+                .thenExecute(() -> io.lakio.krios.core.config.KriosConfig.set(server, rule, 0))
+                .thenWaitUntil(() -> helper.assertTrue(loads.held(at).isEmpty(),
+                        "chunks held while the server forbids it"))
+                .thenExecute(() -> io.lakio.krios.core.config.KriosConfig.set(server, rule, 1))
+                .thenWaitUntil(() -> helper.assertTrue(loads.held(at).contains(own),
+                        "the chunk is not held again once allowed"))
+                .thenExecute(() -> rig.setItem(first, ItemStack.EMPTY))
+                .thenWaitUntil(() -> helper.assertTrue(loads.held(at).isEmpty(),
+                        "chunks held without the module"))
+                .thenSucceed();
     }
 
     private static void start(QuantumMiningRigBlockEntity rig) {
