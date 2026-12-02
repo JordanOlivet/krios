@@ -31,6 +31,17 @@ A machine is one change across common code, both loaders, resources, viewers and
 - A draggable scrollbar on an overlay: a press on the thumb is caught where it was pressed; a press on the track jumps the thumb there, centred on the cursor, and is caught in that same press. Clear the grab on release and on close, or a stale grab moves the list on the next move.
 - Name the thumb as a control in `controls()` (e.g. `filter.scrollbar`) so a scenario can point at it, and put the scroll position and its maximum in `readout()` so `#expect` can assert them.
 
+## Interface text and controls
+
+From the user's play tests, for every terminal:
+
+- No abbreviation in interface text; labels in plain words.
+- A fine control is never hidden behind an extra click.
+- A state is readable where the action happens.
+- The standard header keeps one order: the close cross, the AI feed, then the other buttons.
+- Boot animations are short and can be skipped.
+- A diagnostic shows measured values, not the instantaneous demand, with a count the player can act on (the machines starved).
+
 ## Modules in a machine's bay
 
 - A module is an item in a bay slot; the machine reads it on the network only. Its acceptance step places it with `command item replace block <x> <y> <z> container.<slot> with <module id>`, waits a few ticks, asserts the readout (`#expect state krios.<flag> true`), opens the stats panel with `krios set panel.stats on`, takes a screenshot, then replaces the slot with `minecraft:air` and asserts the flag is false again.
