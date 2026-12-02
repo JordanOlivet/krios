@@ -44,7 +44,7 @@ Two plans, both validated by the user.
 
 The trial counted files and lines. The user read the diff: lines cut at 120 columns, often leaving a lone last argument on its own line, and lines joined, a condition pulled up onto the line above. Counted after his remark, the Eclipse format commit held 39 places with a line cut, 12 with two lines joined, 31 with spacing only. That branch's own decision file (also numbered 046, never merged) and its journal said the formatter never joined lines; that was false in those 12 places.
 
-His words: "je trouve que c'est bizarre et pas spécialement utile". The decision is his: no formatter, the hygiene check if it is small.
+His words, translated: "I find it odd, and not especially useful". The decision is his: no formatter, the hygiene check if it is small.
 
 ## Tried and ruled out
 
