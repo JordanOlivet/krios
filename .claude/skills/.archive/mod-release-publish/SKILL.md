@@ -6,7 +6,7 @@ category: workflow
 
 # Mod release publish
 
-Preparing a release is not releasing. Version bumps, store listings, acceptance runs and the pre-release pass (item 9) are preparation: tag and publish only on the user's explicit go. When the user has not decided yet, record it in the progress log as their call, never as a next step already taken.
+Preparing a release is not releasing. Version bumps, store listings, acceptance runs and the pre-release pass (item 9) are preparation: tag and publish only on the user's explicit go. When the user has not decided yet, record it in the journal as their call, never as a next step already taken.
 
 A store upload and the GitHub Release are separate jobs. A GitHub failure does not undo CurseForge or Modrinth: check each destination on its own before redoing anything.
 

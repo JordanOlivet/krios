@@ -30,7 +30,7 @@ Validated by the user before any change.
 **Risks**:
 
 - CI is filtered by path: a pull request that touches only `docs/` starts no run. The ADR folder and the baseline join Industry's paths.
-- The working tree is checked out with CRLF endings and the repository has no `.gitattributes`. The scripts keep a file's endings; no `.gitattributes` is added here.
+- The working tree is checked out with CRLF endings and the repository has no `.gitattributes` at its root (each mod has its own). The scripts keep a file's endings; none is added at the root here.
 - `CLAUDE.md` is dense: every line that goes is accounted for.
 
 **Decided with the plan** (the user): the check is a Python script at the root, since Krios has no root Gradle build; the project's skills are tracked, as Farfield's are; no hot path is declared for now; `templates/multiloader/README.md` is unwrapped with the rest (it explains how to use the template; the template itself is what must not be edited in place).
@@ -41,7 +41,8 @@ Validated by the user before any change.
 - Six hard-wrapped Markdown files unwrapped (`8d17ddf`): the two design docs, the test automation analysis, the listing's and the acceptance tools' READMEs, the template's README. The other files were already one line per paragraph.
 - `CLAUDE.md` on the common template, `docs/STATUS.md`, ADR-044 (`33e9ea5`). The tests' paragraph became a table of levels and a list; no hot path is declared.
 - The project's skills tracked by git (`0eb0546`): five active ones and six archived ones, 14 files, without the counters and the evidence files.
-- The check, `uv run tools/check.py`, with `ratchet-baseline.txt` (14 files), Industry's workflow and ADR-045.
+- The check, `uv run tools/check.py`, with `ratchet-baseline.txt` (14 files), Industry's workflow and ADR-045 (`9454757`).
+- After the review of this branch: Industry's CI paths widened to every file the ratchet counts, five statuses marked by hand in the index, a step that cannot start counted as failed, the unit tests' log folder ignored.
 
 ## Verified
 
@@ -52,20 +53,27 @@ Validated by the user before any change.
 - The check on Windows, clean, on the final tree: `0 finding(s)`, `ratchet sizes: 289 files checked, 14 over 600 lines, none grew`, `ratchet adr: 45 decisions in docs\adr, no number used twice`, `BUILD SUCCESSFUL` for each mod's unit tests, `check: 5 steps passed`.
 - The check fails when it must. Three violations planted, then removed: a listed file one line longer (`grew from 625 to 626 lines`), a new file of 601 lines (`over the threshold of 600`), a second file numbered 44. `check: 2 of 5 steps failed: file sizes, ADR numbers`. The listed file was compared byte for byte with its backup after the run.
 - `uv run tools/check.py --update-baseline` on the clean tree: `14 entries before, 14 after`.
+- This branch was reviewed by an agent that had the diff and the rules only. It found the CI paths narrower than the ratchet (a tool could grow with no run) and five decisions the index called plain "active" while ADR-027 and ADR-028 amend them; both are fixed, with its smaller remarks.
 
 ## Found on the way
 
 - The split script of the migration procedure took a section that is not a decision for the end of the decision before it. It was corrected before the split here: such a section now ends the decision and is copied under the index's table.
 - The check's first run failed on both unit test steps: started as `cmd /c gradlew.bat`, the wrapper is not found when the shell sets `NoDefaultCurrentDirectoryInExePath`. The script starts it by its full path.
-- A unit test run leaves an untracked `mods/industry/common/logs/`. The check now makes that folder appear at every run: stage files by name.
+- A unit test run leaves an untracked `mods/industry/common/logs/`. The check would make that folder appear at every run: it is ignored now.
 
 ## Not verified
 
 - No test level reaches the documentation: the split's and the unwrap's proofs stand in.
 - `tools/check.py` has no test of its own: it only starts the five steps and reports. It was seen failing and passing.
+- The check on Linux (`sh gradlew`): only the pull request's CI run shows it.
+
+## Not done
+
+- Step 6 of the plan, the rules promoted from Claude's memory: the user sorts them first.
+- A pull request that touches only `docs/adr/` now runs Industry's whole build and its GameTests for a number check. A lighter workflow would need a reusable one in the shared repository.
 
 ## Tried and ruled out
 
 - A Gradle task for the check: each mod is its own build, there is no root one.
-- A `.gitattributes` to settle the line endings (the working tree is CRLF, by the machine's git setting): it would rewrite every checked out file, for nothing this move needs.
+- A root `.gitattributes` to settle the line endings (the working tree is CRLF, by the machine's git setting): it would rewrite every checked out file, for nothing this move needs.
 - A pathspec leaving `templates/` out of the file size ratchet: its files are far under the threshold.
