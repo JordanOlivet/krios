@@ -276,7 +276,7 @@
   "gui.krios_industry.rig.restart": "Restart",
   "gui.krios_industry.rig.start_hint": "Chunk by chunk, each from the top down. Every start sweeps the zone again from the top: what is dug passes in an instant. The Rig never mines without the order.",
   "gui.krios_industry.rig.refused": "%s refused",
-  "gui.krios_industry.rig.refused_hint": "Blocks a protection refused to the Rig's owner in this sweep (a claim, spawn protection, the world border). They stay in place and are not tried again before the next Start.",
+  "gui.krios_industry.rig.refused_hint": "Blocks a protection refused to the Rig's owner in this sweep (a claim, spawn protection, the world border), or of a mod the server protects. They stay in place and are not tried again before the next Start.",
   "gui.krios_industry.rig.owner": "Mines in the name of %s",
   "gui.krios_industry.rig.owner_none": "Placed by no player: mines in the name of Krios",
   "gui.krios_industry.rig.filter_edit": "Set the filter",

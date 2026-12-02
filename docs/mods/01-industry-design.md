@@ -596,7 +596,7 @@ Settled at build, to judge in play:
 - **A refused block stays**, costs a skipped cell's 1/16, and is counted; the terminal shows the count in amber at the end of the fluids row, with a tooltip, and the Start tooltip names who the Rig mines for. It is not tried again before the next Start (each Start sweeps from the top).
 - **The cost, measured** (a GameTest probe, removed after): 156 ns a block on NeoForge, 195 ns on Fabric, beside about 2,700 ns to set a block alone, so under 7 % of the removal before the drops. Kept.
 - **Checked end to end** on a dedicated NeoForge server: a Rig at the spawn under spawn protection had all 768 of its grass and dirt refused and left in place; the same Rig 200 blocks away mined them.
-- **Server config** (ADR-041): `rig_max_side` (256, from 16 to 1024; the zone map reads it from the menu) and `rig_protected_mods` (mod ids, empty as shipped).
+- **Server config** (ADR-041): `rig_max_side` (256, from 16 to 1024; the zone map reads it from the menu) and `rig_protected_mods` (mod ids, empty as shipped; their blocks are counted with the refusals, so the player sees why they stay).
 
 ## Open questions (implementation-time)
 
