@@ -61,6 +61,7 @@ Validated by the user before any change.
 
 - The split script of the migration procedure took a section that is not a decision for the end of the decision before it. It was corrected before the split here: such a section now ends the decision and is copied under the index's table.
 - The check's first run failed on both unit test steps: started as `cmd /c gradlew.bat`, the wrapper is not found when the shell sets `NoDefaultCurrentDirectoryInExePath`. The script starts it by its full path.
+- A path filter on `pull_request` looks at the whole diff of the pull request, not at the last commit: once a pull request touches a watched path, every push to it starts a run, a documents-only commit included. Only a pull request that touches no watched path at all starts none.
 - A unit test run leaves an untracked `mods/industry/common/logs/`. The check would make that folder appear at every run: it is ignored now.
 
 ## Not verified
@@ -71,7 +72,6 @@ Validated by the user before any change.
 ## Not done
 
 - The two memory entries promoted into `CLAUDE.md` are deleted from Claude's memory only once this branch is on `main`.
-- The commits after `5e710cf` touch only documents and skills, outside the paths that start CI: the last run is that commit's.
 - A pull request that touches only `docs/adr/` now runs Industry's whole build and its GameTests for a number check. A lighter workflow would need a reusable one in the shared repository.
 
 ## Tried and ruled out
