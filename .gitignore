@@ -31,7 +31,17 @@ __pycache__/
 
 # Extracted vanilla assets (Mojang, not redistributable)
 tools/reference/vanilla/
-.claude
+
+# Claude Code: only the project skills are shared, so another machine works the same way
+.claude/
+!/.claude/
+/.claude/*
+!/.claude/skills/
+# autoharness usage counters change every session
+.claude/skills/**/.ledger.jsonl
+.claude/skills/**/.sidecar.json
+# autoharness evidence: raw session excerpts behind each ledger entry, read on this machine only
+.claude/skills/**/references/evidence-*.md
 
 # Machine-specific settings: paths outside the repository
 local.properties
