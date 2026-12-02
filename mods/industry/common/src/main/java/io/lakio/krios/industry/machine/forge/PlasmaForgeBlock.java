@@ -60,7 +60,8 @@ public class PlasmaForgeBlock extends BaseEntityBlock
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+    protected void createBlockStateDefinition(
+            StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         builder.add(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.LIT);
     }
 
@@ -120,7 +121,8 @@ public class PlasmaForgeBlock extends BaseEntityBlock
 
     // LIT = has work queued, same contract as the grinder (ADR-012 note).
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PlasmaForgeBlockEntity forge) {
             player.openMenu(forge);
         }

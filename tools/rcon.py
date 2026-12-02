@@ -3,6 +3,7 @@
 Usage: python rcon.py "cmd1" "cmd2" ...
 Prints each command's response on one line, prefixed with '> cmd'.
 """
+
 import socket
 import struct
 import sys

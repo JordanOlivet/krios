@@ -138,7 +138,7 @@ public class HarvestPodBlockEntity extends CreatureZoneBlockEntity<Animal> {
         }
         idle = species.isEmpty() ? STATE_NO_ANIMALS
                 : missingContainer ? STATE_NO_CONTAINERS
-                : STATE_NOTHING_READY;
+                        : STATE_NOTHING_READY;
         census(species);
     }
 

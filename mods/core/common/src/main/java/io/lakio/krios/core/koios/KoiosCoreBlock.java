@@ -63,7 +63,8 @@ public class KoiosCoreBlock extends BaseEntityBlock implements NetworkConductor 
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
+            ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof KoiosCoreBlockEntity core) {
             core.revalidateStructure();
@@ -105,7 +106,8 @@ public class KoiosCoreBlock extends BaseEntityBlock implements NetworkConductor 
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof KoiosCoreBlockEntity core) {
             // Opening the screen re-checks the shell too (cheap, and a safety net).
             core.revalidateStructure();

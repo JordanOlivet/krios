@@ -640,8 +640,8 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
         }
         stateCode = work.starved ? STATE_WAITING
                 : work.blocked ? STATE_BUFFER_FULL
-                : isWorking(work) ? STATE_WORKING
-                : idleState();
+                        : isWorking(work) ? STATE_WORKING
+                                : idleState();
         setLit(level, isWorking(work));
         setChanged();
         return work.blocked ? 0 : Math.max(1, nextDelay(work));

@@ -142,14 +142,14 @@ public class PhotonArrayScreen extends MachineTerminalScreen<PhotonArrayMenu> {
     protected Component workingPhrase() {
         return switch (menu.getProductionState()) {
             case PhotonArrayBlockEntity.STATE_CLEAR ->
-                    Component.translatable("gui.krios_industry.voice.photon_array.clear");
+                Component.translatable("gui.krios_industry.voice.photon_array.clear");
             case PhotonArrayBlockEntity.STATE_RAIN ->
-                    Component.translatable("gui.krios_industry.voice.photon_array.rain");
+                Component.translatable("gui.krios_industry.voice.photon_array.rain");
             case PhotonArrayBlockEntity.STATE_FULL ->
-                    Component.translatable("gui.krios_industry.voice.photon_array.full");
+                Component.translatable("gui.krios_industry.voice.photon_array.full");
             case PhotonArrayBlockEntity.STATE_COVERED ->
-                    Component.translatable("gui.krios_industry.voice.photon_array.covered");
-            default -> null;  // night: the idle/offline rotation takes over
+                Component.translatable("gui.krios_industry.voice.photon_array.covered");
+            default -> null; // night: the idle/offline rotation takes over
         };
     }
 }

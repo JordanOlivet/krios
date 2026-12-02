@@ -27,7 +27,8 @@ public class KoiosCoreMenu extends AbstractContainerMenu {
         this(containerId, playerInventory, null, new SimpleContainerData(DATA_COUNT));
     }
 
-    public KoiosCoreMenu(int containerId, Inventory playerInventory, @Nullable BlockEntity blockEntity, ContainerData data) {
+    public KoiosCoreMenu(int containerId, Inventory playerInventory, @Nullable BlockEntity blockEntity,
+            ContainerData data) {
         super(ModMenus.KOIOS_CORE.get(), containerId);
         this.blockEntity = blockEntity;
         this.data = data;

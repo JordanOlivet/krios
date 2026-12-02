@@ -29,7 +29,8 @@ public class FabricRegistrar implements IRegistrar {
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntityFactory<T> factory, Block... blocks) {
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntityFactory<T> factory,
+            Block... blocks) {
         return FabricBlockEntityTypeBuilder.create(factory::create, blocks).build();
     }
 

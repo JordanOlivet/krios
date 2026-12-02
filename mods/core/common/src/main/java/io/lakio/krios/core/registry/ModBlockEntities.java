@@ -24,9 +24,11 @@ public final class ModBlockEntities {
     // The registry holds BlockEntityType<?>; the cast back to the concrete
     // generic is safe because we registered that exact instance.
     @SuppressWarnings("unchecked")
-    private static <T extends BlockEntity> Supplier<BlockEntityType<T>> register(String name, Supplier<BlockEntityType<T>> factory) {
+    private static <T extends BlockEntity> Supplier<BlockEntityType<T>> register(String name,
+            Supplier<BlockEntityType<T>> factory) {
         Supplier<BlockEntityType<?>> registered =
-                Services.REGISTRAR.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.id(name), () -> factory.get());
+                Services.REGISTRAR.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.id(name),
+                        () -> factory.get());
         return () -> (BlockEntityType<T>) registered.get();
     }
 }

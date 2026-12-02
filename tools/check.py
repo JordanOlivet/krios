@@ -11,6 +11,7 @@ Five steps, all run even when one fails, so one run shows everything to fix: the
 check, the file size ratchet, the ADR numbers, and the unit tests of core and of Industry.
 Exit code 1 when a step failed.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -60,11 +61,15 @@ def passed(command: list[str], directory: Path) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--update-baseline", action="store_true", help="lower and remove baseline entries; never adds or raises one")
+    parser.add_argument(
+        "--update-baseline", action="store_true", help="lower and remove baseline entries; never adds or raises one"
+    )
     arguments = parser.parse_args()
 
     if arguments.update_baseline:
-        return subprocess.run([*RATCHET, "sizes", "--baseline", BASELINE, "--update", *SOURCE_PATHSPECS], cwd=REPO).returncode
+        return subprocess.run(
+            [*RATCHET, "sizes", "--baseline", BASELINE, "--update", *SOURCE_PATHSPECS], cwd=REPO
+        ).returncode
 
     failed = []
     for name, command, directory in STEPS:

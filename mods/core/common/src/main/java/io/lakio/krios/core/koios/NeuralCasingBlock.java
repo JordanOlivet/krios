@@ -54,7 +54,8 @@ public class NeuralCasingBlock extends Block implements NetworkConductor {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
         KoiosCoreBlockEntity core = findFormedCore(level, pos);
         if (core == null) {
             return InteractionResult.PASS;

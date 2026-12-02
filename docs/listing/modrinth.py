@@ -19,6 +19,7 @@ with `show`: Modrinth keeps the last pushed body. A project under review
 answers 404 on the public API; this script reads it with the token.
 CurseForge has no such API for descriptions: its pages are pasted by hand.
 """
+
 import json
 import sys
 import urllib.error
@@ -32,8 +33,7 @@ API = "https://api.modrinth.com/v2"
 # The project ids, as in the repository variables of the release workflows.
 PROJECTS = {"core": "3MuVLFk8", "industry": "Spsf6zt6"}
 # The three featured categories of each page (docs/listing/README.md).
-CATEGORIES = {"core": ["technology", "library", "worldgen"],
-              "industry": ["technology", "game-mechanics", "mobs"]}
+CATEGORIES = {"core": ["technology", "library", "worldgen"], "industry": ["technology", "game-mechanics", "mobs"]}
 REPOSITORY = "https://github.com/JordanOlivet/krios"
 USER_AGENT = "JordanOlivet/krios listing script"
 SUMMARY_MAX = 256
@@ -51,8 +51,12 @@ def token() -> str:
 
 def call(method: str, path: str, body=None, content_type: str = "application/json"):
     data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode("utf-8")
-    request = urllib.request.Request(API + path, data=data, method=method, headers={
-        "Authorization": token(), "User-Agent": USER_AGENT, "Content-Type": content_type})
+    request = urllib.request.Request(
+        API + path,
+        data=data,
+        method=method,
+        headers={"Authorization": token(), "User-Agent": USER_AGENT, "Content-Type": content_type},
+    )
     try:
         with urllib.request.urlopen(request) as response:
             text = response.read().decode("utf-8")
@@ -63,11 +67,27 @@ def call(method: str, path: str, body=None, content_type: str = "application/jso
 
 def show(project: str) -> None:
     _, p = call("GET", f"/project/{project}")
-    for key in ("slug", "title", "description", "status", "categories", "additional_categories", "client_side",
-                "server_side", "source_url", "issues_url", "wiki_url", "discord_url", "license", "icon_url"):
+    for key in (
+        "slug",
+        "title",
+        "description",
+        "status",
+        "categories",
+        "additional_categories",
+        "client_side",
+        "server_side",
+        "source_url",
+        "issues_url",
+        "wiki_url",
+        "discord_url",
+        "license",
+        "icon_url",
+    ):
         print(f"{key}: {p.get(key)}")
     for image in p.get("gallery", []):
-        print(f"gallery: {image.get('title')} featured={image.get('featured')} {image.get('raw_url') or image.get('url')}")
+        print(
+            f"gallery: {image.get('title')} featured={image.get('featured')} {image.get('raw_url') or image.get('url')}"
+        )
     print("--- body ---")
     print(p.get("body"))
 

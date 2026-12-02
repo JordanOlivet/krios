@@ -25,7 +25,8 @@ public final class ModDataComponents {
     @SuppressWarnings("unchecked")
     private static <T> Supplier<DataComponentType<T>> register(String name, Supplier<DataComponentType<T>> factory) {
         Supplier<DataComponentType<?>> registered =
-                Services.REGISTRAR.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Constants.id(name), () -> factory.get());
+                Services.REGISTRAR.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Constants.id(name),
+                        () -> factory.get());
         return () -> (DataComponentType<T>) registered.get();
     }
 }

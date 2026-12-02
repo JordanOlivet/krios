@@ -16,8 +16,7 @@ public record KoiosData(int xp, List<String> window, int tier) {
             Codec.INT.fieldOf("xp").forGetter(KoiosData::xp),
             Codec.STRING.listOf().fieldOf("window").forGetter(KoiosData::window),
             // Optional with default 1: pre-tier saves and items stay valid.
-            Codec.INT.optionalFieldOf("tier", 1).forGetter(KoiosData::tier)
-    ).apply(instance, KoiosData::new));
+            Codec.INT.optionalFieldOf("tier", 1).forGetter(KoiosData::tier)).apply(instance, KoiosData::new));
 
     /** Progression order: tier first, XP inside a tier ("never lost"). */
     public boolean outranks(int otherTier, int otherXp) {

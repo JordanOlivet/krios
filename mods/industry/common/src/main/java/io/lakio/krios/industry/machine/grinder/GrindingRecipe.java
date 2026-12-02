@@ -54,8 +54,8 @@ public class GrindingRecipe implements Recipe<SingleRecipeInput> {
         static final Codec<TagResult> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(TagResult::tag),
                 ExtraCodecs.intRange(1, Item.ABSOLUTE_MAX_STACK_SIZE).optionalFieldOf("count", 1)
-                        .forGetter(TagResult::count)
-        ).apply(instance, TagResult::new));
+                        .forGetter(TagResult::count))
+                .apply(instance, TagResult::new));
     }
 
     /** One result entry: an item or a tag. */
@@ -65,8 +65,8 @@ public class GrindingRecipe implements Recipe<SingleRecipeInput> {
     /** One entry, or a non-empty list of them in order of preference. */
     static final Codec<List<Either<ItemStack, TagResult>>> OUTPUTS_CODEC = Codec.either(
             ENTRY_CODEC, ExtraCodecs.nonEmptyList(ENTRY_CODEC.listOf())).xmap(
-            either -> either.map(List::of, list -> list),
-            list -> list.size() == 1 ? Either.left(list.get(0)) : Either.right(list));
+                    either -> either.map(List::of, list -> list),
+                    list -> list.size() == 1 ? Either.left(list.get(0)) : Either.right(list));
 
     private final Ingredient ingredient;
     private final List<Either<ItemStack, TagResult>> outputs;
@@ -191,8 +191,8 @@ public class GrindingRecipe implements Recipe<SingleRecipeInput> {
                 Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(GrindingRecipe::ingredient),
                 OUTPUTS_CODEC.fieldOf("result").forGetter(GrindingRecipe::outputs),
                 Codec.INT.optionalFieldOf("energy", DEFAULT_ENERGY).forGetter(GrindingRecipe::energy),
-                Codec.INT.optionalFieldOf("time", DEFAULT_TIME).forGetter(GrindingRecipe::time)
-        ).apply(instance, GrindingRecipe::new));
+                Codec.INT.optionalFieldOf("time", DEFAULT_TIME).forGetter(GrindingRecipe::time))
+                .apply(instance, GrindingRecipe::new));
 
         /**
          * The server sends the item it resolved, never the tag: a client

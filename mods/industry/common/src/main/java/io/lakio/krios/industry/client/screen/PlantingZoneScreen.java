@@ -104,15 +104,18 @@ public abstract class PlantingZoneScreen<T extends PlantingZoneMenu> extends Zon
         if (voidHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(
                     Component.translatable(menu.voidSurplus()
-                            ? "gui.krios_industry." + plantableKey() + ".void_on" : "gui.krios_industry." + plantableKey() + ".void_off"),
+                            ? "gui.krios_industry." + plantableKey() + ".void_on"
+                            : "gui.krios_industry." + plantableKey() + ".void_off"),
                     Component.translatable("gui.krios_industry." + plantableKey() + ".refill")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+                            .withStyle(net.minecraft.ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         } else if (warnHit(mouseX, mouseY)) {
             gui.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.krios_industry." + plantableKey() + ".warning_title")
                             .withStyle(net.minecraft.ChatFormatting.GOLD),
                     Component.translatable("gui.krios_industry." + plantableKey() + ".warning")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+                            .withStyle(net.minecraft.ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         }
     }
 

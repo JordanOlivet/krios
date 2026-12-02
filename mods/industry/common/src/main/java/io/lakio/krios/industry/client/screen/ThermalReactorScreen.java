@@ -61,9 +61,9 @@ public class ThermalReactorScreen extends MachineTerminalScreen<ThermalReactorMe
     /** Energy-module points counted (points model 2026-10-01, capped per tier by ADR-039). */
     private int energyPoints() {
         int points = 0;
-        for (int i = ThermalReactorBlockEntity.MODULE_SLOT_FIRST; i <= ThermalReactorBlockEntity.MODULE_SLOT_LAST; i++) {
-            if (menu.getSlot(i).getItem().getItem()
-                            instanceof io.lakio.krios.industry.machine.module.ModuleItem module
+        for (int i =
+                ThermalReactorBlockEntity.MODULE_SLOT_FIRST; i <= ThermalReactorBlockEntity.MODULE_SLOT_LAST; i++) {
+            if (menu.getSlot(i).getItem().getItem() instanceof io.lakio.krios.industry.machine.module.ModuleItem module
                     && module.getType() == io.lakio.krios.industry.machine.module.ModuleType.ENERGY) {
                 points += module.points();
             }

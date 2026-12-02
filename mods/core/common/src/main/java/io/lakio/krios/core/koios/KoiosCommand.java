@@ -46,7 +46,7 @@ public final class KoiosCommand {
             config.then(Commands.literal(key.id())
                     .executes(context -> configShow(context.getSource(), key))
                     .then(Commands.argument("value", DoubleArgumentType.doubleArg(
-                                    KriosConfig.MIN_VALUE, KriosConfig.MAX_VALUE))
+                            KriosConfig.MIN_VALUE, KriosConfig.MAX_VALUE))
                             .executes(context -> configSet(context.getSource(), key,
                                     DoubleArgumentType.getDouble(context, "value")))));
         }
@@ -120,12 +120,12 @@ public final class KoiosCommand {
                                         IntegerArgumentType.getInteger(context, "amount")))))
                 .then(Commands.literal("level")
                         .then(Commands.argument("level",
-                                        IntegerArgumentType.integer(1, KoiosBalance.LEVEL_XP.length - 1))
+                                IntegerArgumentType.integer(1, KoiosBalance.LEVEL_XP.length - 1))
                                 .executes(context -> setLevel(context.getSource(),
                                         IntegerArgumentType.getInteger(context, "level")))))
                 .then(Commands.literal("tier")
                         .then(Commands.argument("tier",
-                                        IntegerArgumentType.integer(1, KoiosBalance.MAX_TIER))
+                                IntegerArgumentType.integer(1, KoiosBalance.MAX_TIER))
                                 .executes(context -> setTier(context.getSource(),
                                         IntegerArgumentType.getInteger(context, "tier")))))
                 .then(Commands.literal("energy")
@@ -191,11 +191,13 @@ public final class KoiosCommand {
         int totalDraw = draw;
         source.sendSuccess(() -> Component.literal(
                 String.format("TOTAL supply %d E/t, draw %d E/t, members %d",
-                        totalSupply, totalDraw, network.members().size())), false);
+                        totalSupply, totalDraw, network.members().size())),
+                false);
         source.sendSuccess(() -> Component.literal(
                 String.format("POOL stored %d/%d  valid %s  controllers %d  component %d blocks",
                         network.energyStored(), network.energyCapacity(),
-                        network.isValid(), network.controllers().size(), network.size())), false);
+                        network.isValid(), network.controllers().size(), network.size())),
+                false);
         return 1;
     }
 

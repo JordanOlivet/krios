@@ -22,11 +22,11 @@ public class KriosIndustry {
         eventBus.addListener(KriosIndustry::registerCapabilities);
         // ADR-042: the chunk-loading modules' tickets, laid again once the levels exist.
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                (net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
-                        io.lakio.krios.industry.machine.zone.ZoneChunkLoads.restoreAll(event.getServer()));
+                (net.neoforged.neoforge.event.server.ServerStartedEvent event) -> io.lakio.krios.industry.machine.zone.ZoneChunkLoads
+                        .restoreAll(event.getServer()));
         // ADR-035: NeoForge fires this only where game tests are enabled, never in production.
-        eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) ->
-                event.register(io.lakio.krios.industry.gametest.IndustryGameTests.class));
+        eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) -> event
+                .register(io.lakio.krios.industry.gametest.IndustryGameTests.class));
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

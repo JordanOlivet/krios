@@ -20,15 +20,27 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / "common/src/main/resources/assets/krios_industry/textures"
 # Textures of the content that moved to Krios: Core (ADR-028) live in that mod.
 CORE_ASSETS = Path(__file__).resolve().parents[2] / "core/common/src/main/resources/assets/krios_core/textures"
-CORE_PREFIXES = ("block/chronite_ore", "block/deepslate_", "block/neurite_ore", "block/neural_",
-                 "block/koios_", "item/chronite_shard", "item/raw_neurite", "item/neurite_",
-                 "item/calibrator", "item/compute_chip",
-                 "item/iron_dust", "item/gold_dust", "item/copper_dust")
+CORE_PREFIXES = (
+    "block/chronite_ore",
+    "block/deepslate_",
+    "block/neurite_ore",
+    "block/neural_",
+    "block/koios_",
+    "item/chronite_shard",
+    "item/raw_neurite",
+    "item/neurite_",
+    "item/calibrator",
+    "item/compute_chip",
+    "item/iron_dust",
+    "item/gold_dust",
+    "item/copper_dust",
+)
 
 
 def assets_for(rel):
     """The textures directory owning one output path (core or industry)."""
     return CORE_ASSETS if rel.startswith(CORE_PREFIXES) else ASSETS
+
 
 # ---------------------------------------------------------------- palette
 
@@ -162,16 +174,18 @@ class Img:
 
     def save(self, path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        raw = b"".join(
-            b"\x00" + b"".join(struct.pack("4B", *p) for p in row) for row in self.px
-        )
+        raw = b"".join(b"\x00" + b"".join(struct.pack("4B", *p) for p in row) for row in self.px)
+
         def chunk(tag, data):
             body = tag + data
             return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
-        png = (b"\x89PNG\r\n\x1a\n"
-               + chunk(b"IHDR", struct.pack(">IIBBBBB", self.w, self.h, 8, 6, 0, 0, 0))
-               + chunk(b"IDAT", zlib.compress(raw, 9))
-               + chunk(b"IEND", b""))
+
+        png = (
+            b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", self.w, self.h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9))
+            + chunk(b"IEND", b"")
+        )
         path.write_bytes(png)
         print(f"  {path.parent.name}/{path.name}")
 
@@ -539,8 +553,7 @@ def quantum_lure_front(lit):
     img.rect(4, 4, 8, 8, JOINT)
     img.outline(4, 4, 8, 8, METAL_EDGE)
     ring = CYAN if lit else CYAN_DIM
-    for x, y in ((6, 6), (9, 6), (6, 9), (9, 9), (7, 5), (8, 5), (7, 10), (8, 10),
-                 (5, 7), (5, 8), (10, 7), (10, 8)):
+    for x, y in ((6, 6), (9, 6), (6, 9), (9, 9), (7, 5), (8, 5), (7, 10), (8, 10), (5, 7), (5, 8), (10, 7), (10, 8)):
         img.set(x, y, ring)
     img.rect(7, 7, 2, 2, ERROR if lit else COPPER_D)
     img.set(7, 7, ENERGY_HI if lit else COPPER)
@@ -581,8 +594,21 @@ def breeding_pod_front(lit):
     img.rect(4, 4, 8, 8, JOINT)
     img.outline(4, 4, 8, 8, METAL_EDGE)
     heart = POD if lit else POD_DIM
-    for x, y in ((6, 6), (7, 6), (9, 6), (10, 6), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7),
-                 (7, 8), (8, 8), (9, 8), (8, 9)):
+    for x, y in (
+        (6, 6),
+        (7, 6),
+        (9, 6),
+        (10, 6),
+        (6, 7),
+        (7, 7),
+        (8, 7),
+        (9, 7),
+        (10, 7),
+        (7, 8),
+        (8, 8),
+        (9, 8),
+        (8, 9),
+    ):
         img.set(x, y, heart)
     line = CYAN if lit else CYAN_DIM
     for x, y in ((5, 10), (6, 10), (7, 9), (8, 11), (9, 10), (10, 10)):
@@ -623,8 +649,7 @@ def harvest_pod_front(lit):
     img.rect(4, 4, 8, 8, JOINT)
     img.outline(4, 4, 8, 8, METAL_EDGE)
     wool = WOOL if lit else WOOL_DIM
-    for x, y in ((7, 5), (8, 5), (6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (7, 7), (8, 7), (9, 7),
-                 (7, 8), (8, 8)):
+    for x, y in ((7, 5), (8, 5), (6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (7, 7), (8, 7), (9, 7), (7, 8), (8, 8)):
         img.set(x, y, wool)
     bar = ENERGY if lit else AMBER_D
     for i, x in enumerate(range(5, 11)):
@@ -995,12 +1020,33 @@ REDSTONE_DUST_GRID = """
 """
 
 # Seven shades each, darkest first, taken from the vanilla ingots.
-IRON_DUST_RAMP = [(0x35, 0x35, 0x35), (0x45, 0x45, 0x45), (0x58, 0x58, 0x58), (0x72, 0x72, 0x72),
-                  (0x82, 0x82, 0x82), (0xA8, 0xA8, 0xA8), (0xD8, 0xD8, 0xD8)]
-GOLD_DUST_RAMP = [(0x75, 0x28, 0x02), (0x8D, 0x40, 0x0A), (0xB2, 0x64, 0x11), (0xDC, 0x96, 0x13),
-                  (0xE9, 0xB1, 0x15), (0xFA, 0xD6, 0x4A), (0xFD, 0xF5, 0x5F)]
-COPPER_DUST_RAMP = [(0x6D, 0x34, 0x21), (0x7C, 0x3B, 0x25), (0x8A, 0x41, 0x29), (0x9C, 0x4E, 0x31),
-                    (0xC1, 0x5A, 0x36), (0xE7, 0x7C, 0x56), (0xFC, 0x99, 0x82)]
+IRON_DUST_RAMP = [
+    (0x35, 0x35, 0x35),
+    (0x45, 0x45, 0x45),
+    (0x58, 0x58, 0x58),
+    (0x72, 0x72, 0x72),
+    (0x82, 0x82, 0x82),
+    (0xA8, 0xA8, 0xA8),
+    (0xD8, 0xD8, 0xD8),
+]
+GOLD_DUST_RAMP = [
+    (0x75, 0x28, 0x02),
+    (0x8D, 0x40, 0x0A),
+    (0xB2, 0x64, 0x11),
+    (0xDC, 0x96, 0x13),
+    (0xE9, 0xB1, 0x15),
+    (0xFA, 0xD6, 0x4A),
+    (0xFD, 0xF5, 0x5F),
+]
+COPPER_DUST_RAMP = [
+    (0x6D, 0x34, 0x21),
+    (0x7C, 0x3B, 0x25),
+    (0x8A, 0x41, 0x29),
+    (0x9C, 0x4E, 0x31),
+    (0xC1, 0x5A, 0x36),
+    (0xE7, 0x7C, 0x56),
+    (0xFC, 0x99, 0x82),
+]
 
 
 def metal_dust(ramp):
@@ -1091,8 +1137,7 @@ def upgrade_kit():
     for y in range(3, 13, 2):
         img.set(2, y, COPPER)
         img.set(13, y, COPPER)
-    chevron = [(7, 5), (8, 5), (6, 6), (9, 6), (5, 7), (10, 7),
-               (7, 8), (8, 8), (6, 9), (9, 9), (5, 10), (10, 10)]
+    chevron = [(7, 5), (8, 5), (6, 6), (9, 6), (5, 7), (10, 7), (7, 8), (8, 8), (6, 9), (9, 9), (5, 10), (10, 10)]
     for x, y in chevron:
         img.set(x, y, ENERGY)
     img.set(7, 4, ENERGY_HI)
@@ -1107,13 +1152,25 @@ EFFICIENCY_GLYPH = [(8, 5), (7, 6), (8, 6), (7, 7), (8, 7), (9, 7), (7, 8), (8, 
 YIELD_GLYPH = [(8, 5), (8, 6), (8, 7), (8, 8), (8, 9), (6, 7), (7, 7), (9, 7), (10, 7)]
 # Fish hook (Quantum Lure's Lure module) and four-leaf clover (Luck).
 LURE_GLYPH = [(8, 5), (8, 6), (8, 7), (8, 8), (7, 9), (6, 9), (6, 8), (9, 9)]
-LUCK_GLYPH = [(6, 6), (7, 6), (9, 6), (10, 6), (6, 7), (10, 7), (8, 8),
-              (6, 9), (10, 9), (6, 10), (7, 10), (9, 10), (10, 10)]
+LUCK_GLYPH = [
+    (6, 6),
+    (7, 6),
+    (9, 6),
+    (10, 6),
+    (6, 7),
+    (10, 7),
+    (8, 8),
+    (6, 9),
+    (10, 9),
+    (6, 10),
+    (7, 10),
+    (9, 10),
+    (10, 10),
+]
 # The Mining Rig's modules (draft, the user polishes): a whole block for
 # Silk Touch (it drops itself), a 2 x 2 chunk grid for chunk loading.
-SILK_GLYPH = [(6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (9, 7), (6, 8), (9, 8),
-              (6, 9), (7, 9), (8, 9), (9, 9), (7, 7)]
-CHUNK_GLYPH = [(x, y) for x in range(5, 10) for y in (5, 7, 9)] +               [(x, y) for x in (5, 7, 9) for y in (6, 8)]
+SILK_GLYPH = [(6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (9, 7), (6, 8), (9, 8), (6, 9), (7, 9), (8, 9), (9, 9), (7, 7)]
+CHUNK_GLYPH = [(x, y) for x in range(5, 10) for y in (5, 7, 9)] + [(x, y) for x in (5, 7, 9) for y in (6, 8)]
 
 
 # ---------------------------------------------------------------- GUI
@@ -1250,14 +1307,21 @@ def gui_thermal_reactor():
 
 def flame_pixels():
     rows = {
-        1: range(6, 8), 2: range(6, 8), 3: range(5, 9), 4: range(4, 9),
-        5: range(4, 10), 6: range(3, 10), 7: range(3, 11), 8: range(3, 11),
-        9: range(4, 11), 10: range(4, 11), 11: range(5, 10), 12: range(5, 10),
+        1: range(6, 8),
+        2: range(6, 8),
+        3: range(5, 9),
+        4: range(4, 9),
+        5: range(4, 10),
+        6: range(3, 10),
+        7: range(3, 11),
+        8: range(3, 11),
+        9: range(4, 11),
+        10: range(4, 11),
+        11: range(5, 10),
+        12: range(5, 10),
         13: range(6, 9),
     }
     return [(x, y) for y, xs in rows.items() for x in xs]
-
-
 
 
 # ---------------------------------------------------------------- face atlas
@@ -1397,19 +1461,23 @@ def main():
     # regeneration. Filters are substrings matched against the output path.
     wanted = sys.argv[1:]
     if not wanted:
-        print("No filter given: this OVERWRITES every texture, including "
-              "hand-polished ones. Pass substrings (e.g. 'ore') to limit, "
-              "or '--all' to really write everything.")
+        print(
+            "No filter given: this OVERWRITES every texture, including "
+            "hand-polished ones. Pass substrings (e.g. 'ore') to limit, "
+            "or '--all' to really write everything."
+        )
         return
     if wanted != ["--all"]:
-        out = {rel: img for rel, img in out.items()
-               if any(w in rel for w in wanted)}
+        out = {rel: img for rel, img in out.items() if any(w in rel for w in wanted)}
     print(f"Writing {len(out)} textures under {ASSETS} and {CORE_ASSETS}")
     for rel, img in out.items():
         img.save(assets_for(rel) / rel)
     # Vanilla animation metadata for the flickering lit textures.
-    for rel in ("block/thermal_reactor_front_lit.png", "block/fractal_grinder_maw_lit.png",
-                "block/plasma_forge_front_lit.png"):
+    for rel in (
+        "block/thermal_reactor_front_lit.png",
+        "block/fractal_grinder_maw_lit.png",
+        "block/plasma_forge_front_lit.png",
+    ):
         if rel in out:
             (ASSETS / (rel + ".mcmeta")).write_text('{"animation": {"frametime": 6}}\n')
             print(f"  {rel}.mcmeta")

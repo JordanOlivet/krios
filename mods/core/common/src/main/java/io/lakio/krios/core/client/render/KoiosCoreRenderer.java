@@ -250,10 +250,14 @@ public class KoiosCoreRenderer implements BlockEntityRenderer<KoiosCoreBlockEnti
         float fr = 0.19F;
         float fg = 0.85F;
         float fb = 1F;
-        quad(pose, vc, -1.05F, 0.84F, 2.10F, 0.06F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb, 0.85F);
-        quad(pose, vc, -1.05F, -0.90F, 2.10F, 0.06F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb, 0.85F);
-        quad(pose, vc, -1.05F, -0.84F, 0.06F, 1.68F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb, 0.85F);
-        quad(pose, vc, 0.99F, -0.84F, 0.06F, 1.68F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb, 0.85F);
+        quad(pose, vc, -1.05F, 0.84F, 2.10F, 0.06F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb,
+                0.85F);
+        quad(pose, vc, -1.05F, -0.90F, 2.10F, 0.06F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb,
+                0.85F);
+        quad(pose, vc, -1.05F, -0.84F, 0.06F, 1.68F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb,
+                0.85F);
+        quad(pose, vc, 0.99F, -0.84F, 0.06F, 1.68F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb,
+                0.85F);
 
         float levelUpT = core.getClientLevelUpStart() > 0
                 ? time - core.getClientLevelUpStart() : Float.MAX_VALUE;
@@ -326,7 +330,6 @@ public class KoiosCoreRenderer implements BlockEntityRenderer<KoiosCoreBlockEnti
             quad(pose, vc, 1.24F, -1.34F, 0.10F, 0.10F, Z_FEATURES,
                     56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, 0.19F, 0.85F, 1F, ledA);
         }
-
 
         // Level-up / tier-up flash overlays. Learning pulses no longer flash
         // the whole screen (it read as constant blinking with machines

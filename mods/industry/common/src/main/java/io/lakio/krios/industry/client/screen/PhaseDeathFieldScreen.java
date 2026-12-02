@@ -106,7 +106,7 @@ public class PhaseDeathFieldScreen extends ZoneMachineScreen<PhaseDeathFieldMenu
         drawButton(gui, x, topPos + FILTER_Y, COL_W, true);
         int filterColor = menu.filter() == PhaseDeathFieldBlockEntity.FILTER_PASSIVE ? 0xFF5FE09A
                 : menu.filter() == PhaseDeathFieldBlockEntity.FILTER_HOSTILE ? 0xFF000000 | COLOR_ERROR
-                : 0xFF000000 | COLOR_ENERGY;
+                        : 0xFF000000 | COLOR_ENERGY;
         gui.drawCenteredString(font, filterLabel(), x + COL_W / 2, topPos + FILTER_Y + 1, filterColor);
         // Spare toggle: a check box and its label.
         boolean spare = menu.spareOn();

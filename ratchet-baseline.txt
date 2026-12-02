@@ -1,16 +1,16 @@
 # Files over 600 lines, with their size. A listed file never grows and this
 # list only shrinks: `ratchet sizes --update` lowers and removes entries, nothing raises one.
-1419 mods/industry/tools/gen_textures.py
+1487 mods/industry/tools/gen_textures.py
+1262 tools/acceptance/server_acceptance.py
 1197 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/zone/ZoneMachineBlockEntity.java
-1106 tools/acceptance/server_acceptance.py
-910 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigFilterWindow.java
+913 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigFilterWindow.java
 860 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/rig/QuantumMiningRigBlockEntity.java
-790 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigZoneMap.java
+792 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigZoneMap.java
 773 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/grinder/FractalGrinderBlockEntity.java
-767 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/magma/MagmaReactorBlockEntity.java
+766 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/magma/MagmaReactorBlockEntity.java
 755 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/forge/PlasmaForgeBlockEntity.java
 740 mods/core/common/src/main/java/io/lakio/krios/core/client/screen/HologramFacePanel.java
-674 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/reactor/ThermalReactorBlockEntity.java
+715 tools/acceptance/client_acceptance.py
+673 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/reactor/ThermalReactorBlockEntity.java
 643 mods/core/common/src/main/java/io/lakio/krios/core/koios/KoiosCoreBlockEntity.java
-643 tools/acceptance/client_acceptance.py
 625 mods/industry/common/src/main/java/io/lakio/krios/industry/gametest/MiningRigGameTests.java

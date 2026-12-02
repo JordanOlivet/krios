@@ -429,7 +429,8 @@ final class RigFilterWindow {
         Component status = survey == null ? Component.empty()
                 : !survey.done() ? Component.translatable("gui.krios_industry.rig_filter.surveying",
                         survey.progressPermille() / 10)
-                : Component.translatable("gui.krios_industry.rig_filter.chunks", survey.chunksLoaded(), survey.chunks());
+                        : Component.translatable("gui.krios_industry.rig_filter.chunks", survey.chunksLoaded(),
+                                survey.chunks());
         gui.drawString(font, status, bx + SURVEY_W + 6, by + 2, 0xFFA9AFBD, false);
         List<Block> samples = samples();
         Component hint = samples.size() >= IndustryBalance.RIG_MAX_SAMPLES
@@ -507,7 +508,8 @@ final class RigFilterWindow {
             gui.renderComponentTooltip(font, List.of(hovered.getHoverName(),
                     Component.translatable(hovered.getItem() instanceof BlockItem
                             ? "gui.krios_industry.rig_filter.grid_add" : "gui.krios_industry.rig_filter.not_a_block")
-                            .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+                            .withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         } else if (tooltip != null) {
             gui.renderTooltip(font, tooltip, mouseX, mouseY);
         }
@@ -861,7 +863,7 @@ final class RigFilterWindow {
         }
         String key = control.startsWith("filter.fold.") ? "tag." + control.substring("filter.fold.".length())
                 : control.startsWith("filter.unsample.") ? "sample." + control.substring("filter.unsample.".length())
-                : control.substring("filter.".length());
+                        : control.substring("filter.".length());
         List<Row> rows = rows();
         int py = panelY(screenH);
         for (int i = 0; i < rows.size(); i++) {
@@ -894,7 +896,8 @@ final class RigFilterWindow {
                 ? survey.counts().keySet().stream().filter(b -> b.defaultBlockState().is(NO_DROP)).count() : 0);
         List<String> checked = new ArrayList<>();
         filter.tags().stream().sorted(RigFilterSurvey.TAG_ORDER).forEach(t -> checked.add(RigFilterSurvey.tagKey(t)));
-        filter.blocks().stream().sorted(RigFilterSurvey.BLOCK_ORDER).forEach(b -> checked.add(RigFilterSurvey.blockKey(b)));
+        filter.blocks().stream().sorted(RigFilterSurvey.BLOCK_ORDER)
+                .forEach(b -> checked.add(RigFilterSurvey.blockKey(b)));
         out.put("checked", String.join(",", checked));
         List<String> samples = new ArrayList<>();
         for (Block block : samples()) {

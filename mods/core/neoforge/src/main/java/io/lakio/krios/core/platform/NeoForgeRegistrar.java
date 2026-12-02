@@ -42,7 +42,8 @@ public class NeoForgeRegistrar implements IRegistrar {
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntityFactory<T> factory, Block... blocks) {
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntityFactory<T> factory,
+            Block... blocks) {
         // BlockEntitySupplier is made public by NeoForge's access transformers.
         return BlockEntityType.Builder.of(factory::create, blocks).build(null);
     }

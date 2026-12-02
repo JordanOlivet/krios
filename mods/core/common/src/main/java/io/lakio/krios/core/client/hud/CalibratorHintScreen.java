@@ -139,7 +139,8 @@ public class CalibratorHintScreen extends Screen implements NamedScreen {
         return List.of(
                 new Control("hint.frame", frameLeft() + frameWidth() / 2, frameTop() + frameHeight() / 2, null),
                 new Control("hint.shown", shown.getX() + 8, shown.getY() + 8, shown.selected()),
-                new Control("hint.reset", reset.getX() + BUTTON_WIDTH_PX / 2, reset.getY() + BUTTON_HEIGHT_PX / 2, null),
+                new Control("hint.reset", reset.getX() + BUTTON_WIDTH_PX / 2, reset.getY() + BUTTON_HEIGHT_PX / 2,
+                        null),
                 new Control("hint.done", done.getX() + BUTTON_WIDTH_PX / 2, done.getY() + BUTTON_HEIGHT_PX / 2, null));
     }
 

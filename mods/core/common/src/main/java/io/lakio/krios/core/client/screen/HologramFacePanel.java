@@ -51,7 +51,7 @@ public class HologramFacePanel extends AnnexPanel {
     public static Column[] columnsFor(short supportedBits) {
         List<Column> derived = new ArrayList<>();
         for (Flow flow : Flow.VALUES) {
-            for (boolean out : new boolean[]{false, true}) {
+            for (boolean out : new boolean[] {false, true}) {
                 if (FaceConfig.allowsBits(supportedBits, flow, out)) {
                     derived.add(new Column(flow, out));
                 }
@@ -130,9 +130,9 @@ public class HologramFacePanel extends AnnexPanel {
             for (int a = -1; a <= 1; a += 2) {
                 for (int b = -1; b <= 1; b += 2) {
                     corners[i++] = switch (axis) {
-                        case X -> new float[]{sign, a * 0.5F, b * 0.5F};
-                        case Y -> new float[]{a * 0.5F, sign, b * 0.5F};
-                        case Z -> new float[]{a * 0.5F, b * 0.5F, sign};
+                        case X -> new float[] {sign, a * 0.5F, b * 0.5F};
+                        case Y -> new float[] {a * 0.5F, sign, b * 0.5F};
+                        case Z -> new float[] {a * 0.5F, b * 0.5F, sign};
                     };
                 }
             }
@@ -333,10 +333,10 @@ public class HologramFacePanel extends AnnexPanel {
         gui.fill(modeX, y + MODE_ROW_Y, modeX + 54, y + MODE_ROW_Y + ROW_H,
                 manual ? 0xFF0A6E87 : 0xFF262B35);
         gui.drawCenteredString(font, Component.translatable(manual
-                        ? "gui.krios_core.faces.manual"
-                        : FaceConfig.isConfiguredBits(faceBits)
-                                ? "gui.krios_core.faces.auto"
-                                : "gui.krios_core.faces.vanilla"),
+                ? "gui.krios_core.faces.manual"
+                : FaceConfig.isConfiguredBits(faceBits)
+                        ? "gui.krios_core.faces.auto"
+                        : "gui.krios_core.faces.vanilla"),
                 modeX + 27, y + MODE_ROW_Y + 3, manual ? 0xFFE8EAF0 : 0xFF9FA6AA);
 
         // Presets: block / input only / output only / allow all.
@@ -377,7 +377,7 @@ public class HologramFacePanel extends AnnexPanel {
             gui.drawString(font, Component.translatable(
                     "gui.krios_core.flowtype." + flow.name().toLowerCase()),
                     x + 2, rowY + 2, 0xFFA9AFBD, false);
-            for (boolean out : new boolean[]{false, true}) {
+            for (boolean out : new boolean[] {false, true}) {
                 int colX = x + (out ? COL_OUT_X : COL_IN_X);
                 int index = columnIndex(flow, out);
                 if (index < 0) {
@@ -590,7 +590,7 @@ public class HologramFacePanel extends AnnexPanel {
                 if (mouseY < rowY || mouseY >= rowY + ROW_H) {
                     continue;
                 }
-                for (boolean out : new boolean[]{false, true}) {
+                for (boolean out : new boolean[] {false, true}) {
                     int index = columnIndex(flowRows.get(row), out);
                     int colX = x + (out ? COL_OUT_X : COL_IN_X);
                     if (index >= 0 && mouseX >= colX && mouseX < colX + COL_W) {

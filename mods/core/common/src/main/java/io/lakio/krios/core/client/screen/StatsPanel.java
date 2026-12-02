@@ -48,9 +48,9 @@ public class StatsPanel extends AnnexPanel {
     public java.util.Map<String, String> readout() {
         java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
         for (Row row : rows) {
-            String key = row.tooltip().getContents()
-                    instanceof net.minecraft.network.chat.contents.TranslatableContents translatable
-                    ? translatable.getKey() : row.tooltip().getString();
+            String key = row.tooltip()
+                    .getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translatable
+                            ? translatable.getKey() : row.tooltip().getString();
             out.put(key.substring(key.lastIndexOf('.') + 1), row.value().get().getString());
         }
         return out;

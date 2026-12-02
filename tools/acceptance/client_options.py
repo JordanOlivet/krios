@@ -1,4 +1,5 @@
 """The options.txt of a client acceptance run (see client_acceptance.py)."""
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -34,7 +34,7 @@ public final class ModItems {
     public static final Supplier<Item> COPPER_DUST = register("copper_dust",
             () -> new Item(new Item.Properties()));
 
-    public static final Supplier<Item> CALIBRATOR =register("calibrator",
+    public static final Supplier<Item> CALIBRATOR = register("calibrator",
             () -> new CalibratorItem(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<Item> COMPUTE_CHIP = register("compute_chip",

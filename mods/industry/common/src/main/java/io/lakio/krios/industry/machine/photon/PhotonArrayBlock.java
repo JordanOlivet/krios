@@ -69,7 +69,8 @@ public class PhotonArrayBlock extends BaseEntityBlock implements NetworkConducto
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PhotonArrayBlockEntity panel) {
             player.openMenu(panel);
         }

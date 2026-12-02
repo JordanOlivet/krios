@@ -336,8 +336,7 @@ public class ThermalReactorBlockEntity extends BlockEntity
     private static final int RESUME_ROOM_TICKS = 100;
 
     private boolean hasResumeRoom() {
-        return energy.getCapacity() - energy.getStored()
-                >= currentGenerationPerTick * RESUME_ROOM_TICKS;
+        return energy.getCapacity() - energy.getStored() >= currentGenerationPerTick * RESUME_ROOM_TICKS;
     }
 
     /**

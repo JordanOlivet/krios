@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 
 public class PlasmaForgeScreen extends MachineTerminalScreen<PlasmaForgeMenu> {
 
-
     private final HologramFacePanel facePanel = new HologramFacePanel(
             HologramFacePanel.columnsFor(PlasmaForgeBlockEntity.SUPPORTED_FACE_BITS));
 

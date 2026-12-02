@@ -560,7 +560,8 @@ final class RigZoneMap {
         String shown = Integer.toString(value);
         gui.drawString(font, shown, x + 70 - font.width(shown) / 2, y + 1, 0xFFE8EAF0, false);
         stepButton(gui, font, x + COL_W - STEP_W, y, "+", in(mouseX, mouseY, x + COL_W - STEP_W, y, STEP_W, STEP_W));
-        if (in(mouseX, mouseY, x + 40, y, STEP_W, STEP_W) || in(mouseX, mouseY, x + COL_W - STEP_W, y, STEP_W, STEP_W)) {
+        if (in(mouseX, mouseY, x + 40, y, STEP_W, STEP_W)
+                || in(mouseX, mouseY, x + COL_W - STEP_W, y, STEP_W, STEP_W)) {
             return Component.translatable("gui.krios_industry.zone_map.height_step");
         }
         return tooltip;
@@ -751,7 +752,8 @@ final class RigZoneMap {
         int y = panelY(screenH);
         int cx = x + COL_X;
         list.add(new KriosTerminalScreen.Control("zonemap.close", x + W - 10, y + 9, null));
-        list.add(new KriosTerminalScreen.Control("zonemap.top.down", cx + 40 + STEP_W / 2, y + TOP_ROW + STEP_W / 2, null));
+        list.add(new KriosTerminalScreen.Control("zonemap.top.down", cx + 40 + STEP_W / 2, y + TOP_ROW + STEP_W / 2,
+                null));
         list.add(new KriosTerminalScreen.Control("zonemap.top.up", cx + COL_W - STEP_W / 2, y + TOP_ROW + STEP_W / 2,
                 null));
         list.add(new KriosTerminalScreen.Control("zonemap.bottom.down", cx + 40 + STEP_W / 2,

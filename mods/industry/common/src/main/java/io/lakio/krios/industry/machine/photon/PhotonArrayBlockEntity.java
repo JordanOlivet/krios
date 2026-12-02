@@ -132,7 +132,7 @@ public class PhotonArrayBlockEntity extends BlockEntity
             }
         } else if (sub >= 9 && sub <= 12) {
             faceConfig.enterManual(face, (short) switch (sub) {
-                case 9, 10 -> 0;  // nothing flows in: "input only" = blocked
+                case 9, 10 -> 0; // nothing flows in: "input only" = blocked
                 default -> PRESET_OUT_BITS;
             });
         } else if (sub < 8 && faceConfig.isManual(face)) {

@@ -184,7 +184,8 @@ public class QuantumLureScreen extends ZoneMachineScreen<QuantumLureMenu> {
                             .withStyle(menu.waterStatus() == QuantumLureBlockEntity.WATER_OPEN
                                     ? ChatFormatting.AQUA : ChatFormatting.GOLD),
                     Component.translatable("gui.krios_industry.lure.water_hint")
-                            .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+                            .withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         }
     }
 

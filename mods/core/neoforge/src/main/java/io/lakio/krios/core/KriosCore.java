@@ -20,8 +20,7 @@ public class KriosCore {
         CommonClass.init();
         NeoForgeRegistrar.attach(eventBus, Constants.MOD_ID);
         // Commands ride the game bus, not the mod bus.
-        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
-                KoiosCommand.register(event.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> KoiosCommand.register(event.getDispatcher()));
         // ADR-027: the device scheduler rides the level tick, for every Krios mod.
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
@@ -30,7 +29,7 @@ public class KriosCore {
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> TickManager.clear());
         // ADR-035: NeoForge fires this only where game tests are enabled, never in production.
-        eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) ->
-                event.register(io.lakio.krios.core.gametest.CoreGameTests.class));
+        eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) -> event
+                .register(io.lakio.krios.core.gametest.CoreGameTests.class));
     }
 }

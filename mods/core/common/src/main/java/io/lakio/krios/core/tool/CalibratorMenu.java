@@ -39,7 +39,6 @@ public class CalibratorMenu extends AbstractContainerMenu {
     @Nullable
     private final BlockPos pos;
 
-
     /** Client constructor. */
     public CalibratorMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.CALIBRATOR.get(), containerId);

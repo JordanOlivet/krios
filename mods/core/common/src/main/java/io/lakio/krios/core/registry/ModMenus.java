@@ -28,7 +28,8 @@ public final class ModMenus {
     // The registry holds MenuType<?>; the cast back to the concrete generic is
     // safe because we registered that exact instance.
     @SuppressWarnings("unchecked")
-    private static <T extends AbstractContainerMenu> Supplier<MenuType<T>> register(String name, Supplier<MenuType<T>> factory) {
+    private static <T extends AbstractContainerMenu> Supplier<MenuType<T>> register(String name,
+            Supplier<MenuType<T>> factory) {
         Supplier<MenuType<?>> registered =
                 Services.REGISTRAR.register(BuiltInRegistries.MENU, Constants.id(name), () -> factory.get());
         return () -> (MenuType<T>) registered.get();

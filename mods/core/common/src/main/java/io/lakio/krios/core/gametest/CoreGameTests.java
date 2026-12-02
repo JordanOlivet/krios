@@ -44,7 +44,8 @@ public class CoreGameTests {
         return List.of(
                 new TestFunction(BATCH, "koios_shell_forms", ARENA, 100, 0L, true, CoreGameTests::shellForms),
                 new TestFunction(BATCH, "koios_shell_breaks", ARENA, 100, 0L, true, CoreGameTests::shellBreaks),
-                new TestFunction(BATCH, "koios_core_placed_last_forms", ARENA, 100, 0L, true, CoreGameTests::corePlacedLastForms),
+                new TestFunction(BATCH, "koios_core_placed_last_forms", ARENA, 100, 0L, true,
+                        CoreGameTests::corePlacedLastForms),
                 new TestFunction(BATCH, "metal_dusts_smelt_into_their_ingots", ARENA, 20, 0L, true,
                         CoreGameTests::metalDustsSmeltIntoTheirIngots),
                 new TestFunction(BATCH, "krios_ores_carry_the_common_ore_tags", ARENA, 20, 0L, true,

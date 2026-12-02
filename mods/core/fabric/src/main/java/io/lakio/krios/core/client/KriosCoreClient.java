@@ -35,13 +35,12 @@ public class KriosCoreClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> CalibratorHint.clientTick());
         // Emissive ore veins: NeoForge reads neoforge:face_data from the
         // model JSON; on Fabric the equivalent is this baked-model wrapper.
-        ModelLoadingPlugin.register(pluginContext ->
-                pluginContext.modifyModelAfterBake().register((model, context) -> {
-                    ResourceLocation id = context.resourceId();
-                    if (id != null && model != null && EmissiveOverlayModel.TARGETS.contains(id)) {
-                        return new EmissiveOverlayModel(model);
-                    }
-                    return model;
-                }));
+        ModelLoadingPlugin.register(pluginContext -> pluginContext.modifyModelAfterBake().register((model, context) -> {
+            ResourceLocation id = context.resourceId();
+            if (id != null && model != null && EmissiveOverlayModel.TARGETS.contains(id)) {
+                return new EmissiveOverlayModel(model);
+            }
+            return model;
+        }));
     }
 }

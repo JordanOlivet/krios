@@ -527,7 +527,7 @@ public class FractalGrinderBlockEntity extends BlockEntity
         for (int column = 0; column < PROCESS_SLOTS; column++) {
             if (!items.get(INPUT_FIRST + column).isEmpty()) {
                 level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, true), 3);
-            device.alert();
+                device.alert();
                 return;
             }
         }

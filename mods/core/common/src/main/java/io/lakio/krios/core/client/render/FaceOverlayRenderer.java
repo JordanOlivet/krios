@@ -65,8 +65,7 @@ public final class FaceOverlayRenderer {
         int maxChunkZ = (center.getZ() + RANGE) >> 4;
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                if (!(minecraft.level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false)
-                        instanceof LevelChunk chunk)) {
+                if (!(minecraft.level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) {
                     continue;
                 }
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {

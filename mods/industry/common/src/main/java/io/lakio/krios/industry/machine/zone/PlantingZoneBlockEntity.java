@@ -120,7 +120,7 @@ public abstract class PlantingZoneBlockEntity extends ZoneMachineBlockEntity {
     protected int idleState() {
         return workableCells == 0 ? STATE_EMPTY_ZONE
                 : lastPassNoPlants ? STATE_NO_PLANTS
-                : STATE_WAITING;
+                        : STATE_WAITING;
     }
 
     @Override

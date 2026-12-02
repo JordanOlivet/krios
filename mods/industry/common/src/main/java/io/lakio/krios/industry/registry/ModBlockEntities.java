@@ -16,9 +16,10 @@ public final class ModBlockEntities {
     // One BE type per machine LINE: both tier blocks share it (the BE reads
     // its tier from the block), so tickers, menus and platform energy
     // capabilities cover every tier for free.
-    public static final Supplier<BlockEntityType<ThermalReactorBlockEntity>> THERMAL_REACTOR = register("thermal_reactor",
-            () -> Services.REGISTRAR.createBlockEntityType(ThermalReactorBlockEntity::new,
-                    ModBlocks.THERMAL_REACTOR.get(), ModBlocks.THERMAL_REACTOR_TIER2.get()));
+    public static final Supplier<BlockEntityType<ThermalReactorBlockEntity>> THERMAL_REACTOR =
+            register("thermal_reactor",
+                    () -> Services.REGISTRAR.createBlockEntityType(ThermalReactorBlockEntity::new,
+                            ModBlocks.THERMAL_REACTOR.get(), ModBlocks.THERMAL_REACTOR_TIER2.get()));
 
     public static final Supplier<BlockEntityType<io.lakio.krios.industry.machine.magma.MagmaReactorBlockEntity>> MAGMA_REACTOR =
             register("magma_reactor", () -> Services.REGISTRAR.createBlockEntityType(
@@ -30,9 +31,10 @@ public final class ModBlockEntities {
                     io.lakio.krios.industry.machine.photon.PhotonArrayBlockEntity::new,
                     ModBlocks.PHOTON_ARRAY.get()));
 
-    public static final Supplier<BlockEntityType<FractalGrinderBlockEntity>> FRACTAL_GRINDER = register("fractal_grinder",
-            () -> Services.REGISTRAR.createBlockEntityType(FractalGrinderBlockEntity::new,
-                    ModBlocks.FRACTAL_GRINDER.get(), ModBlocks.FRACTAL_GRINDER_TIER2.get()));
+    public static final Supplier<BlockEntityType<FractalGrinderBlockEntity>> FRACTAL_GRINDER =
+            register("fractal_grinder",
+                    () -> Services.REGISTRAR.createBlockEntityType(FractalGrinderBlockEntity::new,
+                            ModBlocks.FRACTAL_GRINDER.get(), ModBlocks.FRACTAL_GRINDER_TIER2.get()));
 
     public static final Supplier<BlockEntityType<PlasmaForgeBlockEntity>> PLASMA_FORGE = register("plasma_forge",
             () -> Services.REGISTRAR.createBlockEntityType(PlasmaForgeBlockEntity::new,
@@ -88,9 +90,11 @@ public final class ModBlockEntities {
     // The registry holds BlockEntityType<?>; the cast back to the concrete
     // generic is safe because we registered that exact instance.
     @SuppressWarnings("unchecked")
-    private static <T extends BlockEntity> Supplier<BlockEntityType<T>> register(String name, Supplier<BlockEntityType<T>> factory) {
+    private static <T extends BlockEntity> Supplier<BlockEntityType<T>> register(String name,
+            Supplier<BlockEntityType<T>> factory) {
         Supplier<BlockEntityType<?>> registered =
-                Services.REGISTRAR.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.id(name), () -> factory.get());
+                Services.REGISTRAR.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.id(name),
+                        () -> factory.get());
         return () -> (BlockEntityType<T>) registered.get();
     }
 }

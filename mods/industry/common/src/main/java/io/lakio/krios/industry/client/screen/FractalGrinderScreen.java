@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 
 public class FractalGrinderScreen extends MachineTerminalScreen<FractalGrinderMenu> {
 
-
     private final HologramFacePanel facePanel = new HologramFacePanel(
             HologramFacePanel.columnsFor(FractalGrinderBlockEntity.SUPPORTED_FACE_BITS));
 
@@ -50,7 +49,8 @@ public class FractalGrinderScreen extends MachineTerminalScreen<FractalGrinderMe
 
     private int modulePoints(ModuleType type) {
         int points = 0;
-        for (int i = FractalGrinderBlockEntity.MODULE_SLOT_FIRST; i <= FractalGrinderBlockEntity.MODULE_SLOT_LAST; i++) {
+        for (int i =
+                FractalGrinderBlockEntity.MODULE_SLOT_FIRST; i <= FractalGrinderBlockEntity.MODULE_SLOT_LAST; i++) {
             if (menu.getSlot(i).getItem().getItem() instanceof ModuleItem module
                     && module.getType() == type) {
                 points += module.points();

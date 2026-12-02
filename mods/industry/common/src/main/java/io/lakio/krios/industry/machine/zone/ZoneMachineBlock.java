@@ -108,7 +108,8 @@ public abstract class ZoneMachineBlock extends BaseEntityBlock implements Networ
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ZoneMachineBlockEntity machine) {
             player.openMenu(machine);
         }

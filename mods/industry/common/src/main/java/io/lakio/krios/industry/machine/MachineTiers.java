@@ -106,7 +106,7 @@ public final class MachineTiers {
     public static int effectiveTier(@Nullable Network network, int machineTier) {
         return network != null && network.isValid()
                 && network.controller() instanceof KoiosCoreBlockEntity core
-                ? Math.min(machineTier, core.getTier()) : 1;
+                        ? Math.min(machineTier, core.getTier()) : 1;
     }
 
     private MachineTiers() {

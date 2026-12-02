@@ -136,7 +136,8 @@ public abstract class ZoneMachineScreen<T extends ZoneMachineMenu> extends Machi
                 Component.translatable(pinned ? "gui.krios_industry.zone.hologram_pinned"
                         : "gui.krios_industry.zone.hologram_show"),
                 Component.translatable("gui.krios_industry.zone.hologram_calibrator")
-                        .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+                        .withStyle(net.minecraft.ChatFormatting.GRAY)),
+                mouseX, mouseY);
     }
 
     protected void toggleEye() {
@@ -250,7 +251,8 @@ public abstract class ZoneMachineScreen<T extends ZoneMachineMenu> extends Machi
                     Component.translatable("gui.krios_industry.zone.map",
                             menu.zoneEdge(), menu.zoneEdge(), menu.zoneMaxEdge(), menu.zoneMaxEdge()),
                     Component.translatable("gui.krios_industry.zone.map_front")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+                            .withStyle(net.minecraft.ChatFormatting.GRAY)),
+                    mouseX, mouseY);
         } else {
             return false;
         }

@@ -13,6 +13,7 @@ lang key of another mod, and no namespaced reference (model, texture,
 recipe, item) pointing at a file or id that does not exist. Reads sources
 only: no build, no game. Exit code 1 on any finding.
 """
+
 from __future__ import annotations
 
 import json
@@ -54,10 +55,16 @@ def main() -> int:
     for ns, root in MODS.items():
         package = ns.split("_", 1)[1]
         registry = root / "common" / "src" / "main" / "java" / "io" / "lakio" / "krios" / package / "registry"
-        blocks = sorted(set(re.findall(r'registerWithItem\("([a-z0-9_]+)"',
-                                       (registry / "ModBlocks.java").read_text(encoding="utf-8"))))
-        items = sorted(set(re.findall(r'register\("([a-z0-9_]+)"',
-                                      (registry / "ModItems.java").read_text(encoding="utf-8"))))
+        blocks = sorted(
+            set(
+                re.findall(
+                    r'registerWithItem\("([a-z0-9_]+)"', (registry / "ModBlocks.java").read_text(encoding="utf-8")
+                )
+            )
+        )
+        items = sorted(
+            set(re.findall(r'register\("([a-z0-9_]+)"', (registry / "ModItems.java").read_text(encoding="utf-8")))
+        )
         registered[ns] = set(blocks) | set(items)
         assets = RES[ns] / "assets" / ns
         data = RES[ns] / "data" / ns
@@ -111,12 +118,17 @@ def main() -> int:
                     ok = exists(ref_ns, "model", ref)
                 elif "/advancement/" in rel:
                     # "recipes/<name>" is the advancement's own id; anything else names a recipe or an item.
-                    ok = (ref.startswith("recipes/") or exists(ref_ns, "recipe", ref)
-                          or ref in registered.get(ref_ns, ()))
+                    ok = (
+                        ref.startswith("recipes/") or exists(ref_ns, "recipe", ref) or ref in registered.get(ref_ns, ())
+                    )
                 elif "/recipe/" in rel or "/loot_table/" in rel or "/tags/" in rel:
                     tag = RES[ref_ns] / "data" / ref_ns / "tags" / "item" / f"{ref}.json" if ref_ns in RES else None
-                    ok = (ref in registered.get(ref_ns, ()) or ref in OTHER_IDS or ref.startswith("blocks/")
-                          or (tag is not None and tag.is_file()))
+                    ok = (
+                        ref in registered.get(ref_ns, ())
+                        or ref in OTHER_IDS
+                        or ref.startswith("blocks/")
+                        or (tag is not None and tag.is_file())
+                    )
                 if not ok:
                     finding(f"DANGLING {ns}/{rel}: {ref_ns}:{ref} does not exist")
 

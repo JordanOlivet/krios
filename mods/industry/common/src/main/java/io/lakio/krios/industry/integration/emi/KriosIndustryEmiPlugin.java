@@ -35,8 +35,8 @@ public class KriosIndustryEmiPlugin implements EmiPlugin {
         registry.addCategory(grinding);
         registry.addWorkstation(grinding, grinder);
         registry.addWorkstation(grinding, EmiStack.of(ModBlocks.FRACTAL_GRINDER_TIER2.get()));
-        for (RecipeHolder<GrindingRecipe> holder
-                : registry.getRecipeManager().getAllRecipesFor(ModRecipeTypes.GRINDING.get())) {
+        for (RecipeHolder<GrindingRecipe> holder : registry.getRecipeManager()
+                .getAllRecipesFor(ModRecipeTypes.GRINDING.get())) {
             // A recipe for a material no installed mod brings is not listed (ADR-037).
             if (holder.value().available()) {
                 registry.addRecipe(new GrindingEmiRecipe(grinding, holder));
@@ -67,8 +67,7 @@ public class KriosIndustryEmiPlugin implements EmiPlugin {
         registry.addDragDropHandler(io.lakio.krios.industry.client.screen.QuantumMiningRigScreen.class,
                 new dev.emi.emi.api.EmiDragDropHandler.BoundsBased<>(
                         (io.lakio.krios.industry.client.screen.QuantumMiningRigScreen screen,
-                                java.util.function.BiConsumer<dev.emi.emi.api.widget.Bounds,
-                                        java.util.function.Consumer<dev.emi.emi.api.stack.EmiIngredient>> add) -> {
+                                java.util.function.BiConsumer<dev.emi.emi.api.widget.Bounds, java.util.function.Consumer<dev.emi.emi.api.stack.EmiIngredient>> add) -> {
                             net.minecraft.client.renderer.Rect2i area = screen.filterDropArea();
                             if (area != null) {
                                 add.accept(new dev.emi.emi.api.widget.Bounds(area.getX(), area.getY(),

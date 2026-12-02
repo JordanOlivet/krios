@@ -69,7 +69,8 @@ public class IndustryGameTests {
         grinder.handleFaceButton(toggle);
         helper.assertTrue(grinder.getItem(first).is(Items.COBBLESTONE) && grinder.getItem(first).getCount() == 16,
                 "first column: 16 cobblestone, got " + grinder.getItem(first));
-        helper.assertTrue(grinder.getItem(first + 1).is(Items.COBBLESTONE) && grinder.getItem(first + 1).getCount() == 15,
+        helper.assertTrue(
+                grinder.getItem(first + 1).is(Items.COBBLESTONE) && grinder.getItem(first + 1).getCount() == 15,
                 "second column: 15 cobblestone, got " + grinder.getItem(first + 1));
         helper.succeed();
     }
@@ -155,7 +156,8 @@ public class IndustryGameTests {
             // The burner draws one cycle as soon as it lights.
             helper.assertValueEqual(reactor.getLavaTank().getStored(),
                     io.lakio.krios.industry.machine.magma.LavaTank.BUCKET
-                            - MagmaReactorBlockEntity.BURN_CYCLE_MB, "lava in the tank");
+                            - MagmaReactorBlockEntity.BURN_CYCLE_MB,
+                    "lava in the tank");
             helper.assertTrue(reactor.energyStored() > 0, "the lava gave no energy");
         });
     }
@@ -191,7 +193,8 @@ public class IndustryGameTests {
             helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.LAVA_CAULDRON, spared);
             helper.assertValueEqual(reactor.getLavaTank().getStored(),
                     io.lakio.krios.industry.machine.magma.LavaTank.BUCKET
-                            - MagmaReactorBlockEntity.BURN_CYCLE_MB, "lava from one cauldron");
+                            - MagmaReactorBlockEntity.BURN_CYCLE_MB,
+                    "lava from one cauldron");
             helper.succeed();
         });
     }
@@ -210,8 +213,8 @@ public class IndustryGameTests {
                 .thenExecute(() -> {
                     KoiosCoreBlockEntity core = helper.getBlockEntity(CoreGameTests.CORE);
                     core.setTierAdmin(2);
-                    core.setXpAdmin(io.lakio.krios.core.koios.KoiosBalance.LEVEL_XP[
-                            io.lakio.krios.industry.IndustryBalance.ENERGY_UNLOCK_LEVEL]);
+                    core.setXpAdmin(
+                            io.lakio.krios.core.koios.KoiosBalance.LEVEL_XP[io.lakio.krios.industry.IndustryBalance.ENERGY_UNLOCK_LEVEL]);
                     net.minecraft.world.entity.player.Player player =
                             helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
                     var menu = reactor.createMenu(0, player.getInventory(), player);
@@ -353,8 +356,8 @@ public class IndustryGameTests {
                 .thenWaitUntil(() -> assertOnline(helper, grinder))
                 .thenExecute(() -> {
                     KoiosCoreBlockEntity core = helper.getBlockEntity(CoreGameTests.CORE);
-                    core.setXpAdmin(io.lakio.krios.core.koios.KoiosBalance.LEVEL_XP[
-                            io.lakio.krios.industry.IndustryBalance.YIELD_UNLOCK_LEVEL]);
+                    core.setXpAdmin(
+                            io.lakio.krios.core.koios.KoiosBalance.LEVEL_XP[io.lakio.krios.industry.IndustryBalance.YIELD_UNLOCK_LEVEL]);
                     net.minecraft.world.entity.player.Player player =
                             helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
                     var menu = grinder.createMenu(0, player.getInventory(), player);

@@ -26,6 +26,7 @@ player an operator, runs the scenarios there and stops it.
 The screenshots are the other half of the result: they are for the eye (the
 agent's, then the user's for anything new). See README.md.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -98,9 +99,11 @@ def viewer_jars(versions: dict, loader: str, viewer: str) -> list[Path]:
     keep = []
     for jar in sa.third_parties(versions, loader, viewer != "none"):
         name = jar.name
-        if (name.startswith("fabric-api-")
-                or (viewer in ("jei", "both") and name.startswith(("jei-", "mezz_config")))
-                or (viewer in ("emi", "both") and name.startswith("emi-"))):
+        if (
+            name.startswith("fabric-api-")
+            or (viewer in ("jei", "both") and name.startswith(("jei-", "mezz_config")))
+            or (viewer in ("emi", "both") and name.startswith("emi-"))
+        ):
             keep.append(jar)
     return keep
 
@@ -170,10 +173,14 @@ def game_pids(run_dir: Path) -> list[int]:
 
 # ------------------------------------------------------------ production client
 
+
 def client_java(explicit: str | None) -> str:
     """Java 21+ for the production client; javaw on Windows, so no console window opens."""
-    java = explicit or (str(Path(os.environ["JAVA_HOME"]) / "bin" / "java") if os.environ.get("JAVA_HOME") else
-                        shutil.which("java") or "java")
+    java = explicit or (
+        str(Path(os.environ["JAVA_HOME"]) / "bin" / "java")
+        if os.environ.get("JAVA_HOME")
+        else shutil.which("java") or "java"
+    )
     if Path(java).is_dir():
         java = str(Path(java) / "bin" / "java")
     if WINDOWS:
@@ -189,8 +196,18 @@ def client_java(explicit: str | None) -> str:
 def portablemc(loader: str) -> list[str]:
     # portablemc 5 rewrote its command line: pinned to the 4 series. Its own folders:
     # the launcher's (versions, libraries, assets) and the game's.
-    return ["uvx", "--from", "portablemc<5", "portablemc", "--main-dir", str(PROD / "launcher"),
-            "--work-dir", str(PROD / loader), "--output", "human"]
+    return [
+        "uvx",
+        "--from",
+        "portablemc<5",
+        "portablemc",
+        "--main-dir",
+        str(PROD / "launcher"),
+        "--work-dir",
+        str(PROD / loader),
+        "--output",
+        "human",
+    ]
 
 
 def game_version(versions: dict, loader: str) -> str:
@@ -205,13 +222,18 @@ def install_prod(loader: str, versions: dict, java: str) -> None:
     log.parent.mkdir(parents=True, exist_ok=True)
     print(f"Installing {game_version(versions, loader)} for the production client (once; see {log}) ...")
     with log.open("w", encoding="utf-8") as sink:
-        done = subprocess.run([*portablemc(loader), "start", "--dry", game_version(versions, loader), "--jvm", java],
-                              stdout=sink, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        done = subprocess.run(
+            [*portablemc(loader), "start", "--dry", game_version(versions, loader), "--jvm", java],
+            stdout=sink,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+        )
     if done.returncode != 0:
         sys.exit(f"portablemc could not install {game_version(versions, loader)}: see {log}")
 
 
 # ------------------------------------------------------------------ a server
+
 
 def offline_uuid(name: str) -> str:
     """The UUID an offline-mode server gives a player name (Java's nameUUIDFromBytes)."""
@@ -239,8 +261,11 @@ def grant_operator(run_dir: Path) -> None:
 
 def offline_mode(path: Path) -> None:
     """online-mode=false in a server.properties, every other line kept. ASCII, no BOM."""
-    lines = [line for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
-             if line.split("=", 1)[0].strip() != "online-mode"]
+    lines = [
+        line
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
+        if line.split("=", 1)[0].strip() != "online-mode"
+    ]
     sa.write_ascii(path, "\n".join(lines + ["online-mode=false"]).encode("ascii", "replace").decode("ascii") + "\n")
 
 
@@ -268,8 +293,10 @@ class LocalServer:
         sa.fresh_world(self.run_dir, self.net.level)
         # For the run only, put back by stop(): the player's operator entry, and offline mode
         # (the client has no Mojang session; a dev run dir may say online-mode=true).
-        self.saved = {path: path.read_bytes() if path.is_file() else None
-                      for path in (self.run_dir / "ops.json", self.run_dir / "server.properties")}
+        self.saved = {
+            path: path.read_bytes() if path.is_file() else None
+            for path in (self.run_dir / "ops.json", self.run_dir / "server.properties")
+        }
         grant_operator(self.run_dir)
         offline_mode(self.run_dir / "server.properties")
         target = f"client-{'prod' if prod else 'dev'}-{loader}"
@@ -286,8 +313,9 @@ class LocalServer:
         return f"localhost:{self.net.game_port}"
 
     def errors(self) -> list[str]:
-        return [line for line in self.server.log_text().splitlines()
-                if re.search(r"/(ERROR|FATAL)\]|\tat io\.lakio", line)]
+        return [
+            line for line in self.server.log_text().splitlines() if re.search(r"/(ERROR|FATAL)\]|\tat io\.lakio", line)
+        ]
 
     def stop(self) -> None:
         stopped = False
@@ -310,21 +338,32 @@ class LocalServer:
 
 # ---------------------------------------------------------------------- main
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("loader", nargs="?", default="neoforge", choices=["neoforge", "fabric"])
     parser.add_argument("--scenario", help="one command file; without it, the whole suite of client/")
-    parser.add_argument("--viewer", default="jei", choices=["jei", "emi", "both", "none"],
-                        help="the recipe viewer the client loads with --scenario")
-    parser.add_argument("--prod", action="store_true",
-                        help="the built jars on the pinned loader (versions.toml), launched by portablemc")
+    parser.add_argument(
+        "--viewer",
+        default="jei",
+        choices=["jei", "emi", "both", "none"],
+        help="the recipe viewer the client loads with --scenario",
+    )
+    parser.add_argument(
+        "--prod",
+        action="store_true",
+        help="the built jars on the pinned loader (versions.toml), launched by portablemc",
+    )
     parser.add_argument("--java", help="the Java 21+ (or its JDK home) of a production client and server")
     parser.add_argument("--window", default="background", choices=["background", "minimized", "normal"])
     parser.add_argument("--timeout", type=int, default=900, help="seconds before one run is given up")
-    parser.add_argument("--server", metavar="local|HOST:PORT",
-                        help="join a server instead of opening a world: 'local' starts the matching one "
-                             "(and stops it), HOST:PORT joins a running one where the player must be an "
-                             "operator; the scenarios' 'world' lines are dropped")
+    parser.add_argument(
+        "--server",
+        metavar="local|HOST:PORT",
+        help="join a server instead of opening a world: 'local' starts the matching one "
+        "(and stops it), HOST:PORT joins a running one where the player must be an "
+        "operator; the scenarios' 'world' lines are dropped",
+    )
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -380,6 +419,7 @@ MISSING = object()
 
 def lookup(reply: dict, path: str) -> str:
     """A value of a reply by its dotted path, as text ("absent" when the path leads nowhere)."""
+
     def descend(value: object, parts: list[str]) -> object:
         # A key may hold dots itself (a control's name): the longest key that exists wins.
         if not parts:
@@ -451,13 +491,13 @@ def expectations(scenario: Path, replies: list[dict]) -> tuple[int, list[str]]:
     return count, unmet
 
 
-def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str | None, versions: dict,
-            java: str | None) -> bool:
+def run_one(
+    args: argparse.Namespace, scenario: Path, viewer: str, server: str | None, versions: dict, java: str | None
+) -> bool:
     """One client launch on one command file; True when nothing failed."""
     if not scenario.exists():
         sys.exit(f"no scenario {scenario}")
-    name = (f"{'prod-' if args.prod else ''}{args.loader}-{viewer}-{scenario.stem}"
-            + ("-server" if server else ""))
+    name = f"{'prod-' if args.prod else ''}{args.loader}-{viewer}-{scenario.stem}" + ("-server" if server else "")
     out = OUT / name
     # The folder may be open somewhere (a terminal, an image viewer): empty it, do not replace it.
     out.mkdir(parents=True, exist_ok=True)
@@ -467,13 +507,29 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
 
     if args.prod:
         run_dir = PROD / args.loader
-        mods = [sa.mod_jar("krios_core", args.loader), sa.mod_jar("krios_industry", args.loader),
-                rehearsal_jar(args.loader), *viewer_jars(versions, args.loader, viewer)]
+        mods = [
+            sa.mod_jar("krios_core", args.loader),
+            sa.mod_jar("krios_industry", args.loader),
+            rehearsal_jar(args.loader),
+            *viewer_jars(versions, args.loader, viewer),
+        ]
         prepare(run_dir, args.loader, scenario, mods)
-        jvm = (f"-Xmx4G -Drehearsal=true -Drehearsal.extensions={EXTENSION}"
-               + (f" -Drehearsal.window={args.window}" if args.window != "normal" else ""))
-        command = [*portablemc(args.loader), "start", game_version(versions, args.loader), "-u", PLAYER,
-                   "--resolution", "1280x720", "--jvm", java, "--jvm-args", jvm]
+        jvm = f"-Xmx4G -Drehearsal=true -Drehearsal.extensions={EXTENSION}" + (
+            f" -Drehearsal.window={args.window}" if args.window != "normal" else ""
+        )
+        command = [
+            *portablemc(args.loader),
+            "start",
+            game_version(versions, args.loader),
+            "-u",
+            PLAYER,
+            "--resolution",
+            "1280x720",
+            "--jvm",
+            java,
+            "--jvm-args",
+            jvm,
+        ]
         if server:
             host, port = server.rsplit(":", 1)
             command += ["-s", host, "-p", port]
@@ -483,8 +539,14 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
         run_dir = MOD / args.loader / "runs" / "rehearsal"
         prepare(run_dir, args.loader, scenario, None)
         gradlew = str(MOD / ("gradlew.bat" if WINDOWS else "gradlew"))
-        command = [gradlew, f"{args.loader}:runClient", "--no-daemon", "-q",
-                   f"-Prehearsal={args.window}", f"-Pdev_recipe_viewer={viewer}"]
+        command = [
+            gradlew,
+            f"{args.loader}:runClient",
+            "--no-daemon",
+            "-q",
+            f"-Prehearsal={args.window}",
+            f"-Pdev_recipe_viewer={viewer}",
+        ]
         if server:
             command.append(f"-Pquickplayserver={server}")
         console = out / "gradle.log"
@@ -593,19 +655,26 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
     # an exception), exceptions other mods log below error level (EMI probing for JEI),
     # and three known noises that are not ours.
     running = text.split("Rehearsal: the game was asked to stop", 1)[0]
-    errors = [line for line in running.splitlines()
-              if re.search(r"/(ERROR|FATAL)\]|\tat io\.lakio", line)
-              and not re.search(r"\[EMI\] \d+ recipes loaded with the same id|ConfigSerializer|SoundSystem|OpenAL", line)]
+    errors = [
+        line
+        for line in running.splitlines()
+        if re.search(r"/(ERROR|FATAL)\]|\tat io\.lakio", line)
+        and not re.search(r"\[EMI\] \d+ recipes loaded with the same id|ConfigSerializer|SoundSystem|OpenAL", line)
+    ]
 
-    report = [f"# Client acceptance: {name}", "",
-              f"- scenario: `{scenario.relative_to(REPO) if scenario.is_relative_to(REPO) else scenario}`",
-              f"- client: {'production, ' + game_version(versions, args.loader) if args.prod else 'dev'}"
-              + (f", joined {server}" if server else ""),
-              f"- commands answered: {len(replies)}, failed: {len(failed)}",
-              f"- expectations: {expected}, not met: {len(unmet)}",
-              f"- screenshots: {len(shots)}",
-              f"- log lines that look like errors: {len(errors)}",
-              f"- seconds: {int(time.time() - start)}", ""]
+    report = [
+        f"# Client acceptance: {name}",
+        "",
+        f"- scenario: `{scenario.relative_to(REPO) if scenario.is_relative_to(REPO) else scenario}`",
+        f"- client: {'production, ' + game_version(versions, args.loader) if args.prod else 'dev'}"
+        + (f", joined {server}" if server else ""),
+        f"- commands answered: {len(replies)}, failed: {len(failed)}",
+        f"- expectations: {expected}, not met: {len(unmet)}",
+        f"- screenshots: {len(shots)}",
+        f"- log lines that look like errors: {len(errors)}",
+        f"- seconds: {int(time.time() - start)}",
+        "",
+    ]
     if failure:
         report += [f"**Run failed: {failure}**", ""]
     if failed:
@@ -619,8 +688,10 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
     report += ["## Screens", ""]
     for r in replies:
         if str(r.get("cmd", "")).startswith("wait screen") and r.get("ok"):
-            report.append(f"- line {r.get('line')}: {r.get('title')} — menu `{r.get('menu', 'none')}`, "
-                          f"{r.get('slots', 0)} slots, items {json.dumps(r.get('items', {}), ensure_ascii=False)}")
+            report.append(
+                f"- line {r.get('line')}: {r.get('title')} — menu `{r.get('menu', 'none')}`, "
+                f"{r.get('slots', 0)} slots, items {json.dumps(r.get('items', {}), ensure_ascii=False)}"
+            )
     report += ["", "## Screenshots", ""] + [f"- `{shot.name}`" for shot in shots]
     (out / "report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
 
@@ -631,10 +702,11 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
     for line in errors[:10]:
         print(f"LOG   {line[:220]}")
     ok = failure is None and not failed and not unmet and not errors and bool(replies)
-    print(f"{'PASS' if ok else 'FAIL'}  {name}: {len(replies)} commands, {len(failed)} failed, "
-          f"{expected} expectations, {len(unmet)} not met, "
-          f"{len(shots)} screenshots, {len(errors)} log errors"
-          + (f" — {failure}" if failure else ""))
+    print(
+        f"{'PASS' if ok else 'FAIL'}  {name}: {len(replies)} commands, {len(failed)} failed, "
+        f"{expected} expectations, {len(unmet)} not met, "
+        f"{len(shots)} screenshots, {len(errors)} log errors" + (f" — {failure}" if failure else "")
+    )
     print(f"report and screenshots: {out}")
     return ok
 

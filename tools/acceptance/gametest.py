@@ -12,6 +12,7 @@ too: every registered test of both mods. --core adds the same runs in
 mods/core, core alone. A run passes when the server exits 0 and its log says
 "All N required tests passed". Exit code 1 when any run failed.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -48,8 +49,13 @@ def run(mod: str, loader: str) -> tuple[bool, str]:
     out.parent.mkdir(parents=True, exist_ok=True)
     start = time.time()
     with open(out, "wb") as sink:
-        process = subprocess.Popen(gradle(mod_dir, f"{loader}:{TASKS[loader]}", "--no-daemon", "-q"),
-                                   cwd=mod_dir, stdout=sink, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        process = subprocess.Popen(
+            gradle(mod_dir, f"{loader}:{TASKS[loader]}", "--no-daemon", "-q"),
+            cwd=mod_dir,
+            stdout=sink,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+        )
         try:
             code = process.wait(timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
@@ -65,7 +71,10 @@ def run(mod: str, loader: str) -> tuple[bool, str]:
     if failed:
         return False, f"{failed.group(1)} required tests failed: {', '.join(names)} (exit {code})"
     fatal = re.search(r"(No test functions were given!|Failed to start the minecraft server)", text)
-    return False, f"exit {code}, {fatal.group(1) if fatal else 'no test summary in the log'} (console: {out.relative_to(REPO)})"
+    return (
+        False,
+        f"exit {code}, {fatal.group(1) if fatal else 'no test summary in the log'} (console: {out.relative_to(REPO)})",
+    )
 
 
 def main() -> int:

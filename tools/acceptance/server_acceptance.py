@@ -16,6 +16,7 @@ No player is needed: every chunk used is force-loaded and time is sprinted.
 One PASS/FAIL line per check, a summary per target, a table at the end, and
 build/acceptance/report.md. Exit code 1 when anything failed. See README.md.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -74,6 +75,7 @@ def say(text: str = "") -> None:
 
 # --------------------------------------------------------------------- checks
 
+
 class Checks:
     """The PASS/FAIL lines of one target."""
 
@@ -96,6 +98,7 @@ class Checks:
 
 
 # ----------------------------------------------------------------------- rcon
+
 
 class Rcon:
     def __init__(self, net: "Net") -> None:
@@ -170,6 +173,7 @@ class Rcon:
 
 # -------------------------------------------------------------------- servers
 
+
 class Net:
     """What one server listens on, as its server.properties says."""
 
@@ -199,11 +203,17 @@ def pid_listening(port: int) -> int | None:
             out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True).stdout
             for line in out.decode("ascii", "replace").splitlines():
                 parts = line.split()
-                if (len(parts) >= 5 and parts[0] == "TCP" and parts[1].endswith(f":{port}")
-                        and parts[2] in ("0.0.0.0:0", "[::]:0")):
+                if (
+                    len(parts) >= 5
+                    and parts[0] == "TCP"
+                    and parts[1].endswith(f":{port}")
+                    and parts[2] in ("0.0.0.0:0", "[::]:0")
+                ):
                     return int(parts[-1])
         else:
-            out = subprocess.run(["ss", "-ltnpH", f"sport = :{port}"], capture_output=True).stdout.decode("utf-8", "replace")
+            out = subprocess.run(["ss", "-ltnpH", f"sport = :{port}"], capture_output=True).stdout.decode(
+                "utf-8", "replace"
+            )
             m = re.search(r"pid=(\d+)", out)
             if m:
                 return int(m.group(1))
@@ -238,9 +248,12 @@ class Server:
         self.console = WORK / "logs" / f"{target}-{phase}.console.log"
         self.started = time.time()
         self._out = open(self.console, "wb")
-        flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-        self.proc = subprocess.Popen(command, cwd=cwd, stdout=self._out, stderr=subprocess.STDOUT,
-                                     stdin=subprocess.DEVNULL, **flags)
+        flags = (
+            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        )
+        self.proc = subprocess.Popen(
+            command, cwd=cwd, stdout=self._out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **flags
+        )
         Server.launched.append(self)
 
     def log_text(self) -> str:
@@ -312,6 +325,7 @@ class Server:
 
 
 # ------------------------------------------------------------ world inspection
+
 
 def number(text: str, default: int = 0) -> int:
     m = re.search(r"(-?\d+)\s*$", text.strip().rstrip("bsLdf"))
@@ -433,10 +447,16 @@ def network_checks(c: Checks, r: Rcon, label: str) -> None:
     energy = r.cmd(f"execute positioned {CORE} run koios energy")
     m = re.search(r"members (\d+)", energy)
     members = int(m.group(1)) if m else 0
-    c.check(f"{label}: the network holds the core and its {NETWORK_MEMBERS - 1} machines",
-            members == NETWORK_MEMBERS, f"members={members} {energy[-140:]}")
-    c.check(f"{label}: the network is valid with one controller",
-            "valid true" in energy and "controllers 1" in energy, energy[-140:])
+    c.check(
+        f"{label}: the network holds the core and its {NETWORK_MEMBERS - 1} machines",
+        members == NETWORK_MEMBERS,
+        f"members={members} {energy[-140:]}",
+    )
+    c.check(
+        f"{label}: the network is valid with one controller",
+        "valid true" in energy and "controllers 1" in energy,
+        energy[-140:],
+    )
 
 
 def farmer_checks(c: Checks, server: Server, r: Rcon) -> None:
@@ -455,22 +475,36 @@ def farmer_checks(c: Checks, server: Server, r: Rcon) -> None:
 
 def penned_checks(c: Checks, r: Rcon) -> None:
     sheep = entity_count(r, f"@e[type=minecraft:sheep,{POD_ZONE}]")
-    c.check("the three penned sheep are alive (hostile-only field next door)", sheep == 3,
-            f"in the pod zone={sheep}, in the world={entity_count(r, '@e[type=minecraft:sheep]')}")
+    c.check(
+        "the three penned sheep are alive (hostile-only field next door)",
+        sheep == 3,
+        f"in the pod zone={sheep}, in the world={entity_count(r, '@e[type=minecraft:sheep]')}",
+    )
     moo = entity_count(r, f"@e[type=minecraft:mooshroom,{POD_ZONE}]")
     arma = entity_count(r, f"@e[type=minecraft:armadillo,{POD_ZONE}]")
-    c.check("the mooshroom and the armadillo stand in the pod zone (mixin targets loaded)",
-            moo == 1 and arma == 1, f"mooshroom={moo} armadillo={arma}")
+    c.check(
+        "the mooshroom and the armadillo stand in the pod zone (mixin targets loaded)",
+        moo == 1 and arma == 1,
+        f"mooshroom={moo} armadillo={arma}",
+    )
 
 
 def phase_build(c: Checks, server: Server, r: Rcon) -> int:
     """Builds the base, runs it, checks it. Returns the core's XP at the end."""
     r.cmd("forceload add -16 -16 47 31")
-    c.check("the force-loaded chunks are ticking",
-            wait_loaded(r, ("-16 200 -16", "47 200 -16", "-16 200 31", "47 200 31", "16 200 8", "32 200 8")))
-    for command in ("gamerule doMobSpawning false", "gamerule doDaylightCycle false",
-                    "gamerule doWeatherCycle false", "time set noon", "weather clear",
-                    "fill 0 199 -12 47 210 15 minecraft:air", "fill 0 199 -12 47 199 15 minecraft:stone"):
+    c.check(
+        "the force-loaded chunks are ticking",
+        wait_loaded(r, ("-16 200 -16", "47 200 -16", "-16 200 31", "47 200 31", "16 200 8", "32 200 8")),
+    )
+    for command in (
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "time set noon",
+        "weather clear",
+        "fill 0 199 -12 47 210 15 minecraft:air",
+        "fill 0 199 -12 47 199 15 minecraft:stone",
+    ):
         r.cmd(command)
 
     # KOIOS multiblock and the network trunk.
@@ -500,9 +534,13 @@ def phase_build(c: Checks, server: Server, r: Rcon) -> int:
     c.check("three husks stand in the field zone before the run", husks == 3, f"husks={husks}")
 
     # Feed the machines the way a hopper would (Container.setItem).
-    feeds = ((REACTOR, f"minecraft:coal_block {FUEL}"), (GRINDER, "minecraft:cobblestone 16"),
-             (GRINDER2, "krios_core:chronite_ore 4"), (FORGE, "minecraft:raw_iron 8"),
-             (FARMER, "minecraft:wheat_seeds 64"))
+    feeds = (
+        (REACTOR, f"minecraft:coal_block {FUEL}"),
+        (GRINDER, "minecraft:cobblestone 16"),
+        (GRINDER2, "krios_core:chronite_ore 4"),
+        (FORGE, "minecraft:raw_iron 8"),
+        (FARMER, "minecraft:wheat_seeds 64"),
+    )
     fed: dict[str, bool] = {}
     for pos, stack in feeds:
         out = r.cmd(f"item replace block {pos} container.0 with {stack}")
@@ -519,7 +557,9 @@ def phase_build(c: Checks, server: Server, r: Rcon) -> int:
         hoppers &= "Changed the block" in r.cmd(f"setblock {reactor} krios_industry:thermal_reactor")
     hoppers &= "Replaced a slot" in r.cmd(f"item replace block {BUCKET_REACTOR} container.0 with minecraft:lava_bucket")
     hoppers &= "Replaced a slot" in r.cmd(f"item replace block {FUEL_REACTOR} container.0 with minecraft:coal_block 4")
-    hoppers &= "Replaced a slot" in r.cmd(f"item replace block {FUEL_REACTOR} container.1 with krios_industry:speed_module")
+    hoppers &= "Replaced a slot" in r.cmd(
+        f"item replace block {FUEL_REACTOR} container.1 with krios_industry:speed_module"
+    )
     c.check("placed two reactors over hoppers, fed lava and coal with a module", hoppers)
     magma = "Changed the block" in r.cmd(f"setblock {MAGMA_HOPPER} minecraft:hopper")
     magma &= "Changed the block" in r.cmd(f"setblock {MAGMA} krios_industry:magma_reactor")
@@ -538,31 +578,43 @@ def phase_build(c: Checks, server: Server, r: Rcon) -> int:
     left = item_count(fuel, "minecraft:coal_block")
     c.check("reactor burned fuel", fed[REACTOR] and left < FUEL, f"coal blocks left={left} of {FUEL}")
     lava = block_data(r, LONE_REACTOR, "Items")
-    c.check("the reactor burned the lava and kept the empty bucket",
-            fed_lava and item_count(lava, "minecraft:lava_bucket") == 0 and item_count(lava, "minecraft:bucket") == 1,
-            lava)
+    c.check(
+        "the reactor burned the lava and kept the empty bucket",
+        fed_lava and item_count(lava, "minecraft:lava_bucket") == 0 and item_count(lava, "minecraft:bucket") == 1,
+        lava,
+    )
     taken = block_data(r, BUCKET_HOPPER, "Items")
     left = block_data(r, BUCKET_REACTOR, "Items")
-    c.check("a hopper under the reactor took the empty bucket",
-            item_count(taken, "minecraft:bucket") == 1 and item_count(left, "minecraft:bucket") == 0,
-            f"hopper={taken} reactor={left}")
+    c.check(
+        "a hopper under the reactor took the empty bucket",
+        item_count(taken, "minecraft:bucket") == 1 and item_count(left, "minecraft:bucket") == 0,
+        f"hopper={taken} reactor={left}",
+    )
     taken = block_data(r, FUEL_HOPPER, "Items")
     kept = block_data(r, FUEL_REACTOR, "Items")
-    c.check("a hopper under the reactor took neither its fuel nor its module",
-            item_count(taken, "minecraft:coal_block") == 0 and item_count(taken, "krios_industry:speed_module") == 0
-            and item_count(kept, "krios_industry:speed_module") == 1,
-            f"hopper={taken} reactor={kept}")
+    c.check(
+        "a hopper under the reactor took neither its fuel nor its module",
+        item_count(taken, "minecraft:coal_block") == 0
+        and item_count(taken, "krios_industry:speed_module") == 0
+        and item_count(kept, "krios_industry:speed_module") == 1,
+        f"hopper={taken} reactor={kept}",
+    )
     lava = number(block_data(r, MAGMA, "Lava"))
-    c.check("the Magma Reactor poured the bucket into its tank and is burning it",
-            magma and 0 < lava < 1000, f"Lava={lava}")
+    c.check(
+        "the Magma Reactor poured the bucket into its tank and is burning it", magma and 0 < lava < 1000, f"Lava={lava}"
+    )
     taken = block_data(r, MAGMA_HOPPER, "Items")
     c.check("a hopper under the Magma Reactor took the empty bucket", item_count(taken, "minecraft:bucket") == 1, taken)
-    c.check("a lava cauldron against a virgin face stays full",
-            "passed" in r.cmd(f"execute if block {MAGMA_CAULDRON} minecraft:lava_cauldron"))
+    c.check(
+        "a lava cauldron against a virgin face stays full",
+        "passed" in r.cmd(f"execute if block {MAGMA_CAULDRON} minecraft:lava_cauldron"),
+    )
     gravel = block_data(r, GRINDER, "Items")
     c.check("grinder turned cobblestone into gravel", item_count(gravel, "minecraft:gravel") > 0, gravel)
     shards = block_data(r, GRINDER2, "Items")
-    c.check("tier 2 grinder turned chronite ore into shards", item_count(shards, "krios_core:chronite_shard") > 0, shards)
+    c.check(
+        "tier 2 grinder turned chronite ore into shards", item_count(shards, "krios_core:chronite_shard") > 0, shards
+    )
     ingots = block_data(r, FORGE, "Items")
     c.check("forge smelted raw iron", item_count(ingots, "minecraft:iron_ingot") > 0, ingots)
 
@@ -579,8 +631,11 @@ def phase_build(c: Checks, server: Server, r: Rcon) -> int:
     c.check("the grinder turned 4 raw iron into 8 iron dusts", item_count(dusts, "krios_core:iron_dust") == 8, dusts)
     ingots = block_data(r, FORGE, "Items")
     ingots_after = item_count(ingots, "minecraft:iron_ingot")
-    c.check("the forge smelted iron dust into ingots", ingots_after > ingots_before,
-            f"iron ingots {ingots_before} -> {ingots_after} {ingots}")
+    c.check(
+        "the forge smelted iron dust into ingots",
+        ingots_after > ingots_before,
+        f"iron ingots {ingots_before} -> {ingots_after} {ingots}",
+    )
 
     xp = number(block_data(r, CORE, "DataXp"))
     c.check("the core gained data XP", xp > xp_before, f"DataXp {xp_before} -> {xp}")
@@ -597,8 +652,11 @@ def phase_build(c: Checks, server: Server, r: Rcon) -> int:
     r.cmd("kill @e[type=minecraft:item]")
     r.cmd(f"loot spawn 5 206 5 mine {CORE} minecraft:netherite_pickaxe")
     drop = r.cmd("execute positioned 5 206 5 run data get entity @e[type=minecraft:item,distance=..4,limit=1] Item")
-    c.check("mined core drops with its koios_data",
-            "krios_core:koios_core" in drop and "krios_core:koios_data" in drop, drop)
+    c.check(
+        "mined core drops with its koios_data",
+        "krios_core:koios_core" in drop and "krios_core:koios_data" in drop,
+        drop,
+    )
     r.cmd("kill @e[type=minecraft:item]")
 
     conf = r.cmd("krios_core config")
@@ -636,11 +694,19 @@ def phase_core(c: Checks, server: Server, r: Rcon) -> None:
     c.check("the force-loaded chunks are ticking", wait_loaded(r, ("0 0 0", "31 0 0", "0 0 31", "31 0 31")))
     # Ores are counted by replacing them (the world is thrown away).
     ores: dict[str, int] = {}
-    for ore, low, high in (("chronite_ore", -64, 0), ("deepslate_chronite_ore", -64, 0),
-                           ("neurite_ore", -8, 72), ("deepslate_neurite_ore", -8, 72)):
+    for ore, low, high in (
+        ("chronite_ore", -64, 0),
+        ("deepslate_chronite_ore", -64, 0),
+        ("neurite_ore", -8, 72),
+        ("deepslate_neurite_ore", -8, 72),
+    ):
         ores[ore] = sum(
-            count_filled(r.cmd(f"fill {cx} {low} {cz} {cx + 15} {high} {cz + 15} minecraft:stone replace krios_core:{ore}"))
-            for cx in (0, 16) for cz in (0, 16))
+            count_filled(
+                r.cmd(f"fill {cx} {low} {cz} {cx + 15} {high} {cz + 15} minecraft:stone replace krios_core:{ore}")
+            )
+            for cx in (0, 16)
+            for cz in (0, 16)
+        )
     c.check("chronite ore generates (4 chunks)", ores["chronite_ore"] + ores["deepslate_chronite_ore"] > 0, ores)
     c.check("neurite ore generates (4 chunks)", ores["neurite_ore"] + ores["deepslate_neurite_ore"] > 0, ores)
     r.cmd("fill 3 199 2 8 204 7 minecraft:air")
@@ -661,6 +727,7 @@ def phase_core(c: Checks, server: Server, r: Rcon) -> None:
 
 # --------------------------------------------------------------- log checking
 
+
 def shipped_count(mods: list[str], kind: str, loader: str) -> int:
     total = 0
     for mod in mods:
@@ -675,19 +742,29 @@ def log_checks(c: Checks, server: Server, mods: list[str], loader: str, counts: 
     """`counts` is off for a server running released jars: the files counted
     are the repository's, which may have gained some since."""
     text = server.log_text()
-    for kind, word, vanilla in (("recipe", "recipes", VANILLA_RECIPES),
-                                ("advancement", "advancements", VANILLA_ADVANCEMENTS)) if counts else ():
+    for kind, word, vanilla in (
+        (("recipe", "recipes", VANILLA_RECIPES), ("advancement", "advancements", VANILLA_ADVANCEMENTS))
+        if counts
+        else ()
+    ):
         want = vanilla + shipped_count(mods, kind, loader)
         got = re.findall(rf"Loaded (\d+) {word}", text)
-        c.check(f"every {kind} file is loaded ({want})", bool(got) and int(got[-1]) == want,
-                f"loaded={got[-1] if got else 'no such line'}, vanilla {vanilla} + {want - vanilla} shipped")
-    bad = [line for line in text.splitlines()
-           if re.search(r"/ERROR\]|\[(Server thread|main)/ERROR|Exception|Caused by|\tat io\.lakio", line)
-           and "RCON" not in line]
+        c.check(
+            f"every {kind} file is loaded ({want})",
+            bool(got) and int(got[-1]) == want,
+            f"loaded={got[-1] if got else 'no such line'}, vanilla {vanilla} + {want - vanilla} shipped",
+        )
+    bad = [
+        line
+        for line in text.splitlines()
+        if re.search(r"/ERROR\]|\[(Server thread|main)/ERROR|Exception|Caused by|\tat io\.lakio", line)
+        and "RCON" not in line
+    ]
     c.check("no error or exception in the server log", not bad, " | ".join(line[-160:] for line in bad[:4]))
 
 
 # ---------------------------------------------------------------- provisioning
+
 
 def read_properties(path: Path) -> dict[str, str]:
     props: dict[str, str] = {}
@@ -714,9 +791,15 @@ def ensure_server_files(run_dir: Path) -> Net:
     path = run_dir / "server.properties"
     props = read_properties(path)
     if not path.is_file():
-        fresh = {"enable-rcon": "true", "rcon.password": RCON_PASSWORD, "rcon.port": str(RCON_PORT),
-                 "server-port": str(GAME_PORT), "online-mode": "false", "level-name": "world",
-                 "spawn-protection": "0"}
+        fresh = {
+            "enable-rcon": "true",
+            "rcon.password": RCON_PASSWORD,
+            "rcon.port": str(RCON_PORT),
+            "server-port": str(GAME_PORT),
+            "online-mode": "false",
+            "level-name": "world",
+            "spawn-protection": "0",
+        }
         write_ascii(path, "".join(f"{k}={v}\n" for k, v in fresh.items()))
     else:
         missing = {}
@@ -727,13 +810,20 @@ def ensure_server_files(run_dir: Path) -> Net:
         if not props.get("rcon.port"):
             missing["rcon.port"] = str(RCON_PORT)
         if missing:
-            lines = [line for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
-                     if line.split("=", 1)[0].strip() not in missing]
+            lines = [
+                line
+                for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
+                if line.split("=", 1)[0].strip() not in missing
+            ]
             lines += [f"{k}={v}" for k, v in missing.items()]
             write_ascii(path, "\n".join(lines).encode("ascii", "replace").decode("ascii") + "\n")
     props = read_properties(path)
-    return Net(int(props.get("rcon.port", RCON_PORT)), props.get("rcon.password", RCON_PASSWORD),
-               int(props.get("server-port") or 25565), props.get("level-name") or "world")
+    return Net(
+        int(props.get("rcon.port", RCON_PORT)),
+        props.get("rcon.password", RCON_PASSWORD),
+        int(props.get("server-port") or 25565),
+        props.get("level-name") or "world",
+    )
 
 
 def fresh_world(run_dir: Path, level: str) -> None:
@@ -777,16 +867,27 @@ def third_parties(v: dict, loader: str, viewers: bool) -> list[Path]:
     jars: list[Path] = []
     if loader == "fabric":
         api = v["fabric"]["api"]
-        jars.append(download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar",
-                             d / f"fabric-api-{api}.jar"))
+        jars.append(
+            download(
+                f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar",
+                d / f"fabric-api-{api}.jar",
+            )
+        )
     if viewers:
         w = v["viewers"]
         blame = "https://maven.blamejared.com"
-        jars.append(download(f"{blame}/mezz/jei/jei-{mc}-{loader}/{w['jei']}/jei-{mc}-{loader}-{w['jei']}.jar",
-                             d / f"jei-{mc}-{loader}-{w['jei']}.jar"))
-        jars.append(download(
-            f"https://maven.terraformersmc.com/dev/emi/emi-{loader}/{w['emi']}/emi-{loader}-{w['emi']}.jar",
-            d / f"emi-{loader}-{w['emi']}.jar"))
+        jars.append(
+            download(
+                f"{blame}/mezz/jei/jei-{mc}-{loader}/{w['jei']}/jei-{mc}-{loader}-{w['jei']}.jar",
+                d / f"jei-{mc}-{loader}-{w['jei']}.jar",
+            )
+        )
+        jars.append(
+            download(
+                f"https://maven.terraformersmc.com/dev/emi/emi-{loader}/{w['emi']}/emi-{loader}-{w['emi']}.jar",
+                d / f"emi-{loader}-{w['emi']}.jar",
+            )
+        )
         for artifact, version in (("mezz_config", w["mezz_config"]), ("mezz_config_gui", w["mezz_config_gui"])):
             name = f"{artifact}-{mc}-{loader}-{version}.jar"
             jars.append(download(f"{blame}/net/mezzdev/config/{artifact}-{mc}-{loader}/{version}/{name}", d / name))
@@ -820,8 +921,9 @@ def find_java(explicit: str | None) -> str:
     return java
 
 
-def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: dict,
-              java: str) -> tuple[Path, list[str]]:
+def provision(
+    target: str, loader: str, mod_jars: list[Path], viewers: bool, v: dict, java: str
+) -> tuple[Path, list[str]]:
     """Installs or refreshes one production server; returns its dir and its command."""
     server_dir = WORK / target
     (server_dir / "mods").mkdir(parents=True, exist_ok=True)
@@ -829,15 +931,24 @@ def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: 
     if loader == "neoforge":
         version = v["neoforge"]["version"]
         marker = server_dir / "installed-neoforge.txt"
-        args_file = f"libraries/net/neoforged/neoforge/{version}/{'win_args.txt' if os.name == 'nt' else 'unix_args.txt'}"
-        if (marker.read_text().strip() if marker.is_file() else "") != version or not (server_dir / args_file).is_file():
+        args_file = (
+            f"libraries/net/neoforged/neoforge/{version}/{'win_args.txt' if os.name == 'nt' else 'unix_args.txt'}"
+        )
+        if (marker.read_text().strip() if marker.is_file() else "") != version or not (
+            server_dir / args_file
+        ).is_file():
             installer = download(
                 f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar",
-                d / f"neoforge-{version}-installer.jar")
+                d / f"neoforge-{version}-installer.jar",
+            )
             say(f"  installing NeoForge {version} into {server_dir.relative_to(REPO)}")
             with open(server_dir / "install.log", "wb") as log:
-                done = subprocess.run([java, "-jar", str(installer), "--install-server", "."], cwd=server_dir,
-                                      stdout=log, stderr=subprocess.STDOUT)
+                done = subprocess.run(
+                    [java, "-jar", str(installer), "--install-server", "."],
+                    cwd=server_dir,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                )
             if done.returncode != 0:
                 raise SystemExit(f"the NeoForge installer failed, see {server_dir / 'install.log'}")
             marker.write_text(version + "\n")
@@ -846,7 +957,8 @@ def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: 
         f = v["fabric"]
         launcher = download(
             f"https://meta.fabricmc.net/v2/versions/loader/{v['minecraft']}/{f['loader']}/{f['installer']}/server/jar",
-            d / f"fabric-server-launch-{v['minecraft']}-{f['loader']}-{f['installer']}.jar")
+            d / f"fabric-server-launch-{v['minecraft']}-{f['loader']}-{f['installer']}.jar",
+        )
         shutil.copyfile(launcher, server_dir / "fabric-server-launch.jar")
         command = [java, "-Xmx3G", "-jar", "fabric-server-launch.jar", "nogui"]
     for old in (server_dir / "mods").glob("*.jar"):
@@ -857,6 +969,7 @@ def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: 
 
 
 # -------------------------------------------------------------------- running
+
 
 def gradle(mod_dir: Path, *args: str) -> list[str]:
     if os.name == "nt":
@@ -871,15 +984,31 @@ def build_mods() -> None:
         log.parent.mkdir(parents=True, exist_ok=True)
         say(f"Building {MODS[mod].relative_to(REPO)} ...")
         with open(log, "wb") as out:
-            done = subprocess.run(gradle(MODS[mod], "build", "--no-daemon", "-q"), cwd=MODS[mod],
-                                  stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+            done = subprocess.run(
+                gradle(MODS[mod], "build", "--no-daemon", "-q"),
+                cwd=MODS[mod],
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+            )
         if done.returncode != 0:
             tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
             raise SystemExit(f"gradlew build failed in {MODS[mod]} (see {log}):\n" + "\n".join(tail))
 
 
-def run_phase(c: Checks, phase: str, command: list[str], cwd: Path, run_dir: Path, net: Net, mods: list[str],
-              loader: str, body, counts: bool = True, log_extra=None) -> object:
+def run_phase(
+    c: Checks,
+    phase: str,
+    command: list[str],
+    cwd: Path,
+    run_dir: Path,
+    net: Net,
+    mods: list[str],
+    loader: str,
+    body,
+    counts: bool = True,
+    log_extra=None,
+) -> object:
     """Launches the server, runs one phase in it, stops it. Returns what the phase returned."""
     c.phase = phase
     for port in net.ports:
@@ -927,19 +1056,24 @@ def run_phase(c: Checks, phase: str, command: list[str], cwd: Path, run_dir: Pat
 # load it and that same scenario's restart phase checks it. What the release
 # promised after a restart is what must still hold after an update.
 
+
 def release_jar(v: dict, mod: str, loader: str, version: str) -> Path:
     name = f"{mod}-{loader}-{v['minecraft']}-{version}.jar"
-    return download(f"{v['upgrade']['releases']}/{RELEASE_TAGS[mod]}/v{version}/{name}",
-                    WORK / "downloads" / "releases" / name)
+    return download(
+        f"{v['upgrade']['releases']}/{RELEASE_TAGS[mod]}/v{version}/{name}", WORK / "downloads" / "releases" / name
+    )
 
 
 def release_scenario(ref: str):
     """This file as it was at a git ref, loaded as a module for its phases."""
-    done = subprocess.run(["git", "-C", str(REPO), "show", f"{ref}:tools/acceptance/server_acceptance.py"],
-                          capture_output=True)
+    done = subprocess.run(
+        ["git", "-C", str(REPO), "show", f"{ref}:tools/acceptance/server_acceptance.py"], capture_output=True
+    )
     if done.returncode != 0:
-        raise SystemExit(f"no tools/acceptance/server_acceptance.py at the git ref '{ref}' (are the tags fetched?): "
-                         + done.stderr.decode("utf-8", "replace").strip())
+        raise SystemExit(
+            f"no tools/acceptance/server_acceptance.py at the git ref '{ref}' (are the tags fetched?): "
+            + done.stderr.decode("utf-8", "replace").strip()
+        )
     name = "scenario_" + re.sub(r"\W+", "_", ref)
     path = WORK / "fixtures" / f"{name}.py"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -953,8 +1087,11 @@ def release_scenario(ref: str):
 def upgrade_log_checks(c: Checks, server: Server) -> None:
     """What a loader or the game says about an id it no longer knows is a
     warning or an error naming it; a healthy load names none."""
-    bad = [line for line in server.log_text().splitlines()
-           if re.search(r"/(WARN|ERROR)\]", line) and re.search(r"krios_\w+:\w", line)]
+    bad = [
+        line
+        for line in server.log_text().splitlines()
+        if re.search(r"/(WARN|ERROR)\]", line) and re.search(r"krios_\w+:\w", line)
+    ]
     c.check("no warning or error names a Krios id", not bad, " | ".join(line[-200:] for line in bad[:4]))
 
 
@@ -977,8 +1114,18 @@ def run_upgrade(c: Checks, loader: str, v: dict, java: str) -> None:
             net = ensure_server_files(run_dir)
             fresh_world(run_dir, net.level)
             failed = len(c.failed)
-            xp = run_phase(c, f"release-{label}", command, run_dir, run_dir, net, mods, loader,
-                           lambda s, r: scenario.phase_build(c, s, r), counts=False)
+            xp = run_phase(
+                c,
+                f"release-{label}",
+                command,
+                run_dir,
+                run_dir,
+                net,
+                mods,
+                loader,
+                lambda s, r: scenario.phase_build(c, s, r),
+                counts=False,
+            )
             if not isinstance(xp, int) or len(c.failed) > failed:
                 c.phase = f"upgrade-{label}"
                 c.check("the upgrade phase ran", False, "skipped: the release did not build its world cleanly")
@@ -993,8 +1140,18 @@ def run_upgrade(c: Checks, loader: str, v: dict, java: str) -> None:
         net = ensure_server_files(run_dir)
         fresh_world(run_dir, net.level)
         shutil.copytree(fixture / "world", run_dir / net.level)
-        run_phase(c, f"upgrade-{label}", command, run_dir, run_dir, net, mods, loader,
-                  lambda s, r: scenario.phase_verify(c, s, r, xp), log_extra=upgrade_log_checks)
+        run_phase(
+            c,
+            f"upgrade-{label}",
+            command,
+            run_dir,
+            run_dir,
+            net,
+            mods,
+            loader,
+            lambda s, r: scenario.phase_verify(c, s, r, xp),
+            log_extra=upgrade_log_checks,
+        )
 
 
 def run_target(target: str, v: dict, java: str | None) -> Checks:
@@ -1022,8 +1179,7 @@ def run_target(target: str, v: dict, java: str | None) -> Checks:
     if full:
         xp = run_phase(c, "build", command, cwd, run_dir, net, mods, loader, lambda s, r: phase_build(c, s, r))
         if isinstance(xp, int):
-            run_phase(c, "restart", command, cwd, run_dir, net, mods, loader,
-                      lambda s, r: phase_verify(c, s, r, xp))
+            run_phase(c, "restart", command, cwd, run_dir, net, mods, loader, lambda s, r: phase_verify(c, s, r, xp))
         else:
             c.phase = "restart"
             c.check("the restart phase ran", False, "skipped: the build phase did not finish")

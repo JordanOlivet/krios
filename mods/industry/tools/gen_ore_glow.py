@@ -56,14 +56,14 @@ def load_png(path):
     trns = b""
     idat = b""
     while pos < len(data):
-        (length,) = struct.unpack(">I", data[pos:pos + 4])
-        tag = data[pos + 4:pos + 8]
-        body = data[pos + 8:pos + 8 + length]
+        (length,) = struct.unpack(">I", data[pos : pos + 4])
+        tag = data[pos + 4 : pos + 8]
+        body = data[pos + 8 : pos + 8 + length]
         pos += 12 + length
         if tag == b"IHDR":
             ihdr = struct.unpack(">IIBBBBB", body)
         elif tag == b"PLTE":
-            plte = [tuple(body[i:i + 3]) for i in range(0, len(body), 3)]
+            plte = [tuple(body[i : i + 3]) for i in range(0, len(body), 3)]
         elif tag == b"tRNS":
             trns = body
         elif tag == b"IDAT":
@@ -85,7 +85,7 @@ def load_png(path):
     pos = 0
     for _ in range(h):
         ftype = raw[pos]
-        line = bytearray(raw[pos + 1:pos + 1 + stride])
+        line = bytearray(raw[pos + 1 : pos + 1 + stride])
         pos += 1 + stride
         for i in range(stride):
             a = line[i - bpp] if i >= bpp else 0
@@ -118,10 +118,10 @@ def load_png(path):
                 out.append((r, g, b, a))
         elif ctype == 2:
             for x in range(w):
-                out.append((*row[x * 3:x * 3 + 3], 255))
+                out.append((*row[x * 3 : x * 3 + 3], 255))
         elif ctype == 6:
             for x in range(w):
-                out.append(tuple(row[x * 4:x * 4 + 4]))
+                out.append(tuple(row[x * 4 : x * 4 + 4]))
         elif ctype == 0:
             for x in range(w):
                 out.append((row[x], row[x], row[x], 255))

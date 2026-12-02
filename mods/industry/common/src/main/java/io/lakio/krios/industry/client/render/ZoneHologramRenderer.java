@@ -101,8 +101,7 @@ public final class ZoneHologramRenderer {
     private static void collectInRange(Minecraft minecraft, BlockPos center, Set<BlockPos> out) {
         for (int chunkX = (center.getX() - RANGE) >> 4; chunkX <= (center.getX() + RANGE) >> 4; chunkX++) {
             for (int chunkZ = (center.getZ() - RANGE) >> 4; chunkZ <= (center.getZ() + RANGE) >> 4; chunkZ++) {
-                if (!(minecraft.level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false)
-                        instanceof LevelChunk chunk)) {
+                if (!(minecraft.level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false) instanceof LevelChunk chunk)) {
                     continue;
                 }
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {

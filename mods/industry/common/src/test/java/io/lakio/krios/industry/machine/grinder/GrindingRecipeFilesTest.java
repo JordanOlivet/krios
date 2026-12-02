@@ -71,7 +71,7 @@ class GrindingRecipeFilesTest {
             if (entries.size() > 1) {
                 String metal = name.substring("grinding_".length(), name.length() - "_ore.json".length());
                 assertTrue(entries.get(0).get("tag").getAsString().equals("c:dusts/" + metal)
-                                && entries.get(1).get("tag").getAsString().equals("c:raw_materials/" + metal),
+                        && entries.get(1).get("tag").getAsString().equals("c:raw_materials/" + metal),
                         name + " does not name its dust, then its raw metal");
             }
         }
