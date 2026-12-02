@@ -29,7 +29,7 @@ The check (ADR-045) is `uv run tools/check.py`, from the repository root: Krios 
 
 Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
 
-CI: thin callers in `.github/workflows/` delegating to reusable workflows in `JordanOlivet/ci-workflows` (pinned `@main` until that repo's next proper release, then `@v1`). Never direct-push ci-workflows once its CI shape is finalized — PR + `VERSION` bump there.
+CI: thin callers in `.github/workflows/` delegating to reusable workflows in `JordanOlivet/ci-workflows` (pinned `@main` until that repo's next proper release, then `@v1`). Never direct-push ci-workflows once its CI shape is finalized — PR + `VERSION` bump there. Storage is protected, and must stay so on any new workflow: the build reads the Gradle cache without writing it off `main` and cleans it on success, artifacts are kept 7 days, and `maintenance.yml` cleans the caches every week above 8 GB.
 
 ## Test levels
 
@@ -103,6 +103,7 @@ The process (plan, branches and pull requests, review, definition of done, ADRs,
 - The journal is `docs/journal/`, one file per subject. The daily logs of `docs/progress/` end on 2026-12-02 and stay as an archive: read them for what came before, never add to them.
 - The Markdown files are not hard-wrapped: one line per paragraph and per list item. Only the archived daily logs keep the wrap they were written with.
 - The check has no formatter and no static analysis yet: each comes in a pull request of its own.
+- Never propose a release (a tag, a publication), nor list one among the next steps: the user says when one happens. Next steps offer features, design and fixes; release preparation waits for his call.
 - The tests have more levels than the common three: a static asset check beside the unit tests, and two end-to-end tools (servers, clients); see "Test levels".
 - Docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main` (the user, 2026-11-25, after 0.1.0); everything else (code, build, workflows, assets) goes through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict.
 

@@ -42,6 +42,7 @@ Validated by the user before any change.
 - `CLAUDE.md` on the common template, `docs/STATUS.md`, ADR-044 (`33e9ea5`). The tests' paragraph became a table of levels and a list; no hot path is declared.
 - The project's skills tracked by git (`0eb0546`): five active ones and six archived ones, 14 files, without the counters and the evidence files.
 - The check, `uv run tools/check.py`, with `ratchet-baseline.txt` (14 files), Industry's workflow and ADR-045 (`9454757`).
+- Step 6, the rules promoted from Claude's memory of the project, sorted by the user ("go mémoire"). Of 14 entries: two into `CLAUDE.md` (never propose a release; CI's storage protections), one into the machine addition skill (his rules for interface text and controls), one into a skill of his setup; seven were already written in the repository, its skills or the setup and are deleted; four stay (the machine's, private links).
 - After the review of this branch: Industry's CI paths widened to every file the ratchet counts, five statuses marked by hand in the index, a step that cannot start counted as failed, the unit tests' log folder ignored.
 
 ## Verified
@@ -53,6 +54,7 @@ Validated by the user before any change.
 - The check on Windows, clean, on the final tree: `0 finding(s)`, `ratchet sizes: 289 files checked, 14 over 600 lines, none grew`, `ratchet adr: 45 decisions in docs\adr, no number used twice`, `BUILD SUCCESSFUL` for each mod's unit tests, `check: 5 steps passed`.
 - The check fails when it must. Three violations planted, then removed: a listed file one line longer (`grew from 625 to 626 lines`), a new file of 601 lines (`over the threshold of 600`), a second file numbered 44. `check: 2 of 5 steps failed: file sizes, ADR numbers`. The listed file was compared byte for byte with its backup after the run.
 - `uv run tools/check.py --update-baseline` on the clean tree: `14 entries before, 14 after`.
+- The check on Linux, in pull request 25's CI run, after Industry's build: `0 finding(s)`, `ratchet sizes: 289 files checked, 14 over 600 lines, none grew`, `ratchet adr: 45 decisions in docs/adr, no number used twice`, `BUILD SUCCESSFUL` for each mod's unit tests (started through `sh gradlew`), `check: 5 steps passed`; then the GameTests, `46 tests passed` on NeoForge and on Fabric. The whole job took 2 min 43 s.
 - This branch was reviewed by an agent that had the diff and the rules only. It found the CI paths narrower than the ratchet (a tool could grow with no run) and five decisions the index called plain "active" while ADR-027 and ADR-028 amend them; both are fixed, with its smaller remarks.
 
 ## Found on the way
@@ -65,11 +67,11 @@ Validated by the user before any change.
 
 - No test level reaches the documentation: the split's and the unwrap's proofs stand in.
 - `tools/check.py` has no test of its own: it only starts the five steps and reports. It was seen failing and passing.
-- The check on Linux (`sh gradlew`): only the pull request's CI run shows it.
 
 ## Not done
 
-- Step 6 of the plan, the rules promoted from Claude's memory: the user sorts them first.
+- The two memory entries promoted into `CLAUDE.md` are deleted from Claude's memory only once this branch is on `main`.
+- The commits after `5e710cf` touch only documents and skills, outside the paths that start CI: the last run is that commit's.
 - A pull request that touches only `docs/adr/` now runs Industry's whole build and its GameTests for a number check. A lighter workflow would need a reusable one in the shared repository.
 
 ## Tried and ruled out
