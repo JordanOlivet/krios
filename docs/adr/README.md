@@ -52,6 +52,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [041](041-a-mod-declares-its-own-settings-in-cores-server-config.md) | A mod declares its own settings in core's server config | 2026-12-01 | active |
 | [042](042-chunk-loading-through-krioss-own-tickets-saved-with-the.md) | Chunk loading through Krios's own tickets, saved with the level | 2026-12-02 | active |
 | [043](043-the-hud.md) | The HUD: an element the player places, behind a key with no default | 2026-12-02 | active |
+| [044](044-the-common-process-rules.md) | The common process rules: one file per decision, a journal, a status file | 2026-12-02 | active |
 
 ## Resolved outside ADRs
 
