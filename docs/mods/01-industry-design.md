@@ -437,20 +437,20 @@ A mockup at game pixels (five boards: the terminal, the zone map, the filter's t
 - **Filter window** (Codex size), two views. *Survey*: the tree, the [Survey] button with the count of loaded chunks, the amber line for the blocks that drop nothing, and a slot where a block is dropped: the dropped block heads the tree with itself and its tags, and taking it back leaves only the tags that were checked (user). *Checked*: a flat, scrolling list of what is checked, each line unchecked there, the entries absent from the survey marked as such. It replaces a row of the checked tags at the bottom, which the user saw overflowing.
 - To verify at build: a dragged side reaches the server without a custom packet (menu button ids).
 
-In the user's words (mockup review):
+In the user's words, translated (mockup review):
 
-- *The zone*: "ça va nécessité que la zone de minage commence derrière le bloc, comme toute les autres machines, mais c'est peut être pas plus mal en fait", and "on drag les coté pour les déplacer et on à seulement le y min et max à régler avec des chiffre."
-- *The buffer*: "Je me dis qu'en fait la zone de stockage pourrait finalement rester à 9x9. ça prends pas mal de place à 18 sans vrai bersoin réel." (nine slots, 3×3.)
-- *The dropped block*: "Si on retire le bloc, seul les tags qui ont été coché restent, les autres disparaissent."
-- *The Calibrator*: "Même si on retire l'intéraction, il faut garder l'interface qui indiquye les action possible avec le Calibrator. Et sur le sujet de retirer l'intéraction, ok mais je me ferais un avis définitif une fois que j'aurais testé en jeu."
+- *The zone*: "it will require the mining zone to start behind the block, like every other machine, but that may be no bad thing in fact", and "we drag the sides to move them, and only the min and max y are set with numbers."
+- *The buffer*: "I think the storage area could stay at 9x9 after all. At 18 it takes quite a lot of room for no real need." (nine slots, 3×3.)
+- *The dropped block*: "If the block is removed, only the tags that were checked stay, the others disappear."
+- *The Calibrator*: "Even if we remove the interaction, the interface that shows the possible actions with the Calibrator must stay. And on removing the interaction, fine, but I will make up my mind for good once I have tested in game."
 
 Open after the mockup: whether the Calibrator sets the zone's corners in the world. Withdrawn from the first build; the user decides after playing.
 
-**The roadmap's three open questions, in the user's words (2026-11-30)**
+**The roadmap's three open questions, in the user's words, translated (2026-11-30)**
 
-- *Fluid handling*: "Je pense qu'il faut proposer une option pour les supprimer, désactivé par défaut. Ensuite, l'idée de sles récupérer me plait bien mais t'en qu'on à apas l'autre mod de storage pour stocker des fluides, je ne sais pas trop comment gérer ça."
-- *The protected-block list*: "Pour le sblocs à inventaire, n'est il pas possible de casser les blocs comme si c'était un joueur et donc récupérer les items dans l'inventaire et les faire attérir dans le buffer ?", and on claims, once shown that a tag cannot protect a place: "Ok effectivelment, l'option 1 semble la plus pertinente."
-- *Output buffer size*: "Peut être faire un entre deux ? Genre 18 ? On double le buffer par rapport aux autres machnies mais on ne le rend pas gigantesque non plus, le but étant que le joueur extrait régulièrement les blocs de la machine. Ce n'est pas fait pour être un espace de stockage." Revised 2026-12-01 to nine slots, see the mockup review above.
+- *Fluid handling*: "I think we should offer an option to remove them, off by default. Then, I like the idea of collecting them, but as long as we do not have the other storage mod to store fluids, I do not quite know how to handle that."
+- *The protected-block list*: "For the blocks with an inventory, is it not possible to break the blocks as if it were a player, and so collect the items of the inventory and have them land in the buffer?", and on claims, once shown that a tag cannot protect a place: "Ok, indeed, option 1 seems the most relevant."
+- *Output buffer size*: "Maybe something in between? Say 18? We double the buffer compared with the other machines without making it huge either, the goal being that the player takes the blocks out of the machine regularly. It is not meant to be a storage space." Revised 2026-12-01 to nine slots, see the mockup review above.
 
 **Assumed, not asked** (to confirm at build or in play)
 
@@ -472,7 +472,7 @@ Built without the zone map, the filter, the placer's name and the two modules (P
 - **Fluids**: with the option on, every fluid cell is emptied (water and lava, sources and flows); a source costs 10 E. Off, fluid cells are skipped and a mined waterlogged block leaves its water.
 - **The tool**: the first netherite tool among pickaxe, shovel, axe and hoe that suits the block, the pickaxe when none does; Fortune at the counted Yield points. No experience orbs, no `spawnAfterBreak` (no silverfish from infested stone).
 - **Krios blocks never mined** means the infrastructure: what carries the network or holds a block entity (conduits, casings, cores, machines). Neurite and chronite ores are mined like any ore (user, first play test).
-- **Air costs no time** (user, first play test: "le balayage est censé filtrer parmi ce qu'il y a à filtrer, l'air ne se filtre pas"). Only a skipped block (protected, a fluid left alone, later the rock a filter leaves) costs its 1/16, so the filtered mode keeps its brake. A chunk section of only air is passed in one read, and a wake reads 8,192 cells at most: the server's guard once air is free.
+- **Air costs no time** (user, first play test, translated: "the sweep is supposed to filter among what there is to filter, air is not filtered"). Only a skipped block (protected, a fluid left alone, later the rock a filter leaves) costs its 1/16, so the filtered mode keeps its brake. A chunk section of only air is passed in one read, and a wake reads 8,192 cells at most: the server's guard once air is free.
 - **Every Start sweeps the zone again from the top**, after a pause as after "done" (user, first play test: blocks missed before a fix, or placed since, were never mined after a pause). A dug pit passes in an instant; no reset button is needed. The label reads Restart once done.
 - Until the Zone annex (PR 2), the zone's size and heights and the hologram eye sit in the center of the terminal. The hologram draws any machine's box (`ZoneMachineBlockEntity.zoneBounds`).
 - Names: Quantum Mining Rig / Foreuse quantique; the drill head / Tête de forage (diamonds, iron, an actuator).
@@ -527,7 +527,7 @@ In core, as ADR-043: while the Calibrator is in the main hand, a frame lists wha
 - **A plain block**: the blueprint.
 - **The player places it** (user: in a pack, the HUD elements of several mods overlap): a key with no default opens a screen where the frame is dragged, hidden or put back in its default corner, the top left. The frame grows with its text (the mockup's 190×50 is its smallest size), since the keys are written as the player bound them.
 
-**Decided after play (2026-12-02)**: the Calibrator does not set the zone's corners in the world; the map is enough. To revisit if players ask for it (user: "Pas besoin je pense. On verra en fonction des retours"). A terminal mark showing that a machine holds chunks loaded was offered and not taken, on the same terms.
+**Decided after play (2026-12-02)**: the Calibrator does not set the zone's corners in the world; the map is enough. To revisit if players ask for it (user, translated: "No need, I think. We will see from the feedback"). A terminal mark showing that a machine holds chunks loaded was offered and not taken, on the same terms.
 
 ## Open questions (implementation-time)
 
