@@ -1,0 +1,6 @@
+# Python formatting for the tools (ADR-046). The check runs `ruff format --check`.
+line-length = 120
+target-version = "py311"
+# Python files only: by default ruff also formats the Python code blocks of Markdown files,
+# and a decision's file is not to be rewritten by a tool.
+include = ["*.py"]

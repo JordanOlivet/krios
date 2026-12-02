@@ -10,6 +10,8 @@ on:
       - 'tools/**'
       - 'templates/**'
       - 'docs/listing/*.py'
+      # The formatters' settings (those of Java are under tools/).
+      - 'ruff.toml'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
       - '.github/workflows/industry.yml'
@@ -21,6 +23,8 @@ on:
       - 'tools/**'
       - 'templates/**'
       - 'docs/listing/*.py'
+      # The formatters' settings (those of Java are under tools/).
+      - 'ruff.toml'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
       - '.github/workflows/industry.yml'
@@ -31,6 +35,6 @@ jobs:
     with:
       working-directory: mods/industry
       artifact-name: krios_industry-jars
-      # The project's check (ADR-045: both mods' assets, the file sizes, the ADR numbers, both mods' unit
-      # tests), then both mods' game tests on both loaders, since Industry loads core.
+      # The project's check (ADR-045, ADR-046: both mods' assets, the file sizes, the ADR numbers, the
+      # format, both mods' unit tests), then both mods' game tests on both loaders, since Industry loads core.
       checks: uv run tools/check.py && uv run tools/acceptance/gametest.py

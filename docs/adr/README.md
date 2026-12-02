@@ -53,7 +53,8 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [042](042-chunk-loading-through-krioss-own-tickets-saved-with-the.md) | Chunk loading through Krios's own tickets, saved with the level | 2026-12-02 | active |
 | [043](043-the-hud.md) | The HUD: an element the player places, behind a key with no default | 2026-12-02 | active |
 | [044](044-the-common-process-rules.md) | The common process rules: one file per decision, a journal, a status file | 2026-12-02 | active |
-| [045](045-the-check.md) | The check: assets, a file size ratchet, the ADR numbers, the unit tests | 2026-12-02 | active |
+| [045](045-the-check.md) | The check: assets, a file size ratchet, the ADR numbers, the unit tests | 2026-12-02 | active, amended by 046 |
+| [046](046-a-formatter-in-the-check.md) | A formatter in the check: Eclipse's for Java, ruff for Python | 2026-12-02 | active |
 
 ## Resolved outside ADRs
 

@@ -3,6 +3,24 @@ plugins {
     id 'fabric-loom' version '1.8-SNAPSHOT' apply false
     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
     id 'net.neoforged.moddev' version '2.0.49-beta' apply false
+    // see https://github.com/diffplug/spotless/tree/main/plugin-gradle for new versions
+    id 'com.diffplug.spotless' version '8.12.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+// The formatter (ADR-046): Eclipse's, set to the style the code already had. One
+// configuration for every Krios mod, at the repository root, two levels above.
+spotless {
+    // Only the project's check runs it (tools/check.py): a plain build neither fetches the
+    // formatter nor fails on a layout.
+    enforceCheck = false
+    java {
+        target '*/src/**/*.java'
+        eclipse().configFile(rootProject.file('../../tools/format/eclipse-java.prefs'))
+    }
 }
 
 // ADR-011: both license files (LGPL-3.0 + incorporated GPL-3.0) ship inside
