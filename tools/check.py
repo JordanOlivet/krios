@@ -49,6 +49,15 @@ STEPS: list[tuple[str, list[str], Path]] = [
 ]
 
 
+def passed(command: list[str], directory: Path) -> bool:
+    try:
+        return subprocess.run(command, cwd=directory).returncode == 0
+    except OSError as error:
+        # A tool that is not installed (uv, sh) fails its step; the other steps still run.
+        print(f"check: cannot start {command[0]}: {error}", flush=True)
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--update-baseline", action="store_true", help="lower and remove baseline entries; never adds or raises one")
@@ -60,7 +69,7 @@ def main() -> int:
     failed = []
     for name, command, directory in STEPS:
         print(f"check: {name}...", flush=True)
-        if subprocess.run(command, cwd=directory).returncode != 0:
+        if not passed(command, directory):
             failed.append(name)
             print(f"check: {name} FAILED", flush=True)
     if failed:

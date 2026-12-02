@@ -9,6 +9,8 @@ output/
 # Minecraft dev runs
 run/
 runs/
+# A unit test run: the game's logger writes there
+mods/*/common/logs/
 
 # IDE
 .idea/
