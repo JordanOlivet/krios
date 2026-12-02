@@ -6,9 +6,10 @@ on:
     paths:
       - 'mods/industry/**'
       - 'mods/core/**'
-      - 'tools/check.py'
-      - 'tools/check_assets.py'
-      - 'tools/acceptance/gametest.py'
+      # Every file the check's ratchet counts, so none grows unseen.
+      - 'tools/**'
+      - 'templates/**'
+      - 'docs/listing/*.py'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
       - '.github/workflows/industry.yml'
@@ -16,9 +17,10 @@ on:
     paths:
       - 'mods/industry/**'
       - 'mods/core/**'
-      - 'tools/check.py'
-      - 'tools/check_assets.py'
-      - 'tools/acceptance/gametest.py'
+      # Every file the check's ratchet counts, so none grows unseen.
+      - 'tools/**'
+      - 'templates/**'
+      - 'docs/listing/*.py'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
       - '.github/workflows/industry.yml'
