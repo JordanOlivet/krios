@@ -250,7 +250,7 @@ test client; nothing of it exists in a normal run or in the jars.
 | Scenario | Viewer | What it covers |
 |---|---|---|
 | `client/screens.cmd` | JEI, then EMI | every machine terminal and what it says (title, voice line, tier, effective tier), the faces panel, the distribution toggle, a slot tooltip, the KOIOS screen, the Codex (its entries in order, the locked ones, the unread badge), the formed core in the world; the viewer's list beside the panels |
-| `client/world.cmd` | none | the ores by day and by night, the Calibrator's overlay, diagnostic screen and blueprint, the core's screen side |
+| `client/world.cmd` | none | the ores by day and by night, the Calibrator's overlay, its hint on screen (what it says of each target, and the screen that places it), diagnostic screen and blueprint, the core's screen side |
 | `client/viewers-jei.cmd` | JEI | the Grinding category and its yield tooltip, the machines as catalysts, the information pages, recipe transfer into the grinder, the forge and the reactor: a click, a shift-click, tier 2's two columns, the balance mode |
 | `client/viewers-emi.cmd` | EMI | the same through EMI |
 
@@ -362,6 +362,13 @@ reads and presses by name. Something dragged (a side of the Rig's zone map) is
 moved with Rehearsal's `cursor point <control>` (the extension's `point`
 answers where the control is) then `drag <dx> <dy>`, which goes through the
 game's own mouse path; `cursor off` gives the mouse back after it.
+
+A screen that is no terminal (the one that places the Calibrator's hint) joins
+in by implementing `NamedScreen`, the two methods' interface. The hint itself
+is no screen: `state` always carries its readout under `krios.hint` (shown or
+not, the target it read, its lines, its place). Krios binds no key by default,
+so the tool binds the hint's key to `h` in the run's `options.txt`
+(`OPTIONS`), with the `version` line the game needs to read a key at all.
 
 A scenario can also say what a screen must hold. After a `screen` or
 `wait screen` line:

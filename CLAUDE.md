@@ -65,6 +65,8 @@ Recipe viewers (ADR-029): JEI and EMI plugins are optional and live in common, `
 
 Client code lives in `common/.../client/` of each mod (only referenced client-side); each mod registers its own screens per loader (`RegisterMenuScreensEvent` on NeoForge, `MenuScreens.register` in the fabric client entrypoint).
 
+The HUD (ADR-043): core draws the Calibrator's hint on screen (`client/hud/CalibratorHint`, a layer each loader registers) from `CalibratorTarget`, the reading `CalibratorItem` acts on; a mod adds its lines with a `CalibratorHints.Source` registered at client init. The player places the hint in `CalibratorHintScreen`, opened by Krios's only key binding (no default key); the place is a `HudPlacement` (a corner and a gap) in `ClientPrefs`. A screen that is no terminal joins the client tests by implementing `NamedScreen`.
+
 Textures started as script-generated placeholders (`tools/gen_textures.py`, pure-stdlib PNG writer), but the user has since hand-polished most of them in Aseprite (nearly all item textures as of 2026-09-29). **Never overwrite or regenerate any texture without asking the user first.** `gen_textures.py` (in `mods/industry/tools`, it writes core-owned textures into `mods/core`) refuses to run without an explicit filter argument; beware that substring filters can over-match (`ore` also matches `koios_core_*`) — check `git status` on the textures after any run.
 
 ## Conventions and process

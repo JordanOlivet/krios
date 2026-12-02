@@ -24,6 +24,7 @@ command setblock 5 201 5 krios_core:koios_core
 command fill 4 200 3 20 200 3 krios_core:neural_conduit
 command setblock 8 200 2 krios_industry:thermal_reactor
 command setblock 12 200 2 krios_industry:fractal_grinder
+command setblock 16 200 2 krios_industry:chrono_farmer
 command item replace block 8 200 2 container.0 with minecraft:coal_block 16
 command item replace block 12 200 2 container.0 with minecraft:cobblestone 32
 # The four ores, and a vanilla ore next to them: it must stay dark at night.
@@ -50,6 +51,97 @@ hotbar 1
 tp 12.5 200 0.2 0 30
 wait ticks 20
 screenshot 03-calibrator-overlay hud
+
+# The hint on screen (ADR-043). Its place first: the key opens the screen that moves it.
+# A run that failed half way may have left it moved or hidden: back to the default.
+key h
+wait screen
+wait ticks 5
+krios press hint.reset
+krios set hint.shown on
+state
+#expect state krios.title The Calibrator’s hint
+#expect state krios.place top_left,4,4
+#expect state krios.shown true
+cursor point hint.frame
+drag 150 100
+state
+#expect state krios.place top_left,154,104
+# Dropped past the bottom right corner: pushed back inside and tied to that corner.
+cursor point hint.frame
+drag 600 400
+state
+#expect state krios.place bottom_right,4,4
+screenshot 03b-calibrator-hint-placed
+cursor off
+krios set hint.shown off
+krios press hint.done
+wait ticks 5
+state
+#expect state krios.open false
+#expect state krios.hint.enabled false
+#expect state krios.hint.shown false
+key h
+wait screen
+wait ticks 5
+krios set hint.shown on
+krios press hint.reset
+krios press hint.done
+wait ticks 5
+
+# The grinder aimed at: its name and the Calibrator's two clicks on a network block.
+state
+#expect state krios.hint.shown true
+#expect state krios.hint.target network_block
+#expect state krios.hint.subject Fractal Grinder
+#expect state krios.hint.lines Right Button: network diagnostic / Left Shift + Right Button: blueprint here
+#expect state krios.hint.left 4
+#expect state krios.hint.top 4
+screenshot 03c-calibrator-hint-machine hud
+
+# In the off hand, a click goes to the main hand first (the grinder would open its terminal):
+# the hint shows for the main hand only.
+key f
+wait ticks 8
+state
+#expect state krios.hint.shown false
+key f
+wait ticks 8
+state
+#expect state krios.hint.shown true
+
+# A zone machine: Industry adds the size of its zone.
+tp 16.5 200 0.2 0 30
+wait ticks 10
+state
+#expect state krios.hint.subject Chrono Farmer
+#expect state krios.hint.lines Zone 9 × 9 × 1 / Right Button: network diagnostic / Left Shift + Right Button: blueprint here
+
+# The sky: the general gestures, and the zones the Calibrator shows.
+tp 16.5 200 0.2 0 -80
+wait ticks 10
+state
+#expect state krios.hint.target none
+#expect state krios.hint.lines Zones shown: 1 / Right Button on a machine: diagnostic / Left Shift + Right Button on a block: blueprint
+screenshot 03d-calibrator-hint-idle hud
+
+# The stone floor: a plain block takes the blueprint only.
+tp 30.5 200 -6.5 0 60
+wait ticks 10
+state
+#expect state krios.hint.target plain_block
+#expect state krios.hint.lines Left Shift + Right Button: blueprint here
+
+# A casing of the formed shell stands for the KOIOS core.
+tp 8.5 200 5.5 90 0
+wait ticks 10
+state
+#expect state krios.hint.target koios_core
+#expect state krios.hint.subject K.O.I.O.S. Core
+#expect state krios.hint.lines Right Button: network diagnostic / Left Shift + Right Button: the screen on this face
+screenshot 03e-calibrator-hint-koios hud
+tp 12.5 200 0.2 0 30
+wait ticks 10
 
 # A plain click on a conduit: the diagnostic screen.
 use 12 200 3

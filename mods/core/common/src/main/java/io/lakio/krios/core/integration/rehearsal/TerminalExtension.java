@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 
-import io.lakio.krios.core.client.screen.KriosTerminalScreen;
+import io.lakio.krios.core.client.hud.CalibratorHint;
 import io.lakio.krios.core.client.screen.KriosTerminalScreen.Control;
+import io.lakio.krios.core.client.screen.NamedScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 
 /**
  * What the Krios terminals give a client test mod (Rehearsal, optional and
@@ -15,14 +17,16 @@ import net.minecraft.client.Minecraft;
  * {@code -Drehearsal.extensions}, and calls these public methods by name,
  * JDK types only). In the jar it does nothing unless such a run asks for it.
  *
- * <p>It adds no knowledge of its own: every terminal of every Krios mod
- * says what it shows ({@link KriosTerminalScreen#readout()}) and names its
- * controls ({@link KriosTerminalScreen#controls()}). A test then reads a
- * machine's state as data and presses "panel.faces" or "codex" instead of
- * a pixel that moves with the layout.
+ * <p>It adds no knowledge of its own: every terminal of every Krios mod,
+ * and any other {@link NamedScreen}, says what it shows
+ * ({@link NamedScreen#readout()}) and names its controls
+ * ({@link NamedScreen#controls()}). A test then reads a machine's state as
+ * data and presses "panel.faces" or "codex" instead of a pixel that moves
+ * with the layout. The Calibrator's hint, which is no screen, gives its
+ * own readout under "hint".
  *
  * <pre>
- * state                      adds "krios": the open terminal's readout and its controls
+ * state                      adds "krios": the open screen's readout and its controls, and the hint's
  * krios press &lt;control&gt;      a left click on that control, scrolled into view first when it needs to be
  * krios set &lt;control&gt; on|off  the same click, only when the toggle is not there yet
  * cursor point &lt;control&gt;     (Rehearsal's verb) the virtual cursor on that control, for a click or a drag
@@ -39,8 +43,9 @@ public final class TerminalExtension {
 
     public Map<String, Object> state() {
         Map<String, Object> out = new LinkedHashMap<>();
-        KriosTerminalScreen<?> terminal = terminal();
+        NamedScreen terminal = terminal();
         out.put("open", terminal != null);
+        out.put("hint", CalibratorHint.readout());
         if (terminal != null) {
             out.putAll(terminal.readout());
             Map<String, Object> controls = new LinkedHashMap<>();
@@ -61,7 +66,7 @@ public final class TerminalExtension {
         if (words.size() < 3) {
             throw new IllegalArgumentException(usage);
         }
-        KriosTerminalScreen<?> terminal = terminal();
+        NamedScreen terminal = terminal();
         if (terminal == null) {
             throw new IllegalArgumentException("no Krios terminal is open");
         }
@@ -105,7 +110,7 @@ public final class TerminalExtension {
      * path. Null while no Krios terminal is open (the name is not ours then).
      */
     public double[] point(String name) {
-        KriosTerminalScreen<?> terminal = terminal();
+        NamedScreen terminal = terminal();
         if (terminal == null) {
             return null;
         }
@@ -114,11 +119,11 @@ public final class TerminalExtension {
         return new double[] {control.x(), control.y()};
     }
 
-    private static KriosTerminalScreen<?> terminal() {
-        return Minecraft.getInstance().screen instanceof KriosTerminalScreen<?> terminal ? terminal : null;
+    private static NamedScreen terminal() {
+        return Minecraft.getInstance().screen instanceof NamedScreen terminal ? terminal : null;
     }
 
-    private static Control find(KriosTerminalScreen<?> terminal, String name) {
+    private static Control find(NamedScreen terminal, String name) {
         StringJoiner known = new StringJoiner(", ");
         for (Control control : terminal.controls()) {
             if (control.name().equals(name)) {
@@ -130,8 +135,10 @@ public final class TerminalExtension {
     }
 
     /** The screen's own click handling, at the control's place: what the mouse would reach. */
-    private static void click(KriosTerminalScreen<?> terminal, Control control) {
-        terminal.mouseClicked(control.x(), control.y(), 0);
-        terminal.mouseReleased(control.x(), control.y(), 0);
+    private static void click(NamedScreen terminal, Control control) {
+        // A NamedScreen is the open screen: terminal() found it there.
+        Screen screen = (Screen) terminal;
+        screen.mouseClicked(control.x(), control.y(), 0);
+        screen.mouseReleased(control.x(), control.y(), 0);
     }
 }

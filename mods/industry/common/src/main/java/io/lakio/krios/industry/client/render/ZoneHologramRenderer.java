@@ -42,10 +42,18 @@ public final class ZoneHologramRenderer {
     private static final float B = 0xFF / 255F;
     private static final float LINE = 0.08F;
 
+    /** How many zones the last frame drew, for the Calibrator's hint on screen. */
+    private static int zonesShown;
+
+    public static int zonesShown() {
+        return zonesShown;
+    }
+
     public static void render(PoseStack poseStack, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) {
+            zonesShown = 0;
             return;
         }
         Set<BlockPos> targets = new HashSet<>();
@@ -65,6 +73,7 @@ public final class ZoneHologramRenderer {
         if (CalibratorItem.heldBy(player)) {
             collectInRange(minecraft, player.blockPosition(), targets);
         }
+        zonesShown = 0;
         if (targets.isEmpty()) {
             return;
         }
@@ -80,6 +89,7 @@ public final class ZoneHologramRenderer {
             if (box == null) {
                 continue;
             }
+            zonesShown++;
             poseStack.pushPose();
             poseStack.translate(box.minX() - camera.x, box.minY() - camera.y, box.minZ() - camera.z);
             drawZone(poseStack.last().pose(), vc, box.getXSpan(), box.getYSpan(), box.getZSpan(), pulse);

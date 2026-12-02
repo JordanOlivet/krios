@@ -340,6 +340,8 @@
   "gui.krios_industry.stats.mining_pace": "Blocs minés par seconde (tier, modules Vitesse)",
   "gui.krios_industry.stats.fortune": "Niveau de Fortune — points Rendement comptés / plafond (2 par tier). En ambre : des modules au-delà du plafond restent inactifs. Un module Toucher de soie passe avant : Soie.",
   "gui.krios_industry.stats.silk": "Soie",
+  "hud.krios_industry.calibrator.zone": "Zone %s × %s × %s",
+  "hud.krios_industry.calibrator.zones_shown": "Zones affichées : %s",
   "gui.krios_industry.stats.zone": "Taille de la zone",
   "gui.krios_industry.codex.quantum_mining_rig.title": "Foreuse quantique",
   "gui.krios_industry.codex.quantum_mining_rig.body": "Mine tout le volume derrière elle, un chunk à la fois, chacun du haut vers le bas, et seulement sur ton ordre. Les blocs incassables et mes propres machines ne sont jamais touchés ; le contenu d'un coffre miné tombe dans le tampon. L'énergie suit la dureté de chaque bloc, la Vitesse presse le rythme, les modules Rendement font office de Fortune, un module Toucher de soie passe avant eux, et un module de chargement de chunks la laisse creuser sans personne autour, un chunk après l'autre. Un tampon plein la met en pause : la logistique est à toi."

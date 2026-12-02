@@ -7,6 +7,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+import io.lakio.krios.core.Constants;
+import io.lakio.krios.core.client.hud.HudPlacement;
+
 /**
  * Tiny client-side preferences (purely cosmetic state, never gameplay).
  * Stored in the loader-agnostic config/ folder of the game directory; every
@@ -20,10 +23,46 @@ public final class ClientPrefs {
     private static final String MODULE_BAY_OPEN = "module_bay_open";
     private static final String CENSUS_OPEN = "census_panel_open";
     private static final String BOOT_ANIMATION = "boot_animation";
+    private static final String CALIBRATOR_HINT_SHOWN = "calibrator_hint_shown";
+    private static final String CALIBRATOR_HINT_PLACE = "calibrator_hint_place";
 
     private static Properties props;
+    /** Read every frame the hint is drawn: parsed once, then kept. */
+    private static HudPlacement calibratorHintPlacement;
 
     private ClientPrefs() {
+    }
+
+    /** The Calibrator's hint on screen (ADR-043): the player may hide it. */
+    public static boolean calibratorHintShown() {
+        return Boolean.parseBoolean(load().getProperty(CALIBRATOR_HINT_SHOWN, "true"));
+    }
+
+    public static void setCalibratorHintShown(boolean shown) {
+        load().setProperty(CALIBRATOR_HINT_SHOWN, Boolean.toString(shown));
+        save();
+    }
+
+    /** Where the player put the Calibrator's hint; the default corner until they move it. */
+    public static HudPlacement calibratorHintPlacement() {
+        if (calibratorHintPlacement == null) {
+            String saved = load().getProperty(CALIBRATOR_HINT_PLACE);
+            HudPlacement parsed = saved == null ? HudPlacement.DEFAULT : HudPlacement.parse(saved);
+            if (parsed == null) {
+                Constants.LOG.warn("{}: '{}' is no place for {} (a corner and two gaps, as in '{}'); "
+                        + "the hint goes back to its default corner",
+                        FILE, saved, CALIBRATOR_HINT_PLACE, HudPlacement.DEFAULT.serialize());
+                parsed = HudPlacement.DEFAULT;
+            }
+            calibratorHintPlacement = parsed;
+        }
+        return calibratorHintPlacement;
+    }
+
+    public static void setCalibratorHintPlacement(HudPlacement placement) {
+        calibratorHintPlacement = placement;
+        load().setProperty(CALIBRATOR_HINT_PLACE, placement.serialize());
+        save();
     }
 
     public static boolean statsExpanded() {
