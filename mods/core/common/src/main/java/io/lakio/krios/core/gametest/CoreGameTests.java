@@ -7,6 +7,7 @@ import io.lakio.krios.core.koios.KoiosCoreBlock;
 import io.lakio.krios.core.koios.NeuralCasingBlock;
 import io.lakio.krios.core.registry.ModBlocks;
 import io.lakio.krios.core.registry.ModItems;
+import io.lakio.krios.core.tool.CalibratorTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -47,7 +48,35 @@ public class CoreGameTests {
                 new TestFunction(BATCH, "metal_dusts_smelt_into_their_ingots", ARENA, 20, 0L, true,
                         CoreGameTests::metalDustsSmeltIntoTheirIngots),
                 new TestFunction(BATCH, "krios_ores_carry_the_common_ore_tags", ARENA, 20, 0L, true,
-                        CoreGameTests::kriosOresCarryTheCommonOreTags));
+                        CoreGameTests::kriosOresCarryTheCommonOreTags),
+                new TestFunction(BATCH, "calibrator_names_what_it_aims_at", ARENA, 100, 0L, true,
+                        CoreGameTests::calibratorNamesWhatItAimsAt));
+    }
+
+    /**
+     * The Calibrator's clicks follow what it aims at: a casing of a formed
+     * shell stands for the whole KOIOS core, a casing alone is one more
+     * network block, like a conduit, and anything else is a plain block.
+     */
+    private static void calibratorNamesWhatItAimsAt(GameTestHelper helper) {
+        BlockPos loneCasing = new BlockPos(6, 1, 6);
+        BlockPos conduit = new BlockPos(6, 1, 4);
+        BlockPos stone = new BlockPos(5, 3, 6);
+        buildShell(helper);
+        helper.setBlock(loneCasing, ModBlocks.NEURAL_CASING.get());
+        helper.setBlock(conduit, ModBlocks.NEURAL_CONDUIT.get());
+        helper.setBlock(stone, Blocks.STONE);
+        helper.succeedWhen(() -> {
+            assertTarget(helper, new BlockPos(1, 1, 1), CalibratorTarget.KOIOS_CORE);
+            assertTarget(helper, loneCasing, CalibratorTarget.NETWORK_BLOCK);
+            assertTarget(helper, conduit, CalibratorTarget.NETWORK_BLOCK);
+            assertTarget(helper, stone, CalibratorTarget.PLAIN_BLOCK);
+        });
+    }
+
+    private static void assertTarget(GameTestHelper helper, BlockPos pos, CalibratorTarget wanted) {
+        CalibratorTarget target = CalibratorTarget.of(helper.getLevel(), helper.absolutePos(pos));
+        helper.assertTrue(target == wanted, "the block at " + pos + " is " + target + ", not " + wanted);
     }
 
     private static net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> blockTag(String path) {

@@ -4,7 +4,6 @@ import java.util.List;
 
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.core.koios.NeuralCasingBlock;
-import io.lakio.krios.core.network.NetworkConductor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,26 +33,26 @@ public class CalibratorItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        CalibratorTarget target = CalibratorTarget.of(level, pos);
         if (!context.isSecondaryUseActive()) {
-            // Plain right-click on any network block: live diagnostic UI.
-            if (level.getBlockState(pos).getBlock() instanceof NetworkConductor) {
-                Player user = context.getPlayer();
-                if (!level.isClientSide && user != null) {
-                    user.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                            (id, inventory, p) -> new CalibratorMenu(id, inventory, level, pos),
-                            Component.translatable("gui.krios_core.calibrator.diagnostic")));
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+            if (target == CalibratorTarget.PLAIN_BLOCK) {
+                return InteractionResult.PASS;
             }
-            return InteractionResult.PASS;
+            // Plain right-click on any network block: live diagnostic UI.
+            Player user = context.getPlayer();
+            if (!level.isClientSide && user != null) {
+                user.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                        (id, inventory, p) -> new CalibratorMenu(id, inventory, level, pos),
+                        Component.translatable("gui.krios_core.calibrator.diagnostic")));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!(level.getBlockState(pos).getBlock() instanceof NeuralCasingBlock)) {
-            // Sneak + click any other block: toggle the construction
-            // blueprint on top of it. Pure visual aid — client-side only.
-            return handleBlueprint(context);
-        }
-        KoiosCoreBlockEntity core = NeuralCasingBlock.findFormedCore(level, pos);
+        KoiosCoreBlockEntity core = target == CalibratorTarget.KOIOS_CORE
+                ? NeuralCasingBlock.findFormedCore(level, pos) : null;
         if (core == null) {
+            // Sneak + click any block but a formed shell: toggle the
+            // construction blueprint on top of it. Pure visual aid,
+            // client-side only.
             return handleBlueprint(context);
         }
         Direction face = context.getClickedFace();
@@ -74,6 +73,12 @@ public class CalibratorItem extends Item {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** In either hand: what the overlays and the hint on screen ask before they show. */
+    public static boolean heldBy(Player player) {
+        return player.getMainHandItem().getItem() instanceof CalibratorItem
+                || player.getOffhandItem().getItem() instanceof CalibratorItem;
     }
 
     /** Client-side blueprint anchor toggle (no server state to keep). */
