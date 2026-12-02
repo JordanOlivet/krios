@@ -58,102 +58,30 @@ Speed, Efficiency (energy cost), Yield (crusher multiplier). All gated behind KO
 
 ## Network (vision, 2026-09-25 — post-MVP)
 
-The KOIOS core is the **controller of the whole factory** (see VISION.md "The
-network"): machines must be connected to a core to operate, first through a
-single universal cable (energy + items + fluids + data in one conduit), later
-wirelessly as the progression advances. One network per core; the network
-replaces both v0 stopgaps (crusher adjacency energy pull, 32-block XP radius).
+The KOIOS core is the **controller of the whole factory** (see VISION.md "The network"): machines must be connected to a core to operate, first through a single universal cable (energy + items + fluids + data in one conduit), later wirelessly as the progression advances. One network per core; the network replaces both v0 stopgaps (crusher adjacency energy pull, 32-block XP radius).
 
 Settled (Q&A 2026-09-25):
 
-- **Bootstrap through vanilla**: both ores smelt 1:1 in a vanilla furnace and
-  the tier 1 core recipe only needs furnace-obtainable materials (the current
-  recipe already complies) — no mod machine is required before the first core.
-- **Vanilla parity when disconnected**: mod machines still run without a
-  network, but only as well as their vanilla equivalent (furnace-grade
-  speed/efficiency — same baseline as vanilla), and modules are inert.
-  Connecting to a KOIOS network unlocks the machine's real performance and
-  its upgrades.
-- **Network capacity, if any, is a config**: the "KOIOS attention" idea
-  (machine count capped per level) risks AE2-channel frustration, so if it
-  ships it sits behind a config multiplier up to infinite (AE2-style x2/x4/x8/∞,
-  ADR-007 spirit); base capacity TBD.
-- **The Calibrator gets a dedicated diagnostic UI** for network inspection,
-  not just actionbar feedback.
-- **Energy monitoring overhaul (consigned 2026-10-06, user, not a priority)**:
-  the current diagnostic is not reliable enough to act on. In play, every
-  reactor was fed and 3 photon arrays were active, yet the panel read a
-  deficit (production 360 / consumed 365 / demand 365 E/t) and KOIOS said
-  "My energy reserves are running low" with the pool at 42%. Reactors whose
-  buffer is full sit idle (thermostat), so a full reactor doing nothing reads
-  as lost production. Target: Factorio / Dyson Sphere Program-style
-  statistics that let the player see, clearly and reliably, what is
-  **produced**, **consumed** and **demanded**, both **right now** and **over
-  time** (windowed history/graphs), separating real producible capacity from
-  instantaneous output. The low-energy phrase threshold gets revisited in the
-  same pass.
-- **Yield is a network benefit**: disconnected, the crusher works 1:1 at
-  furnace-grade speed; connected, x2 and full speed. Recipes without a vanilla
-  equivalent (cobble→gravel→sand) stay available disconnected, just slow.
-- **Machines are network nodes**: mod blocks propagate the network by
-  adjacency, AE2-controller style — a chain of touching mod machines is
-  networked as soon as one element reaches a formed core (the casing shell is
-  the connection surface). Energy, items, fluids and data all flow through the
-  chain; cables only bridge gaps, wireless replaces them later.
-- **Disconnected generator**: buffers energy, idles unlit when full, resumes
-  when a drain frees room, and feeds any adjacent consumer — mod machine or
-  third-party FE/TRE block.
-- **Per-face interaction config**: every machine face carries a configurable
-  set of allowed interactions (several types per face possible). The storage
-  mod adds AE2-like import/export bus blocks to steer item movement.
-- **Contact auto-configuration**: a face that was never configured manually
-  configures itself on first contact — when a block lands next to it, both
-  touching faces are set to the complementary channels that make the pair
-  work (generator beside crusher → energy out / energy in). Manual
-  configuration is sacred: autoconfig never overrides it.
-- **One core per network**: a connected component may hold a single formed
-  core (for now). Connecting a second one brings the network *down* —
-  machines drop to vanilla parity, and every conflicted core's screen
-  switches to old-TV static with a red error panel dead center, so the fault
-  is visible in-world at a glance. Fixing the topology recomputes and reboots.
+- **Bootstrap through vanilla**: both ores smelt 1:1 in a vanilla furnace and the tier 1 core recipe only needs furnace-obtainable materials (the current recipe already complies) — no mod machine is required before the first core.
+- **Vanilla parity when disconnected**: mod machines still run without a network, but only as well as their vanilla equivalent (furnace-grade speed/efficiency — same baseline as vanilla), and modules are inert. Connecting to a KOIOS network unlocks the machine's real performance and its upgrades.
+- **Network capacity, if any, is a config**: the "KOIOS attention" idea (machine count capped per level) risks AE2-channel frustration, so if it ships it sits behind a config multiplier up to infinite (AE2-style x2/x4/x8/∞, ADR-007 spirit); base capacity TBD.
+- **The Calibrator gets a dedicated diagnostic UI** for network inspection, not just actionbar feedback.
+- **Energy monitoring overhaul (consigned 2026-10-06, user, not a priority)**: the current diagnostic is not reliable enough to act on. In play, every reactor was fed and 3 photon arrays were active, yet the panel read a deficit (production 360 / consumed 365 / demand 365 E/t) and KOIOS said "My energy reserves are running low" with the pool at 42%. Reactors whose buffer is full sit idle (thermostat), so a full reactor doing nothing reads as lost production. Target: Factorio / Dyson Sphere Program-style statistics that let the player see, clearly and reliably, what is **produced**, **consumed** and **demanded**, both **right now** and **over time** (windowed history/graphs), separating real producible capacity from instantaneous output. The low-energy phrase threshold gets revisited in the same pass.
+- **Yield is a network benefit**: disconnected, the crusher works 1:1 at furnace-grade speed; connected, x2 and full speed. Recipes without a vanilla equivalent (cobble→gravel→sand) stay available disconnected, just slow.
+- **Machines are network nodes**: mod blocks propagate the network by adjacency, AE2-controller style — a chain of touching mod machines is networked as soon as one element reaches a formed core (the casing shell is the connection surface). Energy, items, fluids and data all flow through the chain; cables only bridge gaps, wireless replaces them later.
+- **Disconnected generator**: buffers energy, idles unlit when full, resumes when a drain frees room, and feeds any adjacent consumer — mod machine or third-party FE/TRE block.
+- **Per-face interaction config**: every machine face carries a configurable set of allowed interactions (several types per face possible). The storage mod adds AE2-like import/export bus blocks to steer item movement.
+- **Contact auto-configuration**: a face that was never configured manually configures itself on first contact — when a block lands next to it, both touching faces are set to the complementary channels that make the pair work (generator beside crusher → energy out / energy in). Manual configuration is sacred: autoconfig never overrides it.
+- **One core per network**: a connected component may hold a single formed core (for now). Connecting a second one brings the network *down* — machines drop to vanilla parity, and every conflicted core's screen switches to old-TV static with a red error panel dead center, so the fault is visible in-world at a glance. Fixing the topology recomputes and reboots.
 
 Settled (design session, 2026-09-25):
 
-- **Symmetric auto-config pairs resolve to nothing**: when both touching
-  faces could send *and* receive the same type, no auto-config happens —
-  both faces stay virgin and the Calibrator hints at the pair to configure
-  manually. Explicit beats magic; no surprise loops or backflow.
-- **Per-face config gates everything — manual config, that is** (refined
-  2026-09-25 evening): a *manually* configured face is its complete
-  contract — intra-network flows *and* third-party exposure (vanilla
-  hoppers, FE/TRE neighbors). Virgin *and auto-configured* faces keep
-  vanilla behavior: auto-config only records the negotiated flow
-  direction, it never restricts third parties. One mental model: what the
-  player wrote on a face is what anyone gets; what the machines agreed on
-  is just routing. Face config (manual included) does **not** survive
-  break/re-place — a re-placed machine is factory-new. A new contact
-  between two non-manual faces renegotiates them from scratch (a
-  different neighbor gets a fresh negotiation).
-- **Per-face config UX = the machine UI** (a 6-face view in each machine's
-  screen). The Calibrator handles what has no UI of its own or needs
-  in-world orientation/interaction: cables, and later wireless modules
-  bridging two blocks. (Its dedicated diagnostic UI stays, see above.)
-- ~~**Cable tiers follow core tiers**~~ — revised 2026-09-30 (tier
-  model session): **cables are pure connectivity, forever** — one Neural
-  Conduit, no per-cable transfer rates. Per-link flow accounting would be
-  per-tick work proportional to cable length (against ADR-012), and the
-  last tier debrides everything anyway. Limits live at the endpoints
-  (machine I/O caps from the machine tier; an optional per-network budget
-  from the core tier). The last tier still ships the wireless unlock as
-  the aesthetic/comfort choice: organic cable runs vs clean wireless.
-- **Tiers ship as complete slices** (2026-09-25): everything a tier
-  contains (cable, machines, unlocks, recipes) is designed and lands
-  together when that tier is implemented — no tier content drip-fed in
-  advance.
-- **Engine home**: Industry common, self-contained `network/` package under
-  ADR-013 isolation (one-way dependency, graph never persisted, no balance
-  in the engine); extracted to `krios_core` when a second mod consumes it.
-  Batteries ship in Industry; AE2-like item storage stays `krios_storage`.
+- **Symmetric auto-config pairs resolve to nothing**: when both touching faces could send *and* receive the same type, no auto-config happens — both faces stay virgin and the Calibrator hints at the pair to configure manually. Explicit beats magic; no surprise loops or backflow.
+- **Per-face config gates everything — manual config, that is** (refined 2026-09-25 evening): a *manually* configured face is its complete contract — intra-network flows *and* third-party exposure (vanilla hoppers, FE/TRE neighbors). Virgin *and auto-configured* faces keep vanilla behavior: auto-config only records the negotiated flow direction, it never restricts third parties. One mental model: what the player wrote on a face is what anyone gets; what the machines agreed on is just routing. Face config (manual included) does **not** survive break/re-place — a re-placed machine is factory-new. A new contact between two non-manual faces renegotiates them from scratch (a different neighbor gets a fresh negotiation).
+- **Per-face config UX = the machine UI** (a 6-face view in each machine's screen). The Calibrator handles what has no UI of its own or needs in-world orientation/interaction: cables, and later wireless modules bridging two blocks. (Its dedicated diagnostic UI stays, see above.)
+- ~~**Cable tiers follow core tiers**~~ — revised 2026-09-30 (tier model session): **cables are pure connectivity, forever** — one Neural Conduit, no per-cable transfer rates. Per-link flow accounting would be per-tick work proportional to cable length (against ADR-012), and the last tier debrides everything anyway. Limits live at the endpoints (machine I/O caps from the machine tier; an optional per-network budget from the core tier). The last tier still ships the wireless unlock as the aesthetic/comfort choice: organic cable runs vs clean wireless.
+- **Tiers ship as complete slices** (2026-09-25): everything a tier contains (cable, machines, unlocks, recipes) is designed and lands together when that tier is implemented — no tier content drip-fed in advance.
+- **Engine home**: Industry common, self-contained `network/` package under ADR-013 isolation (one-way dependency, graph never persisted, no balance in the engine); extracted to `krios_core` when a second mod consumes it. Batteries ship in Industry; AE2-like item storage stays `krios_storage`.
 
 ## Configurability
 
@@ -224,26 +152,10 @@ The tier system, settled ahead of the tier 2 slice. One rule founds everything:
 
 ### Parallel processing slots (settled 2026-09-30, evening)
 
-- **For processing machines, a tier brings SLOTS, not speed** (Mekanism
-  factory reference): **1 / 2 / 4 / 8** parallel process columns at
-  t1/t2/t3/t4 — powers of two, per the doubling invariant. Each column
-  runs at the baseline pace (2× vanilla + shared modules); speed gains
-  beyond that are the modules' job. Energy per operation is unchanged —
-  draw scales naturally with active columns, so the macro-economy is
-  identical to a speed doubling (a fully loaded Mk II furnace pulls
-  8 E/t; the park ratio holds) while reading as visible parallel
-  operations (the batch pillar, on screen).
-- The min rule gates the ACTIVE columns: a Mk II machine on a tier 1
-  core processes on one column; the machine's own tier gates which
-  slots exist physically (fillable). Generators are not processors:
-  they keep the rate/burn-speed doubling (and the solar panel follows).
-- UI: vertical columns (input → progress → output) in the terminals'
-  reserved work center, Mekanism-style; px iteration from screenshots.
-- Noted for later, not designed: a core-UI slot returns with the
-  network item link (AE2 wireless-terminal style); a module-system
-  rework (Mekanism-style mixed modules with per-type caps) is on the
-  user's mind but not settled — the current system is not fully
-  satisfying either.
+- **For processing machines, a tier brings SLOTS, not speed** (Mekanism factory reference): **1 / 2 / 4 / 8** parallel process columns at t1/t2/t3/t4 — powers of two, per the doubling invariant. Each column runs at the baseline pace (2× vanilla + shared modules); speed gains beyond that are the modules' job. Energy per operation is unchanged — draw scales naturally with active columns, so the macro-economy is identical to a speed doubling (a fully loaded Mk II furnace pulls 8 E/t; the park ratio holds) while reading as visible parallel operations (the batch pillar, on screen).
+- The min rule gates the ACTIVE columns: a Mk II machine on a tier 1 core processes on one column; the machine's own tier gates which slots exist physically (fillable). Generators are not processors: they keep the rate/burn-speed doubling (and the solar panel follows).
+- UI: vertical columns (input → progress → output) in the terminals' reserved work center, Mekanism-style; px iteration from screenshots.
+- Noted for later, not designed: a core-UI slot returns with the network item link (AE2 wireless-terminal style); a module-system rework (Mekanism-style mixed modules with per-type caps) is on the user's mind but not settled — the current system is not fully satisfying either.
 
 ### Energy across tiers
 
@@ -621,21 +533,6 @@ In core, as ADR-043: while the Calibrator is in the main hand, a frame lists wha
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.
 - Ore names final check (Chronite/Neurite still placeholders-by-default).
-- ~~Critical level 5 cost (items + XP)~~ — mechanism settled 2026-09-30
-  (see "Tier model & tier 2"): XP cap is a threshold (never consumed) +
-  a compute chip (bulk tier 1 outputs) consumed via core slot or
-  right-click. ~~Numbers pass~~ — settled 2026-10-05: the chip is a
-  PRODUCTION sink (4 copper storage blocks + 4 neurite ingots + 1
-  redstone block; future intermediate items — microchip, condensator,
-  supraconductor... — substitute in as they ship, designed against real
-  machines, never ahead of them, per the ADR-013 philosophy); N6-N9
-  curve kept at 12k/20k/30k/42k — player-side difficulty rides the
-  xp_rate config knob, the curve itself stays a constant because
-  clients read it for display; tier display names: Awakening /
-  Expansion / Synthesis / Transcendence (Éveil / Extension / Synthèse /
-  Transcendance — future tiers render nameless in the Codex); the solar
-  panel recipe drops its compute chip (comfort product, not a
-  milestone). Mk II magnitudes and the energy module's ladder slot were
-  settled 2026-10-01.
+- ~~Critical level 5 cost (items + XP)~~ — mechanism settled 2026-09-30 (see "Tier model & tier 2"): XP cap is a threshold (never consumed) + a compute chip (bulk tier 1 outputs) consumed via core slot or right-click. ~~Numbers pass~~ — settled 2026-10-05: the chip is a PRODUCTION sink (4 copper storage blocks + 4 neurite ingots + 1 redstone block; future intermediate items — microchip, condensator, supraconductor... — substitute in as they ship, designed against real machines, never ahead of them, per the ADR-013 philosophy); N6-N9 curve kept at 12k/20k/30k/42k — player-side difficulty rides the xp_rate config knob, the curve itself stays a constant because clients read it for display; tier display names: Awakening / Expansion / Synthesis / Transcendence (Éveil / Extension / Synthèse / Transcendance — future tiers render nameless in the Codex); the solar panel recipe drops its compute chip (comfort product, not a milestone). Mk II magnitudes and the energy module's ladder slot were settled 2026-10-01.
 - ~~Furnace module slot count~~ — settled 2026-09-29: 2 slots, same as the crusher (tier 1 standard). Built as the Induction Furnace over vanilla smelting recipes (2x furnace speed connected, exact vanilla parity offline, flat 400 E/smelt).
 - ~~Avatar hologram timing~~ — settled 2026-09-29: the hologram body (pedestal projecting the AI's head) is the last-tier evolution of the core structure; until then the monolith keeps its screen face.
