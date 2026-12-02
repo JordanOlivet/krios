@@ -2,14 +2,15 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""The project's check (ADR-045): what every commit passes, and what CI runs after the build.
+"""The project's check (ADR-045, ADR-046): what every commit passes, and what CI runs after the build.
 
     uv run tools/check.py                    # the check
+    uv run tools/check.py --fix-whitespace   # repair what the white space step reports
     uv run tools/check.py --update-baseline  # after a listed file shrank: lower its entry
 
-Five steps, all run even when one fails, so one run shows everything to fix: the asset
-check, the file size ratchet, the ADR numbers, and the unit tests of core and of Industry.
-Exit code 1 when a step failed.
+Six steps, all run even when one fails, so one run shows everything to fix: the asset
+check, the file size ratchet, the ADR numbers, the white space hygiene, and the unit tests
+of core and of Industry. Exit code 1 when a step failed.
 """
 from __future__ import annotations
 
@@ -23,12 +24,15 @@ REPO = Path(__file__).resolve().parents[1]
 
 # The ratchet comes from the shared CI workflows repository through uv, pinned to a commit, so
 # a run needs the network only until uv has cached it.
-RATCHET_COMMIT = "340bbf3e60f1d66212af3b55dd8c477b22132969"  # its tag v1.0.19
+RATCHET_COMMIT = "ee2d2cad9170d04f7681c745a89047d5a0346d0b"  # its tag v1.0.20
 RATCHET = ["uvx", "--from", f"git+https://github.com/JordanOlivet/ci-workflows@{RATCHET_COMMIT}", "ratchet"]
 BASELINE = "ratchet-baseline.txt"
 # The source files held to the 600-line threshold. The check and the update share this list:
 # an update with a pathspec missing would drop the entries it no longer matches.
 SOURCE_PATHSPECS = ["*.java", "*.gradle", "*.py", "*.sh", "*.bat"]
+# White space hygiene (no layout formatter, ADR-046) covers the same files, the pristine
+# template left as its authors wrote it.
+WHITESPACE_PATHSPECS = [*SOURCE_PATHSPECS, ":!templates/"]
 
 
 def gradle(mod: str, *tasks: str) -> tuple[list[str], Path]:
@@ -44,6 +48,7 @@ STEPS: list[tuple[str, list[str], Path]] = [
     ("assets", ["uv", "run", "tools/check_assets.py"], REPO),
     ("file sizes", [*RATCHET, "sizes", "--baseline", BASELINE, *SOURCE_PATHSPECS], REPO),
     ("ADR numbers", [*RATCHET, "adr", "docs/adr"], REPO),
+    ("white space", [*RATCHET, "whitespace", *WHITESPACE_PATHSPECS], REPO),
     ("unit tests, core", *gradle("core", ":common:test")),
     ("unit tests, industry", *gradle("industry", ":common:test")),
 ]
@@ -60,9 +65,13 @@ def passed(command: list[str], directory: Path) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--update-baseline", action="store_true", help="lower and remove baseline entries; never adds or raises one")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--fix-whitespace", action="store_true", help="repair trailing white space, indentation tabs and missing final newlines")
+    mode.add_argument("--update-baseline", action="store_true", help="lower and remove baseline entries; never adds or raises one")
     arguments = parser.parse_args()
 
+    if arguments.fix_whitespace:
+        return subprocess.run([*RATCHET, "whitespace", "--fix", *WHITESPACE_PATHSPECS], cwd=REPO).returncode
     if arguments.update_baseline:
         return subprocess.run([*RATCHET, "sizes", "--baseline", BASELINE, "--update", *SOURCE_PATHSPECS], cwd=REPO).returncode
 
