@@ -2,11 +2,14 @@ package io.lakio.krios.industry.machine.rig;
 
 import java.util.BitSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import io.lakio.krios.industry.Constants;
 import io.lakio.krios.industry.IndustryBalance;
+import io.lakio.krios.industry.machine.module.ModuleType;
 import io.lakio.krios.industry.machine.zone.ZoneMachineBlockEntity;
 import io.lakio.krios.industry.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -26,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -143,6 +147,12 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     private final List<Block> samples = new java.util.ArrayList<>();
     /** Slice being mined, -1 when none is chosen yet. */
     private int sliceIndex = -1;
+    /**
+     * With a chunk-loading module (ADR-042): the chunk of the next slice to
+     * mine, which no player keeps loaded; held until it loads. Per wake.
+     */
+    @org.jetbrains.annotations.Nullable
+    private ChunkPos loadTarget;
     private int layerY;
     private int cellIndex;
     private BitSet completed = new BitSet();
@@ -380,11 +390,14 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
     protected void work(ServerLevel level, Work work) {
         progressed = false;
         waitingChunks = false;
+        loadTarget = null;
         if (!running) {
             return;
         }
         List<MiningZone.Slice> all = slices();
-        ItemStack[] tools = tools(level, work.yieldPoints);
+        // Silk Touch wins over Fortune, as in vanilla; inert off the network like every module.
+        boolean silk = work.online && modulePoints(ModuleType.SILK_TOUCH) > 0;
+        ItemStack[] tools = tools(level, silk ? 0 : work.yieldPoints, silk);
         breaker = null;
         protectedMods = new java.util.HashSet<>(io.lakio.krios.core.config.KriosConfig.get(level.getServer(),
                 io.lakio.krios.industry.IndustryConfig.RIG_PROTECTED_MODS));
@@ -396,7 +409,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
                 sliceIndex = -1;
             }
             if ((sliceIndex < 0 || completed.get(sliceIndex) || !isLoaded(level, all.get(sliceIndex)))
-                    && !pickSlice(level, all)) {
+                    && !pickSlice(level, all, work.chunkLoading)) {
                 break;
             }
             MiningZone.Slice slice = all.get(sliceIndex);
@@ -443,7 +456,7 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
      * loaded, else the next unfinished loaded one (from the top again).
      * False when none is left to mine now: done, or waiting for chunks.
      */
-    private boolean pickSlice(Level level, List<MiningZone.Slice> all) {
+    private boolean pickSlice(Level level, List<MiningZone.Slice> all, boolean chunkLoading) {
         int count = all.size();
         int start = Math.max(0, sliceIndex);
         for (int i = 0; i < count; i++) {
@@ -464,8 +477,38 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
             setChanged();
         } else {
             waitingChunks = true;
+            if (chunkLoading) {
+                // No player keeps the rest loaded: the module loads the next slice's chunk.
+                for (int i = 0; i < count; i++) {
+                    int candidate = (start + i) % count;
+                    if (!completed.get(candidate)) {
+                        loadTarget = new ChunkPos(all.get(candidate).chunkX(), all.get(candidate).chunkZ());
+                        break;
+                    }
+                }
+            }
         }
         return false;
+    }
+
+    /** The Rig holds its own chunk and the one it works (or is about to): two chunks. */
+    @Override
+    protected Set<ChunkPos> chunksToHold() {
+        Set<ChunkPos> chunks = new HashSet<>();
+        chunks.add(new ChunkPos(worldPosition));
+        List<MiningZone.Slice> all = slices();
+        if (running && sliceIndex >= 0 && sliceIndex < all.size()) {
+            chunks.add(new ChunkPos(all.get(sliceIndex).chunkX(), all.get(sliceIndex).chunkZ()));
+        }
+        if (loadTarget != null) {
+            chunks.add(loadTarget);
+        }
+        return chunks;
+    }
+
+    /** What the Rig takes: every zone machine's modules, and Silk Touch (ADR-040). */
+    public static boolean acceptsModule(ModuleType type) {
+        return type.fitsZoneMachine() || type == ModuleType.SILK_TOUCH;
     }
 
     /**
@@ -594,14 +637,16 @@ public class QuantumMiningRigBlockEntity extends ZoneMachineBlockEntity {
                 && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().startsWith("krios");
     }
 
-    /** This wake's tools, Fortune at the counted Yield points. */
-    private static ItemStack[] tools(ServerLevel level, int fortune) {
+    /** This wake's tools: Silk Touch with the module, else Fortune at the counted Yield points. */
+    private static ItemStack[] tools(ServerLevel level, int fortune, boolean silk) {
         ItemStack[] tools = new ItemStack[TOOLS.length];
+        var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         for (int i = 0; i < TOOLS.length; i++) {
             tools[i] = new ItemStack(TOOLS[i]);
-            if (fortune > 0) {
-                tools[i].enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-                        .getOrThrow(Enchantments.FORTUNE), fortune);
+            if (silk) {
+                tools[i].enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+            } else if (fortune > 0) {
+                tools[i].enchant(enchantments.getOrThrow(Enchantments.FORTUNE), fortune);
             }
         }
         return tools;

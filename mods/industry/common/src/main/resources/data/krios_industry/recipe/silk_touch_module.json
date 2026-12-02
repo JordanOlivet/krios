@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SAS",
+    "NMN",
+    " C "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "N": {
+      "item": "krios_core:neurite_ingot"
+    },
+    "M": {
+      "item": "krios_industry:yield_module"
+    },
+    "C": {
+      "item": "krios_core:chronite_shard"
+    }
+  },
+  "result": {
+    "id": "krios_industry:silk_touch_module",
+    "count": 1
+  }
+}

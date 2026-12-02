@@ -15,12 +15,12 @@ public class BioSynthesizerMenu extends CreatureZoneMenu {
     /** Client constructor. */
     public BioSynthesizerMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.BIO_SYNTHESIZER.get(), containerId, playerInventory, BioSynthesizerBlockEntity.ENGRAM_SLOTS,
-                0, BioSynthesizerBlockEntity.DATA_COUNT, EngramItem::isImprinted, ModuleType::isProcessAxis);
+                0, BioSynthesizerBlockEntity.DATA_COUNT, EngramItem::isImprinted, ModuleType::fitsZoneMachine);
     }
 
     public BioSynthesizerMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(ModMenus.BIO_SYNTHESIZER.get(), containerId, playerInventory, container, data,
-                BioSynthesizerBlockEntity.ENGRAM_SLOTS, 0, EngramItem::isImprinted, ModuleType::isProcessAxis);
+                BioSynthesizerBlockEntity.ENGRAM_SLOTS, 0, EngramItem::isImprinted, ModuleType::fitsZoneMachine);
     }
 
     /** Mob cap of the zone at the effective tier. */

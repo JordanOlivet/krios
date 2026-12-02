@@ -18,6 +18,13 @@ public final class IndustryConfig {
      */
     public static final KriosConfig.ListSetting RIG_PROTECTED_MODS = KriosConfig.registerList("rig_protected_mods");
 
+    /**
+     * Whether chunk-loading modules work on this server (ADR-042): 1 allows
+     * them (the default), 0 makes them inert and lets every chunk they held go.
+     */
+    public static final KriosConfig.IntSetting ZONE_CHUNK_LOADING =
+            KriosConfig.registerInt("zone_chunk_loading", 1, 0, 1);
+
     private IndustryConfig() {
     }
 

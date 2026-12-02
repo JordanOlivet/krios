@@ -15,12 +15,12 @@ public class PhaseDeathFieldMenu extends CreatureZoneMenu {
     public PhaseDeathFieldMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.PHASE_DEATH_FIELD.get(), containerId, playerInventory, 0,
                 ZoneMachineBlockEntity.BUFFER_SLOTS, PhaseDeathFieldBlockEntity.DATA_COUNT,
-                stack -> false, ModuleType::isProcessAxis);
+                stack -> false, ModuleType::fitsZoneMachine);
     }
 
     public PhaseDeathFieldMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(ModMenus.PHASE_DEATH_FIELD.get(), containerId, playerInventory, container, data,
-                0, ZoneMachineBlockEntity.BUFFER_SLOTS, stack -> false, ModuleType::isProcessAxis);
+                0, ZoneMachineBlockEntity.BUFFER_SLOTS, stack -> false, ModuleType::fitsZoneMachine);
     }
 
     /** PhaseDeathFieldBlockEntity.FILTER_* */

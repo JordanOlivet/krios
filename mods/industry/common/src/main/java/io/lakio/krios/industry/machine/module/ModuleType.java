@@ -6,7 +6,9 @@ package io.lakio.krios.industry.machine.module;
  * absurd count) — every machine formula takes the per-axis point total,
  * so marks mix freely in the same slots. ENERGY (+25%/pt energy from the
  * same fuel) is accepted by reactors only; LURE and LUCK (a fishing rod's
- * enchantments as modules, ADR-024) by the Quantum Lure only.
+ * enchantments as modules, ADR-024) by the Quantum Lure only; SILK_TOUCH
+ * by the Quantum Mining Rig only; CHUNK_LOADING by every zone machine
+ * (ADR-040, ADR-042). The last two are switches: one is enough.
  */
 public enum ModuleType {
     SPEED,
@@ -14,10 +16,17 @@ public enum ModuleType {
     YIELD,
     ENERGY,
     LURE,
-    LUCK;
+    LUCK,
+    SILK_TOUCH,
+    CHUNK_LOADING;
 
     /** The three axes every processing machine takes (speed, efficiency, yield). */
     public boolean isProcessAxis() {
         return this == SPEED || this == EFFICIENCY || this == YIELD;
+    }
+
+    /** What every zone machine takes: the three process axes and chunk loading. */
+    public boolean fitsZoneMachine() {
+        return isProcessAxis() || this == CHUNK_LOADING;
     }
 }

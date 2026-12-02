@@ -20,13 +20,13 @@ public class PlantingZoneMenu extends ZoneMachineMenu {
             Predicate<ItemStack> plantable) {
         super(type, containerId, playerInventory, PlantingZoneBlockEntity.PLANT_SLOTS,
                 ZoneMachineBlockEntity.BUFFER_SLOTS, PlantingZoneBlockEntity.DATA_COUNT,
-                plantable, ModuleType::isProcessAxis);
+                plantable, ModuleType::fitsZoneMachine);
     }
 
     protected PlantingZoneMenu(MenuType<?> type, int containerId, Inventory playerInventory,
             Container container, ContainerData data, Predicate<ItemStack> plantable) {
         super(type, containerId, playerInventory, container, data, PlantingZoneBlockEntity.PLANT_SLOTS,
-                ZoneMachineBlockEntity.BUFFER_SLOTS, plantable, ModuleType::isProcessAxis);
+                ZoneMachineBlockEntity.BUFFER_SLOTS, plantable, ModuleType::fitsZoneMachine);
     }
 
     /** Workable cells found by the last full pass; -1 until one completes. */

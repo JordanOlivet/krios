@@ -598,6 +598,13 @@ Settled at build, to judge in play:
 - **Checked end to end** on a dedicated NeoForge server: a Rig at the spawn under spawn protection had all 768 of its grass and dirt refused and left in place; the same Rig 200 blocks away mined them.
 - **Server config** (ADR-041): `rig_max_side` (256, from 16 to 1024; the zone map reads it from the menu) and `rig_protected_mods` (mod ids, empty as shipped; their blocks are counted with the refusals, so the player sees why they stay).
 
+**Fifth build: the two modules (PR 5, 2026-12-02)**
+
+- **Silk Touch module** (Rig only, unlocked at N8 with Yield II): the Rig's tools carry Silk Touch instead of Fortune; stone comes out as stone, an ore as its block. One is enough. The Stats panel's Fortune row reads "Silk" while it works.
+- **Chunk-loading module** (every zone machine, unlocked at N7 with Efficiency II), built per ADR-042: Krios's own tickets, saved with the level and laid again at server start. A farm holds its chunk and every chunk its zone touches; the Rig holds its chunk and the one it works, and loads the next unfinished slice itself when no player keeps it loaded. Inert off the network (after a 10-second grace) and when the server rule `zone_chunk_loading` is 0.
+- **Recipes** (placeholders): Silk Touch from a Yield module, string, an amethyst shard, neurite ingots and a chronite shard; chunk loading from an ender pearl, neurite ingots, a chronite shard and redstone.
+- **Textures**: drafts in palette A (new files only), for the user to polish: a whole block for Silk Touch, a 2×2 chunk grid for chunk loading.
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.

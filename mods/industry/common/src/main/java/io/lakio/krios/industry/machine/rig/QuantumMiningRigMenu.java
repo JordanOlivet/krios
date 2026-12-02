@@ -29,13 +29,13 @@ public class QuantumMiningRigMenu extends ZoneMachineMenu {
     public QuantumMiningRigMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.QUANTUM_MINING_RIG.get(), containerId, playerInventory, 0,
                 ZoneMachineBlockEntity.BUFFER_SLOTS, QuantumMiningRigBlockEntity.DATA_COUNT,
-                stack -> false, ModuleType::isProcessAxis);
+                stack -> false, QuantumMiningRigBlockEntity::acceptsModule);
         rig = null;
     }
 
     public QuantumMiningRigMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(ModMenus.QUANTUM_MINING_RIG.get(), containerId, playerInventory, container, data,
-                0, ZoneMachineBlockEntity.BUFFER_SLOTS, stack -> false, ModuleType::isProcessAxis);
+                0, ZoneMachineBlockEntity.BUFFER_SLOTS, stack -> false, QuantumMiningRigBlockEntity::acceptsModule);
         rig = container instanceof QuantumMiningRigBlockEntity be ? be : null;
     }
 

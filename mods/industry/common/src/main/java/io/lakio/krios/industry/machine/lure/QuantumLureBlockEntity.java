@@ -104,9 +104,9 @@ public class QuantumLureBlockEntity extends ZoneMachineBlockEntity {
         return false;
     }
 
-    /** The process axes plus the rod's enchantments as modules (ADR-024). */
+    /** What every zone machine takes, plus the rod's enchantments as modules (ADR-024). */
     public static boolean acceptsModule(ModuleType type) {
-        return type.isProcessAxis() || type == ModuleType.LURE || type == ModuleType.LUCK;
+        return type.fitsZoneMachine() || type == ModuleType.LURE || type == ModuleType.LUCK;
     }
 
     @Override

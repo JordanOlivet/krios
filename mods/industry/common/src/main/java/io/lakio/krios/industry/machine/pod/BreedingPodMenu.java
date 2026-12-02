@@ -13,12 +13,12 @@ public class BreedingPodMenu extends CreatureZoneMenu {
     /** Client constructor. */
     public BreedingPodMenu(int containerId, Inventory playerInventory) {
         super(ModMenus.BREEDING_POD.get(), containerId, playerInventory, BreedingPodBlockEntity.FOOD_SLOTS, 0,
-                BreedingPodBlockEntity.DATA_COUNT, BreedingPodBlockEntity::isFood, ModuleType::isProcessAxis);
+                BreedingPodBlockEntity.DATA_COUNT, BreedingPodBlockEntity::isFood, ModuleType::fitsZoneMachine);
     }
 
     public BreedingPodMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
         super(ModMenus.BREEDING_POD.get(), containerId, playerInventory, container, data,
-                BreedingPodBlockEntity.FOOD_SLOTS, 0, BreedingPodBlockEntity::isFood, ModuleType::isProcessAxis);
+                BreedingPodBlockEntity.FOOD_SLOTS, 0, BreedingPodBlockEntity::isFood, ModuleType::fitsZoneMachine);
     }
 
     /** Population cap per species in force. */

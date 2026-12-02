@@ -10,6 +10,9 @@ public class KriosIndustry implements ModInitializer {
     @Override
     public void onInitialize() {
         CommonClass.init();
+        // ADR-042: the chunk-loading modules' tickets, laid again once the levels exist.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(
+                io.lakio.krios.industry.machine.zone.ZoneChunkLoads::restoreAll);
         // Adapter allocated per external query only; our own machines use the
         // internal buffer directly. A configured face gates third-party TRE
         // access (complete contract); virgin faces stay exposed.

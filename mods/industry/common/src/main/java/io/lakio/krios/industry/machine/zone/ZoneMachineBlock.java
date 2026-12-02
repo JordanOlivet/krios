@@ -120,6 +120,10 @@ public abstract class ZoneMachineBlock extends BaseEntityBlock implements Networ
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ZoneMachineBlockEntity machine) {
             Containers.dropContents(level, pos, machine);
         }
+        if (!state.is(newState.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel server) {
+            // The chunks it kept loaded go with it (ADR-042).
+            ZoneChunkLoads.of(server).release(server, pos);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 

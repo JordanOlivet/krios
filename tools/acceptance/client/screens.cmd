@@ -294,6 +294,19 @@ state
 #expect state krios.maxSide 256
 #expect state krios.refused 0
 screenshot 13b-quantum-mining-rig
+# The Silk Touch module (ADR-040, PR 5): in the bay on the network, it wins
+# over Fortune and the Stats panel's Fortune row reads Silk; taken out, it does not.
+command item replace block 38 200 4 container.9 with krios_industry:silk_touch_module
+wait ticks 5
+state
+#expect state krios.silkTouch true
+krios set panel.stats on
+wait ticks 2
+screenshot 13b1-rig-silk-touch
+command item replace block 38 200 4 container.9 with minecraft:air
+wait ticks 5
+state
+#expect state krios.silkTouch false
 krios press start
 wait ticks 30
 state

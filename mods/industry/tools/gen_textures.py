@@ -1109,6 +1109,11 @@ YIELD_GLYPH = [(8, 5), (8, 6), (8, 7), (8, 8), (8, 9), (6, 7), (7, 7), (9, 7), (
 LURE_GLYPH = [(8, 5), (8, 6), (8, 7), (8, 8), (7, 9), (6, 9), (6, 8), (9, 9)]
 LUCK_GLYPH = [(6, 6), (7, 6), (9, 6), (10, 6), (6, 7), (10, 7), (8, 8),
               (6, 9), (10, 9), (6, 10), (7, 10), (9, 10), (10, 10)]
+# The Mining Rig's modules (draft, the user polishes): a whole block for
+# Silk Touch (it drops itself), a 2 x 2 chunk grid for chunk loading.
+SILK_GLYPH = [(6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (9, 7), (6, 8), (9, 8),
+              (6, 9), (7, 9), (8, 9), (9, 9), (7, 7)]
+CHUNK_GLYPH = [(x, y) for x in range(5, 10) for y in (5, 7, 9)] +               [(x, y) for x in (5, 7, 9) for y in (6, 8)]
 
 
 # ---------------------------------------------------------------- GUI
@@ -1381,6 +1386,8 @@ def main():
         "item/luck_module.png": module(LUCK_GLYPH, GROW),
         "item/lure_module_mk2.png": module(LURE_GLYPH, CYAN, mk2=True),
         "item/luck_module_mk2.png": module(LUCK_GLYPH, GROW, mk2=True),
+        "item/silk_touch_module.png": module(SILK_GLYPH, WOOL),
+        "item/chunk_loading_module.png": module(CHUNK_GLYPH, PHASE),
         "gui/fractal_grinder.png": gui_fractal_grinder(),
         "gui/plasma_forge.png": gui_fractal_grinder(),
         "gui/thermal_reactor.png": gui_thermal_reactor(),
