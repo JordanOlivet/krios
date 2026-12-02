@@ -1,0 +1,15 @@
+# ADR-045 — The check: assets, a file size ratchet, the ADR numbers, the unit tests
+
+**Date**: 2026-12-02 · **Status**: accepted · **Amends**: ADR-036
+
+The common rules (ADR-044) ask each project for one check command, run before each commit and by CI: format, static analysis, the fast tests and a file size ratchet. Krios had the pieces apart: the asset check and the GameTests in Industry's CI (ADR-036), the unit tests inside `build` (ADR-034). 14 source files are over 600 lines, from `gen_textures.py` (1,419) to `MiningRigGameTests.java` (625), and nothing kept them from growing.
+
+- The check is `uv run tools/check.py`, from the repository root: the asset check, the file size ratchet, the ADR numbers, the unit tests of core and of Industry. Krios has no root Gradle build, so the check is a script, as the project's other tools are. It runs every step even when one fails, so one run shows everything to fix.
+- File sizes: a source file (Java, Gradle, Python, shell and batch scripts) stays under 600 lines. `ratchet-baseline.txt` lists the files already above, with their size. A file that is not listed may not pass the threshold, a listed file may not grow, and when one shrinks the check fails until its entry is lowered (`uv run tools/check.py --update-baseline`, over the same files). An entry is never added or raised to make the check pass. A change that touches a listed file first extracts the part concerned, in a commit of its own that changes no behavior.
+- ADR numbers: the check fails when two files of `docs/adr/` share one.
+- Both come from `ratchet`, a command of the shared CI workflows repository (`JordanOlivet/ci-workflows`), run through `uvx` and pinned to a commit in `tools/check.py`. The check needs the network until uv has cached that commit.
+- CI: Industry's workflow runs the check, then the GameTests, after its build. Its paths gain the check, the baseline and `docs/adr/`, so a pull request that adds a decision runs it.
+- Rejected: a Gradle task. Each mod is its own build; a task in one would not be the project's.
+- Rejected: a git pre-commit hook (the unit tests take two minutes, and a hook is to enable on every clone); a hard threshold with no baseline (it would force splitting untested code at once).
+- Not done: a formatter and static analysis, each in a pull request of its own. The GameTests and the acceptance tools stay out of the check: they are the slower levels (`CLAUDE.md`, "Test levels").
+- Checked (2026-12-02, Windows). Clean: `0 finding(s)`, `ratchet sizes: 289 files checked, 14 over 600 lines, none grew`, `ratchet adr: 45 decisions in docs\adr, no number used twice`, `BUILD SUCCESSFUL` for each mod's unit tests, `check: 5 steps passed`. With three violations planted, then removed: a listed file one line longer (`MiningRigGameTests.java: grew from 625 to 626 lines`), a new file of 601 lines (`over the threshold of 600`), a second file numbered 44 (`number 44 is used by 044-planted.md, 044-the-common-process-rules.md`), and `check: 2 of 5 steps failed: file sizes, ADR numbers`.

@@ -44,7 +44,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [033](033-terminals-describe-themselves.md) | Terminals describe themselves: a readout and named controls, read by tests | 2026-11-25 | active |
 | [034](034-unit-tests.md) | Unit tests: JUnit in each mod's common, run by every build | 2026-11-25 | active |
 | [035](035-gametests.md) | GameTests: in each mod's jar, a vanilla generator in common, registered per loader | 2026-11-25 | active, amended by 036 |
-| [036](036-ci-runs-the-asset-checks-and-the-gametests.md) | CI runs the asset checks and the GameTests | 2026-11-25 | active |
+| [036](036-ci-runs-the-asset-checks-and-the-gametests.md) | CI runs the asset checks and the GameTests | 2026-11-25 | active, amended by 045 |
 | [037](037-every-ore-through-the-grinder.md) | Every ore through the grinder: Krios dusts for the vanilla metals, tag results for the rest | 2026-11-26 | active, amended by 038 |
 | [038](038-yield-doubles-then-stops-at-two-points-per-tier.md) | Yield doubles, then stops at two points per tier | 2026-11-27 | active |
 | [039](039-the-magma-reactor.md) | The Magma Reactor: lava in bulk, fluid faces, Energy capped per tier | 2026-11-27 | active |
@@ -53,6 +53,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [042](042-chunk-loading-through-krioss-own-tickets-saved-with-the.md) | Chunk loading through Krios's own tickets, saved with the level | 2026-12-02 | active |
 | [043](043-the-hud.md) | The HUD: an element the player places, behind a key with no default | 2026-12-02 | active |
 | [044](044-the-common-process-rules.md) | The common process rules: one file per decision, a journal, a status file | 2026-12-02 | active |
+| [045](045-the-check.md) | The check: assets, a file size ratchet, the ADR numbers, the unit tests | 2026-12-02 | active |
 
 ## Resolved outside ADRs
 
