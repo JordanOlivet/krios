@@ -10,9 +10,13 @@ Two plans, both validated by the user.
 
 **The second, after the user read the pull request**: drop the formatter, keep a white space hygiene check, and correct the common rule.
 
+**Test level**: none is new here. The hygiene command has unit and integration tests in its own repository; in this one the check must fail on planted faults, pass once they are repaired, and the pull request's CI run must show its line.
+
+**Risks**: a tab or a trailing blank that is meant (a `<<-` heredoc in a script, the inside of a multi-line string) would be reported, and changed by the repair: no file here has one, and the repair names each file it touches. The pristine template under `templates/` must stay out of both.
+
 ## Found
 
-- No style configuration existed. The Java code was regular: four spaces, 59 lines over 120 columns out of 33,866.
+- No style configuration existed. The Java code was regular: four spaces, 59 lines over 120 columns out of about 33,600.
 - On a scratch copy of the sources of Krios and of Farfield: palantir-java-format changes 213 of Krios's 245 Java files (1,873 lines more), google-java-format in its AOSP style 239 (4,747 more). Both rewrite Farfield's Stonecutter comments and refuse two of its files.
 - Eclipse's formatter, set to the style the code had, was the only one usable on both projects. It took three rounds of settings: the first cut two `else if` chains in two (`} else`, then `if` on the next line), found by the review; one setting, `keep_code_block_on_one_line`, made it fail on every file with no message.
 - Spotless hooks itself to `gradlew build` unless told not to: a release build would have fetched the formatter and failed on a layout.
@@ -38,7 +42,7 @@ Two plans, both validated by the user.
 
 ## What the user saw that the trial had not
 
-The trial counted files and lines. The user read the diff: lines cut at 120 columns, often leaving a lone last argument on its own line, and lines joined, a condition pulled up onto the line above. Counted after his remark, the Eclipse format commit held 39 places with a line cut, 12 with two lines joined, 31 with spacing only. ADR-046 of that branch and its journal said the formatter never joined lines; that was false in those 12 places.
+The trial counted files and lines. The user read the diff: lines cut at 120 columns, often leaving a lone last argument on its own line, and lines joined, a condition pulled up onto the line above. Counted after his remark, the Eclipse format commit held 39 places with a line cut, 12 with two lines joined, 31 with spacing only. That branch's own decision file (also numbered 046, never merged) and its journal said the formatter never joined lines; that was false in those 12 places.
 
 His words: "je trouve que c'est bizarre et pas spécialement utile". The decision is his: no formatter, the hygiene check if it is small.
 

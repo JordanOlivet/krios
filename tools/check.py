@@ -71,9 +71,9 @@ def main() -> int:
     arguments = parser.parse_args()
 
     if arguments.fix_whitespace:
-        return subprocess.run([*RATCHET, "whitespace", "--fix", *WHITESPACE_PATHSPECS], cwd=REPO).returncode
+        return 0 if passed([*RATCHET, "whitespace", "--fix", *WHITESPACE_PATHSPECS], REPO) else 1
     if arguments.update_baseline:
-        return subprocess.run([*RATCHET, "sizes", "--baseline", BASELINE, "--update", *SOURCE_PATHSPECS], cwd=REPO).returncode
+        return 0 if passed([*RATCHET, "sizes", "--baseline", BASELINE, "--update", *SOURCE_PATHSPECS], REPO) else 1
 
     failed = []
     for name, command, directory in STEPS:
