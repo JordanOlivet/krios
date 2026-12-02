@@ -50,7 +50,7 @@ public final class FaceOverlayRenderer {
     public static void render(PoseStack poseStack, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null || !holdsCalibrator(player)) {
+        if (player == null || minecraft.level == null || !CalibratorItem.heldBy(player)) {
             return;
         }
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
@@ -89,11 +89,6 @@ public final class FaceOverlayRenderer {
             }
         }
         buffers.endBatch(RenderType.debugQuads());
-    }
-
-    private static boolean holdsCalibrator(LocalPlayer player) {
-        return player.getMainHandItem().getItem() instanceof CalibratorItem
-                || player.getOffhandItem().getItem() instanceof CalibratorItem;
     }
 
     private static void renderMachine(PoseStack pose, VertexConsumer vc,

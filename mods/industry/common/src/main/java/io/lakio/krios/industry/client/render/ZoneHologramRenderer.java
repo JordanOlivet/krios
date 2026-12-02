@@ -62,7 +62,7 @@ public final class ZoneHologramRenderer {
                 pinned.remove();
             }
         }
-        if (holdsCalibrator(player)) {
+        if (CalibratorItem.heldBy(player)) {
             collectInRange(minecraft, player.blockPosition(), targets);
         }
         if (targets.isEmpty()) {
@@ -154,11 +154,6 @@ public final class ZoneHologramRenderer {
             vc.addVertex(m, p[0], y1, p[1]).setColor(R, G, B, a);
             vc.addVertex(m, p[0], y0, p[1]).setColor(R, G, B, a);
         }
-    }
-
-    private static boolean holdsCalibrator(LocalPlayer player) {
-        return player.getMainHandItem().getItem() instanceof CalibratorItem
-                || player.getOffhandItem().getItem() instanceof CalibratorItem;
     }
 
     private ZoneHologramRenderer() {
