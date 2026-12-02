@@ -50,7 +50,7 @@ Validated by the user before any change.
 
 - The review found two `else if` chains cut in two by the formatter (`} else`, then `if (...)` on the next line, its body pushed right). The setting `keep_else_statement_on_same_line` did it, on a condition that was already wrapped. Without it, no file of Krios or of Farfield has the fault. The format commit was made again from the plan's commit: the branch had not been pushed.
 - The review also found that Spotless hooks itself to `gradlew build`. A release build would have fetched the formatter and failed on a layout, before the check could report. `enforceCheck = false` leaves the formatter to the check.
-- A declaration whose hand layout broke after `=` was pulled back onto one line over 120 columns. `alignment_for_assignment` lets the formatter break there; 24 Java lines stay over 120 columns (59 before).
+- A declaration whose hand layout broke after `=` was pulled back onto one line over 120 columns. `alignment_for_assignment` lets the formatter break there; 17 lines of the mods' Java stay over 120 columns, long strings and comments the formatter does not cut.
 - ruff 0.17 formats the Python code blocks of Markdown files by default: its first run looked at 105 files, 95 of them Markdown. None changed, but a later code block in a decision's file would have been rewritten. `ruff.toml` holds it to `*.py`.
 - One Eclipse setting tried for the style, `keep_code_block_on_one_line`, makes the formatter fail on every file with no message. It was found by adding the settings one at a time on one file.
 
