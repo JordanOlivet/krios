@@ -615,6 +615,8 @@ In core, as ADR-043: while the Calibrator is in the main hand, a frame lists wha
 - **A plain block**: the blueprint.
 - **The player places it** (user: in a pack, the HUD elements of several mods overlap): a key with no default opens a screen where the frame is dragged, hidden or put back in its default corner, the top left. The frame grows with its text (the mockup's 190×50 is its smallest size), since the keys are written as the player bound them.
 
+**Decided after play (2026-12-02)**: the Calibrator does not set the zone's corners in the world; the map is enough. To revisit if players ask for it (user: "Pas besoin je pense. On verra en fonction des retours"). A terminal mark showing that a machine holds chunks loaded was offered and not taken, on the same terms.
+
 ## Open questions (implementation-time)
 
 - ~~**Responsiveness vs. the tickless policy (consigned 2026-10-09, user)**~~ — settled 2026-10-13 by **ADR-027** (measured; managed device scheduler). several play-test papercuts trace back to ADR-012/ADR-022 — outputs only leaving after an action, modules applying at the next action (both patched for the zone machines the same day: push-only wakes while the buffer drains, an immediate wake + in-flight rescale on a module swap). The user questions whether ticking is really that costly and expects krios_storage to make it worse. To revisit later as a whole: measure the actual cost of tickers vs. scheduled wakes, and settle a model that feels smooth and reactive (e.g. ticking while there is something to do, tickless only when truly idle). Not now.
