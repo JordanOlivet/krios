@@ -13,7 +13,7 @@ Read first, in order: `docs/STATUS.md` (where the project stands and what is nex
 All Gradle work happens inside a mod directory (`mods/industry` for day-to-day work: its dev runs load core as well; `mods/core` to build or run core alone):
 
 ```powershell
-uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, white space, both mods' unit tests (before each commit; CI runs it)
+uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, white space, Python analysis, both mods' Java analysis and unit tests (before each commit; CI runs it)
 cd mods\industry
 .\gradlew.bat build --no-daemon          # builds common + fabric + neoforge jars
 .\gradlew.bat neoforge:runServer         # dev server (run dir: neoforge\run, eula.txt required)
@@ -25,7 +25,7 @@ Dev runs load a recipe viewer (ADR-029): `dev_recipe_viewer` in each mod's `grad
 
 Python 3 goes through **uv** (`uv run <script>`; bare `python` may be 2.7).
 
-The check (ADR-045) is `uv run tools/check.py`, from the repository root: Krios has no root Gradle build, so it is a script. Its file size ratchet holds the source files to 600 lines: `ratchet-baseline.txt` lists the files already above, none of them may grow, and no other file may pass the threshold. It also fails when a listed file shrank and its entry was not lowered: run `uv run tools/check.py --update-baseline`, which lowers and removes entries; never raise or add one by hand. There is no layout formatter (ADR-046, which holds the trial that ruled it out): the check holds white space hygiene only, on the source files outside `templates/`: no trailing white space, no tab in an indentation, a final newline. `uv run tools/check.py --fix-whitespace` repairs what it reports.
+The check (ADR-045) is `uv run tools/check.py`, from the repository root: Krios has no root Gradle build, so it is a script. Its file size ratchet holds the source files to 600 lines: `ratchet-baseline.txt` lists the files already above, none of them may grow, and no other file may pass the threshold. It also fails when a listed file shrank and its entry was not lowered: run `uv run tools/check.py --update-baseline`, which lowers and removes entries; never raise or add one by hand. There is no layout formatter (ADR-046, which holds the trial that ruled it out): the check holds white space hygiene only, on the source files outside `templates/`: no trailing white space, no tab in an indentation, a final newline. `uv run tools/check.py --fix-whitespace` repairs what it reports. Static analysis (ADR-047): Error Prone runs in every Java compilation of both mods and fails it on its own error rules and seven named ones, listed in each mod's `buildSrc/src/main/groovy/multiloader-common.gradle`; `ruff check` runs on the Python tools with its default rules (`ruff.toml`). A finding is fixed; a `noqa` stays only where the code means what the rule warns of, with its reason on the line.
 
 Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
 
@@ -102,7 +102,6 @@ The process (plan, branches and pull requests, review, definition of done, ADRs,
 - Language: docs/code/commits in English; conversation with the user in French.
 - The journal is `docs/journal/`, one file per subject. The daily logs of `docs/progress/` end on 2026-12-02 and stay as an archive: read them for what came before, never add to them.
 - The Markdown files are not hard-wrapped: one line per paragraph and per list item. Only the archived daily logs keep the wrap they were written with.
-- The check has no static analysis yet: it comes in a pull request of its own.
 - Never propose a release (a tag, a publication), nor list one among the next steps: the user says when one happens. Next steps offer features, design and fixes; release preparation waits for his call.
 - The tests have more levels than the common three: a static asset check beside the unit tests, and two end-to-end tools (servers, clients); see "Test levels".
 - Docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main` (the user, 2026-11-25, after 0.1.0); everything else (code, build, workflows, assets) goes through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict.

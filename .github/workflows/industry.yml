@@ -12,6 +12,8 @@ on:
       - 'docs/listing/*.py'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
+      # The Python analysis's configuration (ADR-047).
+      - 'ruff.toml'
       - '.github/workflows/industry.yml'
   pull_request:
     paths:
@@ -23,6 +25,8 @@ on:
       - 'docs/listing/*.py'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
+      # The Python analysis's configuration (ADR-047).
+      - 'ruff.toml'
       - '.github/workflows/industry.yml'
 
 jobs:
@@ -31,7 +35,7 @@ jobs:
     with:
       working-directory: mods/industry
       artifact-name: krios_industry-jars
-      # The project's check (ADR-045, ADR-046: both mods' assets, the file sizes, the ADR numbers, the white
-      # space hygiene, both mods' unit tests), then both mods' game tests on both loaders, since Industry
-      # loads core.
+      # The project's check (ADR-045 to ADR-047: both mods' assets, the file sizes, the ADR numbers, the
+      # white space hygiene, the Python analysis, both mods' Java analysis and unit tests), then both mods'
+      # game tests on both loaders, since Industry loads core.
       checks: uv run tools/check.py && uv run tools/acceptance/gametest.py

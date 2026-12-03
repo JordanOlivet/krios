@@ -2,15 +2,16 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""The project's check (ADR-045, ADR-046): what every commit passes, and what CI runs after the build.
+"""The project's check (ADR-045 to ADR-047): what every commit passes, and what CI runs after the build.
 
     uv run tools/check.py                    # the check
     uv run tools/check.py --fix-whitespace   # repair what the white space step reports
     uv run tools/check.py --update-baseline  # after a listed file shrank: lower its entry
 
-Six steps, all run even when one fails, so one run shows everything to fix: the asset
-check, the file size ratchet, the ADR numbers, the white space hygiene, and the unit tests
-of core and of Industry. Exit code 1 when a step failed.
+Seven steps, all run even when one fails, so one run shows everything to fix: the asset
+check, the file size ratchet, the ADR numbers, the white space hygiene, the static analysis
+of the Python tools, and the unit tests of core and of Industry, whose compilation runs the
+static analysis of the Java code. Exit code 1 when a step failed.
 """
 from __future__ import annotations
 
@@ -33,6 +34,9 @@ SOURCE_PATHSPECS = ["*.java", "*.gradle", "*.py", "*.sh", "*.bat"]
 # White space hygiene (no layout formatter, ADR-046) covers the same files, the pristine
 # template left as its authors wrote it.
 WHITESPACE_PATHSPECS = [*SOURCE_PATHSPECS, ":!templates/"]
+# Static analysis of the Python tools (ADR-047), its files in ruff.toml. Pinned: a newer ruff
+# can add rules that fail the check. The Java code's is Error Prone, in the mods' builds.
+RUFF = ["uvx", "ruff@0.17.6"]
 
 
 def gradle(mod: str, *tasks: str) -> tuple[list[str], Path]:
@@ -49,8 +53,9 @@ STEPS: list[tuple[str, list[str], Path]] = [
     ("file sizes", [*RATCHET, "sizes", "--baseline", BASELINE, *SOURCE_PATHSPECS], REPO),
     ("ADR numbers", [*RATCHET, "adr", "docs/adr"], REPO),
     ("white space", [*RATCHET, "whitespace", *WHITESPACE_PATHSPECS], REPO),
-    ("unit tests, core", *gradle("core", ":common:test")),
-    ("unit tests, industry", *gradle("industry", ":common:test")),
+    ("Python analysis", [*RUFF, "check", "."], REPO),
+    ("Java analysis and unit tests, core", *gradle("core", ":common:test")),
+    ("Java analysis and unit tests, industry", *gradle("industry", ":common:test")),
 ]
 
 
