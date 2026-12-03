@@ -85,9 +85,10 @@ def viewer_jars(versions: dict, loader: str, viewer: str) -> list[Path]:
     return keep
 
 
-def prepare(run_dir: Path, loader: str, scenario: Path, mods: list[Path] | None) -> None:
-    """The game directory before a launch. mods: the whole mods folder of a production game
-    (emptied first), or None for a dev client (Rehearsal's jar only, and only on Fabric)."""
+def prepare(run_dir: Path, loader: str, scenario: Path, harness: Path, others: list[Path] | None) -> None:
+    """The game directory before a launch. harness: Rehearsal's jar, in the mods folder of every
+    run. others: the rest of a production game's mods folder (emptied first), or None for a
+    dev client, whose other mods Gradle brings."""
     run_dir.mkdir(parents=True, exist_ok=True)
     write_options(run_dir)
     if loader == "neoforge":
@@ -101,18 +102,14 @@ def prepare(run_dir: Path, loader: str, scenario: Path, mods: list[Path] | None)
             text += "earlyWindowControl = false\n"
         fml.write_text(text, encoding="utf-8", newline="\n")
     folder = run_dir / "mods"
-    if mods is not None:
+    if others is not None:
         shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        for jar in mods:
-            shutil.copy2(jar, folder)
-    elif loader == "fabric":
-        # Loom 1.8 refuses Rehearsal's jar as a mod dependency (built with a newer Loom):
-        # the loader takes it from the run's mods folder instead.
-        folder.mkdir(exist_ok=True)
-        for old in folder.glob("rehearsal-*.jar"):
-            old.unlink()
-        shutil.copy2(rehearsal_jar("fabric"), folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    # A dev client keeps its folder between runs: another version's jar must not stay beside.
+    for old in folder.glob("rehearsal-*.jar"):
+        old.unlink()
+    for jar in [harness, *(others or [])]:
+        shutil.copy2(jar, folder)
     # A fresh world each run: the scenario creates the one it names.
     for line in scenario.read_text(encoding="utf-8").splitlines():
         words = line.split()
@@ -301,6 +298,8 @@ def main() -> int:
     parser.add_argument("--java", help="the Java 21+ (or its JDK home) of a production client and server")
     parser.add_argument("--window", default="background", choices=["background", "minimized", "normal"])
     parser.add_argument("--timeout", type=int, default=900, help="seconds before one run is given up")
+    parser.add_argument("--rehearsal-dir", metavar="CHECKOUT",
+                        help="a Rehearsal checkout whose own build is run instead of the pinned release")
     parser.add_argument("--server", metavar="local|HOST:PORT",
                         help="join a server instead of opening a world: 'local' starts the matching one "
                              "(and stops it), HOST:PORT joins a running one where the player must be an "
@@ -316,7 +315,7 @@ def main() -> int:
         sa.mod_jar("krios_core", args.loader)  # fails early when the jars are not built
         sa.mod_jar("krios_industry", args.loader)
         install_prod(args.loader, versions, java)
-    rehearsal_jar(args.loader)  # fails early with what is missing
+    harness = rehearsal_jar(versions, args.loader, args.rehearsal_dir)
 
     here = HERE / "client"
     if args.scenario:
@@ -334,7 +333,7 @@ def main() -> int:
             server = LocalServer(args.loader, args.prod, runs[0][1], versions, java)
         address = server.address if server else args.server
         for scenario, viewer in runs:
-            results.append((scenario.stem, viewer, run_one(args, scenario.resolve(), viewer, address, versions, java)))
+            results.append((scenario.stem, viewer, run_one(args, scenario.resolve(), viewer, address, versions, java, harness)))
     finally:
         if server:
             errors = server.errors()
@@ -432,7 +431,7 @@ def expectations(scenario: Path, replies: list[dict]) -> tuple[int, list[str]]:
 
 
 def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str | None, versions: dict,
-            java: str | None) -> bool:
+            java: str | None, harness: Path) -> bool:
     """One client launch on one command file; True when nothing failed."""
     if not scenario.exists():
         sys.exit(f"no scenario {scenario}")
@@ -448,8 +447,8 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
     if args.prod:
         run_dir = PROD / args.loader
         mods = [sa.mod_jar("krios_core", args.loader), sa.mod_jar("krios_industry", args.loader),
-                rehearsal_jar(args.loader), *viewer_jars(versions, args.loader, viewer)]
-        prepare(run_dir, args.loader, scenario, mods)
+                *viewer_jars(versions, args.loader, viewer)]
+        prepare(run_dir, args.loader, scenario, harness, mods)
         jvm = (f"-Xmx4G -Drehearsal=true -Drehearsal.extensions={EXTENSION}"
                + (f" -Drehearsal.window={args.window}" if args.window != "normal" else ""))
         command = [*portablemc(args.loader), "start", game_version(versions, args.loader), "-u", PLAYER,
@@ -461,7 +460,7 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
         cwd = PROD
     else:
         run_dir = MOD / args.loader / "runs" / "rehearsal"
-        prepare(run_dir, args.loader, scenario, None)
+        prepare(run_dir, args.loader, scenario, harness, None)
         gradlew = str(MOD / ("gradlew.bat" if WINDOWS else "gradlew"))
         command = [gradlew, f"{args.loader}:runClient", "--no-daemon", "-q",
                    f"-Prehearsal={args.window}", f"-Pdev_recipe_viewer={viewer}"]

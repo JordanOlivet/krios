@@ -61,9 +61,9 @@ loom {
             ideConfigGenerated(true)
             runDir('runs/client')
             // -Prehearsal[=background|minimized|normal]: an automated run under Rehearsal, the
-            // client test mod, in a game directory of its own. Loom 1.8 refuses its jar as a
-            // mod dependency (built with a newer Loom), so tools/acceptance/client_acceptance.py
-            // copies it into that directory's mods folder instead.
+            // client test mod, in a game directory of its own. tools/acceptance/client_acceptance.py
+            // puts its jar in that directory's mods folder (ADR-048); Loom 1.8 would refuse it as
+            // a mod dependency anyway (built with a newer Loom).
             if (project.hasProperty('rehearsal')) {
                 runDir('runs/rehearsal')
                 property('rehearsal', 'true')

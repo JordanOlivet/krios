@@ -38,7 +38,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [027](027-machines-tick-through-a-managed-device-scheduler.md) | Machines tick through a managed device scheduler | 2026-10-13 | active |
 | [028](028-krios-core-is-extracted-before-the-first-public-release.md) | krios_core is extracted before the first public release | 2026-11-22 | active |
 | [029](029-recipe-viewers.md) | Recipe viewers: native JEI and EMI plugins, optional, in common code | 2026-11-23 | active, amended by 032 |
-| [030](030-acceptance-tests-run-without-the-user.md) | Acceptance tests run without the user: servers over RCON, clients under Rehearsal | 2026-11-23 | active, amended by 031, 033, 034, 035, 036 |
+| [030](030-acceptance-tests-run-without-the-user.md) | Acceptance tests run without the user: servers over RCON, clients under Rehearsal | 2026-11-23 | active, amended by 031, 033, 034, 035, 036, 048 |
 | [031](031-upgrade-test.md) | Upgrade test: a release's world is rebuilt from its published jars, never archived | 2026-11-25 | active |
 | [032](032-recipe-transfer.md) | Recipe transfer: vanilla clicks, routed by the machine's menu | 2026-11-25 | active |
 | [033](033-terminals-describe-themselves.md) | Terminals describe themselves: a readout and named controls, read by tests | 2026-11-25 | active |
@@ -56,6 +56,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [045](045-the-check.md) | The check: assets, a file size ratchet, the ADR numbers, the unit tests | 2026-12-02 | active, amended by 046, 047 |
 | [046](046-no-layout-formatter.md) | No layout formatter: a white space hygiene check | 2026-12-02 | active |
 | [047](047-static-analysis.md) | Static analysis: Error Prone and ruff, a short list of rules | 2026-12-03 | active |
+| [048](048-rehearsal-by-released-version.md) | Rehearsal by released version, not from a checkout | 2026-12-03 | active |
 
 ## Resolved outside ADRs
 

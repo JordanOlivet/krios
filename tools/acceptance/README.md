@@ -123,7 +123,9 @@ uv run tools/acceptance/client_acceptance.py neoforge --scenario tools/acceptanc
 
 The client stays out of the way: its own game directory (`mods/industry/<loader>/runs/rehearsal`, so the dev client's options and saves are never touched), a 1280x720 window behind the others without the focus (`--window minimized` or `normal` to change that), sound off. A run is one launch, about two minutes.
 
-Setup, once per machine: a Rehearsal checkout built with `gradlew build`, named in `local.properties` at the repository root (copy `local.properties.example`). `-Prehearsal` is what turns a dev client into a test client; nothing of it exists in a normal run or in the jars.
+No setup: Rehearsal is a pinned dependency (ADR-048). `versions.toml` names its version under `[rehearsal]`, and the tool downloads that release's jar once into `build/acceptance/downloads/` and puts it in the run's `mods` folder. A scenario that needs a newer verb raises the version in the same pull request; a Rehearsal change does not exist here until it is released there. `-Prehearsal` is what turns a dev client into a test client; nothing of it exists in a normal run or in the jars.
+
+`--rehearsal-dir <checkout>` runs a Rehearsal checkout's own build instead (the newest jar of its `output/`), for a change there that is not released yet. The tool prints the jar, its date and the checkout's HEAD, and refuses a jar older than the checkout's last commit. A change to Krios is not verified on such a run.
 
 ## The suite
 
@@ -223,10 +225,10 @@ Learned on the first runs:
 - **A terminal's own controls are pressed by name** (`krios set`, `krios press`), never at a pixel: the layout can move, and a panel's open state is kept between runs (`config/krios_core-client.properties`), so a blind click toggles from wherever the last run left it. Pixels are left for what is not ours: `cursor <x> <y>` on a viewer's recipe screen, which depends on the 640x360 GUI the run fixes.
 - **A terminal swallows the first click of its boot flicker**: `krios press` refuses to click during it. Wait the usual 8 ticks after `wait screen`.
 - **A value that goes through the server takes a few ticks to come back** (the distribution toggle, the Codex badge): `wait ticks 10` before the `state` that checks it.
-- **`click shift` and `key <name> shift` hold the modifier for whoever asks the keyboard** (`Screen.hasShiftDown()`, which both viewers do for "move all that fits"), from the press to the release. It needs a Rehearsal built from its `main` of 2026-11-25 or later: an older jar refuses `click shift` as a failed command.
+- **`click shift` and `key <name> shift` hold the modifier for whoever asks the keyboard** (`Screen.hasShiftDown()`, which both viewers do for "move all that fits"), from the press to the release. Rehearsal has it since its 0.1.0.
 - **A machine that works changes its slots under the test.** For a count to hold, the machine has no energy (no network, no reactor beside it); the reactor lights whatever it is given, so its proof is the inventory.
 - With JEI and EMI both loaded, EMI leaves out JEI's plugin of a mod that has an EMI plugin: test each viewer alone.
-- **On Fabric, Rehearsal's jar goes in the run's `mods` folder** (the tool copies it): it is built with a newer Loom than this repository's, which refuses it as a mod dependency. The loader remaps it at launch.
+- **Rehearsal's jar goes in the run's `mods` folder** on both loaders (the tool copies it, and removes another version's first). On Fabric it could not come from the build anyway: it is built with a newer Loom than this repository's, which refuses it as a mod dependency. The loader remaps it at launch.
 - **Two runs seconds apart share a log file name**: the tool deletes the previous `latest.log` before a launch, or it would read "inbox on" from the run before.
 
 ## Not there yet
