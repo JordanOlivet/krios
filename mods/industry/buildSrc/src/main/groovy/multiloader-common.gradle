@@ -1,6 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'net.ltgt.errorprone'
 }
 
 base {
@@ -61,6 +62,22 @@ repositories {
             }
         }
         filter { includeGroup('dev.emi') }
+    }
+}
+
+// Static analysis (ADR-047): Error Prone runs in every Java compilation and fails it on its
+// own error rules and on the rules named below, which point at real bugs. Its warnings are
+// off: on this code they are mostly style. The version is pinned, since a newer one can add
+// rules that fail the build.
+dependencies {
+    errorprone 'com.google.errorprone:error_prone_core:2.53.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        disableAllWarnings = true
+        error('EmptyCatch', 'FutureReturnValueIgnored', 'IntLongMath', 'ListRemoveAmbiguous',
+                'MissingOverride', 'ModifyCollectionInEnhancedForLoop', 'NarrowCalculation')
     }
 }
 

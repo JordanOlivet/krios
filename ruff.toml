@@ -1,0 +1,5 @@
+# Static analysis of the Python tools (ADR-047): ruff's default rules, run by tools/check.py.
+# Python files only (ruff would also read the code blocks of Markdown files), the pristine
+# template left as its authors wrote it.
+include = ["*.py"]
+extend-exclude = ["templates/"]
