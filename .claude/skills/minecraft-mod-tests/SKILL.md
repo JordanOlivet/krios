@@ -35,6 +35,7 @@ Launch rules, the scenario `.cmd` language (`#expect`, `krios set`, `krios press
 - A HUD element with no screen is driven the same way: its shown flag goes in the test extension's `state` readout, the scenario presses its key by name (bound in the run's `options.txt`), then `#expect state <path> true|false` on each side of the press.
 - A new check is proven red first (unfixed build or tampered jar), then the fix runs green.
 - A drag check goes through the game's own mouse path: `cursor point <control>`, `drag dx dy`, `cursor off`, then `state` and `#expect`. Tests that call the handler directly miss a screen that swallows the drag before the overlay sees it.
+- A wait is a condition with a deadline, never a fixed count of ticks: a count passes on a quiet machine and fails on a loaded one, and the failing line moves from run to run on the same jars. A scrollable list's length follows the zone's terrain, so assert its scroll against its own end (`maxScroll`), never against a literal. When a scenario turns red on a new line each run, record it as unproven in the report, not as the mod's fault.
 - Insert new scenario steps after the screenshot anchor they extend, and write them with a script (CRLF-safe) rather than hand-edited; a scenario file may be CRLF.
 
 Wiring snippets and the run-block settings: `references/gametest-wiring.md`.

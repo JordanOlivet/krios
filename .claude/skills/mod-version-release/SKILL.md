@@ -1,0 +1,20 @@
+---
+name: mod-version-release
+description: Use when tagging a Krios release or checking a release run.
+category: workflow
+---
+
+# Mod version release
+
+Tag and publish only on the user's explicit go, and only once the version's roadmap section is done and its pre-release pass is recorded. Tags are annotated, named `<mod>/vX.Y.Z`, and sit on a commit already on `main`.
+
+1. Tag the validated commit: `git tag -a core/v0.2.0 -m "Krios: Core 0.2.0"`, then push that tag alone with `rtk git push origin core/v0.2.0`. When Industry needs the new Core, tag and publish Core first.
+2. Find the run by its tag, not by the latest run: `gh run list --workflow core-release.yml` (or `industry-release.yml`), keep the one whose `headBranch` is the tag, then `gh run watch <id> --exit-status`. Read every job: Prepare release, Build, Publish NeoForge, Publish Fabric, GitHub Release.
+3. Check each destination on its own:
+   - GitHub: `gh release view <tag> --json isDraft,assets` must show `draft: false` and both loaders' jars.
+   - Modrinth: `https://api.modrinth.com/v2/project/krios-<mod>/version` lists `X.Y.Z+neoforge` and `X.Y.Z+fabric`.
+   - CurseForge: only the job's result; its page is pasted by hand and is not read back.
+4. Store pages: push only the text the user validated (see `mod-store-listing`), then read it back.
+5. Docs in one commit on `main`, after the tags: the roadmap moves the version under "Released" with its date and tag; `docs/STATUS.md` states the release; a journal file records the pre-release pass, what it found, and what stays not verified.
+6. A red client pass is the user's decision to make: write each red line and its reading in the journal, never as a pass.
+7. Report each point with its run id or URL, and say which destination was not read back.
