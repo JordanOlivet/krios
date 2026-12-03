@@ -150,7 +150,7 @@ def kill_tree(process: subprocess.Popen) -> None:
     if process.poll() is not None:
         return
     if WINDOWS:
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=False, capture_output=True)
     else:
         process.kill()
 
@@ -162,9 +162,9 @@ def game_pids(run_dir: Path) -> list[int]:
     script = (
         "Get-CimInstance Win32_Process -Filter \"Name = 'java.exe' OR Name = 'javaw.exe'\" | "
         "Where-Object { $_.CommandLine -and $_.CommandLine -notmatch 'GradleDaemon|GradleWrapperMain|GradleWorkerMain' "
-        f"-and ($_.CommandLine -replace '/', '\\').Contains('{str(run_dir)}') }} | ForEach-Object {{ $_.ProcessId }}"
+        f"-and ($_.CommandLine -replace '/', '\\').Contains('{run_dir!s}') }} | ForEach-Object {{ $_.ProcessId }}"
     )
-    done = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True)
+    done = subprocess.run(["powershell", "-NoProfile", "-Command", script], check=False, capture_output=True, text=True)
     return [int(x) for x in done.stdout.split() if x.isdigit()]
 
 
@@ -206,7 +206,7 @@ def install_prod(loader: str, versions: dict, java: str) -> None:
     print(f"Installing {game_version(versions, loader)} for the production client (once; see {log}) ...")
     with log.open("w", encoding="utf-8") as sink:
         done = subprocess.run([*portablemc(loader), "start", "--dry", game_version(versions, loader), "--jvm", java],
-                              stdout=sink, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+                              check=False, stdout=sink, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
     if done.returncode != 0:
         sys.exit(f"portablemc could not install {game_version(versions, loader)}: see {log}")
 
@@ -568,7 +568,7 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
     if failure is not None:
         kill_tree(process)
         for pid in game_pids(run_dir):
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], check=False, capture_output=True)
 
     # The replies: one JSON line per command.
     replies = []

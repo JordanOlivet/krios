@@ -38,13 +38,13 @@ def recv(sock):
 def main():
     sock = socket.create_connection((HOST, PORT), timeout=10)
     send(sock, 1, AUTH, PASSWORD)
-    req_id, ptype, _ = recv(sock)
+    req_id, _, _ = recv(sock)
     if req_id == -1:
         print("AUTH FAILED")
         sys.exit(1)
     for i, cmd in enumerate(sys.argv[1:], start=2):
         send(sock, i, EXEC, cmd)
-        rid, ptype, body = recv(sock)
+        _, _, body = recv(sock)
         print(f"> {cmd}\n{body}")
     sock.close()
 
