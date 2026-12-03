@@ -56,7 +56,7 @@ STEPS: list[tuple[str, list[str], Path]] = [
 
 def passed(command: list[str], directory: Path) -> bool:
     try:
-        return subprocess.run(command, cwd=directory).returncode == 0
+        return subprocess.run(command, check=False, cwd=directory).returncode == 0
     except OSError as error:
         # A tool that is not installed (uv, sh) fails its step; the other steps still run.
         print(f"check: cannot start {command[0]}: {error}", flush=True)

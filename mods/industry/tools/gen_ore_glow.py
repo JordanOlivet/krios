@@ -13,13 +13,13 @@ Pure stdlib. Run from anywhere: python mods/industry/tools/gen_ore_glow.py
 """
 
 import struct
+import sys
 import zlib
 from pathlib import Path
 
-import sys
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_textures import CORE_ASSETS as ASSETS, Img  # noqa: E402 (the ores are Krios: Core content)
+from gen_textures import CORE_ASSETS as ASSETS  # the ores are Krios: Core content
+from gen_textures import Img
 
 ORES = [
     "chronite_ore",

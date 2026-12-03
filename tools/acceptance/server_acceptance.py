@@ -32,6 +32,7 @@ import time
 import tomllib
 import urllib.request
 from pathlib import Path
+from typing import ClassVar
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -98,7 +99,7 @@ class Checks:
 # ----------------------------------------------------------------------- rcon
 
 class Rcon:
-    def __init__(self, net: "Net") -> None:
+    def __init__(self, net: Net) -> None:
         last: Exception | None = None
         for _ in range(20):
             try:
@@ -196,14 +197,14 @@ def pid_listening(port: int) -> int | None:
         if os.name == "nt":
             # Bytes, and no state word: netstat's text follows the system language
             # and code page. A listening socket has no remote end.
-            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True).stdout
+            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], check=False, capture_output=True).stdout
             for line in out.decode("ascii", "replace").splitlines():
                 parts = line.split()
                 if (len(parts) >= 5 and parts[0] == "TCP" and parts[1].endswith(f":{port}")
                         and parts[2] in ("0.0.0.0:0", "[::]:0")):
                     return int(parts[-1])
         else:
-            out = subprocess.run(["ss", "-ltnpH", f"sport = :{port}"], capture_output=True).stdout.decode("utf-8", "replace")
+            out = subprocess.run(["ss", "-ltnpH", f"sport = :{port}"], check=False, capture_output=True).stdout.decode("utf-8", "replace")
             m = re.search(r"pid=(\d+)", out)
             if m:
                 return int(m.group(1))
@@ -214,7 +215,7 @@ def pid_listening(port: int) -> int | None:
 
 def pid_alive(pid: int) -> bool:
     if os.name == "nt":
-        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], capture_output=True).stdout
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], check=False, capture_output=True).stdout
         return f'"{pid}"' in out.decode("ascii", "replace")
     try:
         os.kill(pid, 0)
@@ -225,8 +226,7 @@ def pid_alive(pid: int) -> bool:
 
 class Server:
     """One launched server process: its log, its stop, its process tree."""
-
-    launched: list["Server"] = []
+    launched: ClassVar[list[Server]] = []
 
     def __init__(self, target: str, phase: str, command: list[str], cwd: Path, run_dir: Path, net: Net):
         self.target = target
@@ -237,7 +237,7 @@ class Server:
         (WORK / "logs").mkdir(parents=True, exist_ok=True)
         self.console = WORK / "logs" / f"{target}-{phase}.console.log"
         self.started = time.time()
-        self._out = open(self.console, "wb")
+        self._out = open(self.console, "wb")  # noqa: SIM115 (the server writes to it until stop() closes it)
         flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         self.proc = subprocess.Popen(command, cwd=cwd, stdout=self._out, stderr=subprocess.STDOUT,
                                      stdin=subprocess.DEVNULL, **flags)
@@ -286,9 +286,9 @@ class Server:
         """Kills the whole tree: a dev server is a grandchild of the Gradle wrapper."""
         if os.name == "nt":
             if self.proc.poll() is None:
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], capture_output=True)
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], check=False, capture_output=True)
             if self.server_pid is not None and pid_alive(self.server_pid):
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.server_pid)], capture_output=True)
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.server_pid)], check=False, capture_output=True)
         else:
             try:
                 os.killpg(self.proc.pid, signal.SIGKILL)
@@ -795,7 +795,7 @@ def third_parties(v: dict, loader: str, viewers: bool) -> list[Path]:
 
 def java_major(java: str) -> tuple[int, str]:
     try:
-        out = subprocess.run([java, "-version"], capture_output=True, text=True)
+        out = subprocess.run([java, "-version"], check=False, capture_output=True, text=True)
     except OSError as e:
         return 0, str(e)
     text = (out.stderr + out.stdout).strip()
@@ -836,7 +836,7 @@ def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: 
                 d / f"neoforge-{version}-installer.jar")
             say(f"  installing NeoForge {version} into {server_dir.relative_to(REPO)}")
             with open(server_dir / "install.log", "wb") as log:
-                done = subprocess.run([java, "-jar", str(installer), "--install-server", "."], cwd=server_dir,
+                done = subprocess.run([java, "-jar", str(installer), "--install-server", "."], check=False, cwd=server_dir,
                                       stdout=log, stderr=subprocess.STDOUT)
             if done.returncode != 0:
                 raise SystemExit(f"the NeoForge installer failed, see {server_dir / 'install.log'}")
@@ -871,7 +871,7 @@ def build_mods() -> None:
         log.parent.mkdir(parents=True, exist_ok=True)
         say(f"Building {MODS[mod].relative_to(REPO)} ...")
         with open(log, "wb") as out:
-            done = subprocess.run(gradle(MODS[mod], "build", "--no-daemon", "-q"), cwd=MODS[mod],
+            done = subprocess.run(gradle(MODS[mod], "build", "--no-daemon", "-q"), check=False, cwd=MODS[mod],
                                   stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         if done.returncode != 0:
             tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
@@ -897,13 +897,13 @@ def run_phase(c: Checks, phase: str, command: list[str], cwd: Path, run_dir: Pat
         rcon = Rcon(net)
         try:
             result = body(server, rcon)
-        except Exception as e:  # a broken connection or an unexpected answer is a failed run, not a crash
+        except Exception as e:  # noqa: BLE001 (a broken connection or an unexpected answer is a failed run, not a crash)
             c.check("the phase ran to its end", False, repr(e))
         try:
             rcon.cmd("save-all flush")
             rcon.stop()
             stopped = True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 (the same: a failed check, and the run goes on)
             c.check("the server took the stop command", False, repr(e))
         rcon.close()
         if stopped:
@@ -936,7 +936,7 @@ def release_jar(v: dict, mod: str, loader: str, version: str) -> Path:
 def release_scenario(ref: str):
     """This file as it was at a git ref, loaded as a module for its phases."""
     done = subprocess.run(["git", "-C", str(REPO), "show", f"{ref}:tools/acceptance/server_acceptance.py"],
-                          capture_output=True)
+                          check=False, capture_output=True)
     if done.returncode != 0:
         raise SystemExit(f"no tools/acceptance/server_acceptance.py at the git ref '{ref}' (are the tags fetched?): "
                          + done.stderr.decode("utf-8", "replace").strip())
@@ -978,7 +978,7 @@ def run_upgrade(c: Checks, loader: str, v: dict, java: str) -> None:
             fresh_world(run_dir, net.level)
             failed = len(c.failed)
             xp = run_phase(c, f"release-{label}", command, run_dir, run_dir, net, mods, loader,
-                           lambda s, r: scenario.phase_build(c, s, r), counts=False)
+                           lambda s, r, scenario=scenario: scenario.phase_build(c, s, r), counts=False)
             if not isinstance(xp, int) or len(c.failed) > failed:
                 c.phase = f"upgrade-{label}"
                 c.check("the upgrade phase ran", False, "skipped: the release did not build its world cleanly")
@@ -994,7 +994,7 @@ def run_upgrade(c: Checks, loader: str, v: dict, java: str) -> None:
         fresh_world(run_dir, net.level)
         shutil.copytree(fixture / "world", run_dir / net.level)
         run_phase(c, f"upgrade-{label}", command, run_dir, run_dir, net, mods, loader,
-                  lambda s, r: scenario.phase_verify(c, s, r, xp), log_extra=upgrade_log_checks)
+                  lambda s, r, scenario=scenario, xp=xp: scenario.phase_verify(c, s, r, xp), log_extra=upgrade_log_checks)
 
 
 def run_target(target: str, v: dict, java: str | None) -> Checks:
