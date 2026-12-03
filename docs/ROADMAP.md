@@ -1,0 +1,26 @@
+# Roadmap
+
+All of Krios's planned work, in order: one section per coming version of each mod, then "Not scheduled", then "Released". One file and one ID sequence for both mods; each version's title names its mod. The rule is the global one (ADR-044); the reasons are in `docs/journal/`, the designs in `docs/mods/`.
+
+States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
+
+## Industry 0.2.0
+
+- [x] R-1 The Quantum Mining Rig (ADR-040 to ADR-042)
+
+## Core 0.2.0
+
+- [x] R-2 The Calibrator's hint on screen, placed by the player (ADR-043)
+
+## Not scheduled
+
+- [ ] R-3 Rehearsal for the client runs: jars that cannot go stale unseen, no `rehearsal.dir` set by hand in each worktree
+- [ ] R-4 The Rig's first-pass choices: other Krios machines on the zone map, caves counted as rock, the survey by whole sections, glass in the no-drop list
+- [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts), the two mod icons, gallery pictures
+- [ ] R-6 The dead code Error Prone reports with its rules off (`UnusedVariable`, `UnusedMethod`, ADR-047)
+- [ ] R-7 Industry tier 2 (design: docs/mods/01-industry-design.md, "Tier model & tier 2")
+- [ ] R-8 Krios: Storage, its first slice (vision: docs/VISION.md, "Ecosystem map")
+
+## Released
+
+Versions released before this roadmap, up to Core 0.1.1 and Industry 0.1.1 (2026-11-25): the GitHub Releases.

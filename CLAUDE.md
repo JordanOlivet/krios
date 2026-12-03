@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Monorepo for **Krios**, an ecosystem of original Minecraft mods (MC 1.21.1, Java 21, NeoForge + Fabric via the MultiLoader pattern — no Forge, no Architectury). Two mods so far: `mods/core` (Krios: Core, the spine every Krios mod requires — ADR-018/028) and `mods/industry` (Krios: Industry, the machines). Each mod is a standalone Gradle build; there is no root build. Industry includes `../core` as a composite build, so building or running Industry builds and loads core too. License: LGPL-3.0-or-later, code and assets (ADR-011).
 
-Read first, in order: `docs/STATUS.md` (where the project stands and what is next), `docs/adr/README.md` (the index of the ADRs — binding; open the ones the work touches), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
+Read first, in order: `docs/STATUS.md` (where the project stands), `docs/ROADMAP.md` (all the planned work, in order), `docs/adr/README.md` (the index of the ADRs — binding; open the ones the work touches), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
 
 ## Commands
 
@@ -102,7 +102,7 @@ The process (plan, branches and pull requests, review, definition of done, ADRs,
 - Language: docs/code/commits in English; conversation with the user in French.
 - The journal is `docs/journal/`, one file per subject. The daily logs of `docs/progress/` end on 2026-12-02 and stay as an archive: read them for what came before, never add to them.
 - The Markdown files are not hard-wrapped: one line per paragraph and per list item. Only the archived daily logs keep the wrap they were written with.
-- Never propose a release (a tag, a publication), nor list one among the next steps: the user says when one happens. Next steps offer features, design and fixes; release preparation waits for his call.
+- Claude may propose a release: a version section of the roadmap, its number and its content, or a tag when that section is done. The user accepts or refuses; nothing is tagged or published without his yes (the user, 2026-12-03, replacing the rule that Claude never proposes one).
 - The tests have more levels than the common three: a static asset check beside the unit tests, and two end-to-end tools (servers, clients); see "Test levels".
 - Docs, skills and other minor changes that cannot disturb another session working on the project may still go straight to `main` (the user, 2026-11-25, after 0.1.0); everything else (code, build, workflows, assets) goes through a git worktree on a dedicated branch and a PR with green CI, so concurrent sessions never conflict.
 

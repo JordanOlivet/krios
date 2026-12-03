@@ -33,7 +33,7 @@ Each mod is a standalone Gradle multiloader build (`common` against vanilla, thi
 | Path | Purpose |
 |---|---|
 | `mods/core`, `mods/industry` | The mods. Industry includes core as a composite build |
-| `docs/` | [Vision](docs/VISION.md), [decisions](docs/adr/README.md), per-mod design, the [status](docs/STATUS.md) and the journal, [store listings](docs/listing/README.md) |
+| `docs/` | [Vision](docs/VISION.md), [decisions](docs/adr/README.md), per-mod design, the [status](docs/STATUS.md), the [roadmap](docs/ROADMAP.md) and the journal, [store listings](docs/listing/README.md) |
 | `tools/` | Asset checks and the [acceptance tests](tools/acceptance/README.md) (servers over RCON, clients under Rehearsal) |
 | `templates/multiloader/` | The pristine MultiLoader Template (1.21.1) new mods start from |
 
