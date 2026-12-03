@@ -119,7 +119,7 @@ public final class KoiosBalance {
     public static int scaledOpXp(@Nullable Level level, int baseXp, int diversityPermille) {
         long ratePermille = KriosConfig.permille(
                 level == null ? null : level.getServer(), KriosConfig.Key.XP_RATE);
-        return (int) (baseXp * diversityPermille * ratePermille / 1_000_000L);
+        return (int) ((long) baseXp * diversityPermille * ratePermille / 1_000_000L);
     }
 
     private KoiosBalance() {
