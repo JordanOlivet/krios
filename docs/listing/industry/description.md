@@ -20,6 +20,7 @@ A machine cut off from the core keeps working in a reduced mode: the forge smelt
 |---|---|
 | **Thermal Reactor** | Burns furnace fuel into energy for the network |
 | **Photon Array** | Solar energy, with a buffer deep enough to carry the day into the night |
+| **Magma Reactor** | Tier 2. Burns lava at twice the Thermal Reactor's energy, from buckets, from a lava cauldron (a dripstone farm keeps it filling) or from other mods' pipes |
 | **Fractal Grinder** | Doubles ores: chronite and neurite, the vanilla ones (iron, gold and copper into dusts to smelt; coal, diamond, emerald, quartz, redstone, lapis) and the metals other mods bring (tin, lead, silver, nickel, zinc and more). Turns cobblestone into gravel and gravel into sand |
 | **Plasma Forge** | Smelts everything a furnace does, on energy, twice as fast on the network |
 | **Chrono Farmer** | Tills, plants, harvests and replants a field, keeps it moist and hurries the crops |
@@ -29,13 +30,14 @@ A machine cut off from the core keeps working in a reduced mode: the forge smelt
 | **Harvest Pod** | Shears, milks into buckets, fills bowls at mooshrooms, picks up eggs and scutes |
 | **Phase Death Field** | Kills what its filter names, with a player's drops; can spare the breeders of a pen |
 | **Bio Synthesizer** | Spawns the monsters of its biome, or a single species imprinted on an Engram |
+| **Quantum Mining Rig** | Tier 2. Mines a zone you draw on a map in its screen, chunk by chunk from the top down: every block, or only the ones its filter names |
 
-The last seven work a zone behind the machine: hold the Calibrator to see it. All but the Quantum Lure can shrink or grow theirs from the machine's screen. None of them takes a tool or wears one out.
+Seven of them work a zone behind the machine: hold the Calibrator to see it. All but the Quantum Lure can shrink or grow theirs from the machine's screen. The Quantum Mining Rig's zone is drawn on a map in its screen, up to 256 blocks on a side. None of them takes a tool or wears one out.
 
 ## Modules and tiers
 
-- **Modules** slot into machines: Speed, Efficiency, Yield, Energy (reactor), Lure and Luck (Quantum Lure). Each machine reads them its own way: Speed hurries crops or animals, Yield is bonus babies, extra wool, or Looting on the Phase Death Field.
-- Identical modules stack, and a machine accepts a module only once the core has reached the level that unlocks it.
+- **Modules** slot into machines: Speed, Efficiency, Yield, Energy (reactors), Lure and Luck (Quantum Lure), Silk Touch (Quantum Mining Rig) and Chunk Loading, which keeps a zone machine and the chunks it works loaded with no one around. Each machine reads them its own way: Speed hurries crops or animals, Yield is bonus babies, extra wool, Looting on the Phase Death Field or Fortune on the Mining Rig.
+- Identical modules stack, Yield up to two points per tier and Energy up to one. A machine accepts a module only once the core has reached the level that unlocks it.
 - **Tier 2**: an Upgrade Kit turns a machine into its Mk II in place, with its configuration and contents kept. Fields and pens grow to 13×13, the grinder and the forge gain a second column, the Quantum Lure a second line, and Mk II modules count double.
 - The core keeps its progression when you break it and carry it somewhere else.
 - The **Codex**, opened from the core's screen, is the in-game guide. K.O.I.O.S. writes it as it levels.
@@ -45,13 +47,15 @@ The last seven work a zone behind the machine: hold the Calibrator to see it. Al
 - Install it on the server and on the players' clients.
 - Every recipe is datapack JSON, with a `krios_industry:grinding` type for the grinder. Materials use the `c:` tags, and a grinding result can name a tag too (`c:dusts/tin`): one recipe covers whichever mod brings the material, and stays out of the way when none does.
 - The generators expose Forge Energy (NeoForge) and Team Reborn Energy (Fabric) for other mods to draw from. Machine faces exchange items with the chests, hoppers and other mods' inventories that touch them.
-- `/krios_core config` scales energy costs and data XP gain for a world.
+- `/krios_core config` scales energy costs and data XP gain for a world, sets the Mining Rig's zone limits and the mods whose blocks it never mines, and can forbid chunk loading.
+- The Mining Rig breaks blocks in its owner's name, so claim mods can refuse it. A block tag, `krios_industry:mining_rig_protected`, keeps it off any block a pack names.
+- The Magma Reactor takes lava from other mods' pipes: fluid handlers on NeoForge, the Transfer API on Fabric.
 - Machines sleep when they have nothing to do, instead of ticking.
 - LGPL-3.0-or-later: use it in any modpack.
 
 ## Compatibility
 
-JEI and EMI: a Grinding category, the machines listed as catalysts of the recipes they run, and recipe transfer: the viewer's fill button moves a recipe's input into the open Fractal Grinder, Plasma Forge or Thermal Reactor (a click for one item, a shift-click for all that fits). Tested with JEI 19.76 and EMI 1.1.24 on NeoForge 21.1.267 and Fabric Loader 0.20.1, on clients and on dedicated servers.
+JEI and EMI: a Grinding category, the machines listed as catalysts of the recipes they run, a Magma Reactor category, and recipe transfer: the viewer's fill button moves a recipe's input into the open Fractal Grinder, Plasma Forge, Thermal Reactor or Magma Reactor (a click for one item, a shift-click for all that fits). Tested with JEI 19.76 and EMI 1.1.24 on NeoForge 21.1.267 and Fabric Loader 0.20.1, on clients and on dedicated servers.
 
 ## Requirements
 
@@ -63,7 +67,7 @@ In English and French.
 ## Not there yet
 
 - **Tiers 3 and 4**: the core has four tiers planned, and the first two are playable, from the first ore to Mk II machines.
-- **Cable-borne item transport and digital storage**: planned as a separate mod, Krios: Storage. Today items move between machines and inventories that touch.
+- **Cable-borne item transport and digital storage**: planned as a separate mod, Krios: Storage & Logistics. Today items move between machines and inventories that touch.
 - Balance and some of the art will still move: these are the first public versions.
 
 ## Feedback
