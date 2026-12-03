@@ -68,16 +68,18 @@ Read from a fresh clone of GitHub's copy (what a switch to public shows), nothin
 
 ## Done
 
-In Rehearsal, on the branch `ci/release` of a worktree (`rehearsal-worktrees/release`), two local commits on a0d7cca, not pushed:
+In Rehearsal, on the branch `ci/release` of a worktree (`rehearsal-worktrees/release`, removed once merged), three commits on a0d7cca, merged by the user as JordanOlivet/rehearsal#1:
 
 - `ci: a tag builds every jar and attaches them to a GitHub Release`: `.github/workflows/release.yml`, a thin caller of `publish-mod.yml@v1` with no store id; `CLAUDE.md` says how a release is made and that the repository is public; the README says where the jars are.
 - `docs: a build comment cited an ADR of another project`.
+- `docs: the release holds the default Minecraft versions, not 1.20.1`, from the review of that branch.
 
 In Krios, on `build/r3-rehearsal`:
 
 - `refactor(acceptance)`: `local_property` and `rehearsal_jar` moved to `tools/acceptance/rehearsal.py`, no behavior change (643 lines to 623 in `client_acceptance.py`).
-- The behavior: `[rehearsal]` in `versions.toml` (0.1.0), `rehearsal_jar` downloads the pinned release or, with `--rehearsal-dir`, takes a checkout's build and refuses a jar older than its last commit; the jar is resolved once per run of the tool and copied into the `mods` folder of every run, both loaders; NeoForge's build file no longer reads `local.properties`; `local_property` is gone with its last caller.
+- The behavior: `[rehearsal]` in `versions.toml` (0.1.0), `rehearsal_jar` downloads the pinned release or, with `--rehearsal-dir`, takes a checkout's build and says when a tracked file there is newer than the jar (first a refusal on the last commit's date, changed after the review, below); the jar is resolved once per run of the tool and copied into the `mods` folder of every run, both loaders; NeoForge's build file no longer reads `local.properties`; `local_property` is gone with its last caller.
 - ADR-048, the acceptance README, `CLAUDE.md`, `local.properties.example`, `STATUS.md`, the client reference of the `minecraft-mod-tests` skill.
+- The roadmap's line ticked, and the `rehearsal-release-handoff` skill, written during this work and carried here from the main checkout at the release session's request.
 
 ## Verified
 
@@ -85,7 +87,7 @@ In Krios, on `build/r3-rehearsal`:
 - The jar lookup alone, each branch called from a script with no client (2026-12-03):
   - the pinned release, which does not exist yet: "Rehearsal 0.1.0 could not be fetched (.../v0.1.0/rehearsal-neoforge-1.21.1-0.1.0.jar: HTTP Error 404: Not Found)", exit 1;
   - a clean clone built at a0d7cca: "Rehearsal from a checkout, not a release: rehearsal-neoforge-1.21.1-0.1.0.jar, built 2026-12-03 16:34, HEAD a0d7cca", and the same for Fabric;
-  - the same jar dated 2026-11-25: "was built before the last commit of its checkout (a0d7cca)", exit 1; the date restored;
+  - the same jar dated 2026-11-25: "was built before the last commit of its checkout (a0d7cca)", exit 1; the date restored (that refusal is now a warning, see the review below);
   - a folder with no `output/` jar, and one that is no git checkout: each refused with its reason.
 - `uv run tools/check.py`: 8 steps passed.
 - The dev clients load Rehearsal from the run's `mods` folder, on both loaders (2026-12-03, on the user's word, `--rehearsal-dir` on the clean clone, `world.cmd` without a viewer): `PASS neoforge-none-world: 119 commands, 0 failed, 25 expectations, 0 not met, 10 screenshots, 0 log errors`, and the same line for `fabric-none-world`. NeoForge's screenshot of the Calibrator's hint shows the game, a Fractal Grinder and the hint's three lines. So the fallback of the plan (`-Prehearsal_jar`) is not needed.
@@ -106,8 +108,22 @@ In Krios, on `build/r3-rehearsal`:
 - They are the ones the release pass of the same day met on `screens.cmd`, before this branch and with the shared checkout's jar (`docs/journal/2026-12-03-release-0.2.0.md`): the filter's scroll expected at a fixed length while the list follows the survey, and expectations that move from one run to the next (`krios.silkTouch`, `krios.filter.checked`). The Fabric dev capture of the filter shows a survey that starts with `c:chests`, `c:ore_rates/singular`, `c:ores`. The voice line and `krios.filterSize` are new lines of the same kind. They are roadmap subject R-10.
 - Why this branch cannot be their cause, by reasoning and not by a run of `main` beside it: the game loads the same Krios code and the same scenario, and the released Rehearsal jar is byte for byte the build of a0d7cca. On Fabric and in production the jar already came through the `mods` folder.
 
+## The review of the Krios branch
+
+Read by an agent without the author's context, medium depth (the diff, the rules, no client). Five defects, all fixed in a commit of their own:
+
+- The refusal of a checkout's jar older than its last commit was wrong both ways. It refused a good jar for good: build, try, commit, run again, and the build asked for has nothing to redo, so the jar keeps its date. And it accepted a stale one: a commit made before the build and pulled after it, or uncommitted changes. It is now a warning, on a better test: a tracked file of the checkout newer than the jar. A refusal on that test would keep the first trap (a file touched without a change), so the run goes on and says it.
+- A production `mods` folder that could not be emptied was silent since this branch (`rmtree(ignore_errors=True)` then `mkdir(exist_ok=True)`): the removal now raises.
+- A download failure that is not a 404 was reported as a wrong pin: only a 404 speaks of the pin now.
+- A download cut short stayed in the cache as a good file (the shared `download` keeps any file that is not empty): the lookup now checks that the jar is a zip, removes it otherwise and stops.
+- `--rehearsal-dir` on a folder that is not the root of a git checkout (a mistyped path, a folder inside another repository) answered "run gradlew build there" or read another repository's HEAD: it is refused by name.
+
+Smaller: the journal's "Done" still said the Rehearsal commits were local; `local.properties.example` spoke of machine paths with only a token left; the client reference named a Rehearsal commit where versions are now the language.
+
+Each fix seen by a probe with no client (2026-12-03, a script calling `rehearsal_jar` and `prepare` on scratch folders): a clean checkout passes without a warning; a tracked file touched after the build gives "WARNING: 1 tracked file(s) of that checkout changed after this jar was built (README.md)" and the run goes on; a folder inside the checkout and a path that does not exist are refused as "not the root of a git checkout"; a git worktree of the checkout is accepted; a closed port gives "the download failed, which says nothing of the pin"; version 9.9.9 gives the 404 and "must name a released version"; a jar cut to 50,000 bytes in the cache gives "came incomplete and was removed", and the next call downloads it again; a dev `mods` folder keeps its other jar and loses the older Rehearsal; a production one is emptied; a production one with a jar held open raises `PermissionError` instead of going on.
+
 ## Not verified
 
 - Why the `screens.cmd` expectations move: not looked for here (R-10). Until it is fixed, a full green pass of the four suites cannot be shown; each scenario passed at least once on NeoForge dev and on both production clients, and `screens.cmd` never on Fabric dev (the scroll lines).
-- `--rehearsal-dir` on a full suite: two `world.cmd` runs only.
+- `--rehearsal-dir` on a full suite, or with `--prod`: two dev `world.cmd` runs only.
 - No performance measure: the change touches no game code.

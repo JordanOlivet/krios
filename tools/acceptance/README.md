@@ -125,7 +125,7 @@ The client stays out of the way: its own game directory (`mods/industry/<loader>
 
 No setup: Rehearsal is a pinned dependency (ADR-048). `versions.toml` names its version under `[rehearsal]`, and the tool downloads that release's jar once into `build/acceptance/downloads/` and puts it in the run's `mods` folder. A scenario that needs a newer verb raises the version in the same pull request; a Rehearsal change does not exist here until it is released there. `-Prehearsal` is what turns a dev client into a test client; nothing of it exists in a normal run or in the jars.
 
-`--rehearsal-dir <checkout>` runs a Rehearsal checkout's own build instead (the newest jar of its `output/`), for a change there that is not released yet. The tool prints the jar, its date and the checkout's HEAD, and refuses a jar older than the checkout's last commit. A change to Krios is not verified on such a run.
+`--rehearsal-dir <checkout>` runs a Rehearsal checkout's own build instead (the newest jar of its `output/`), for a change there that is not released yet. The tool prints the jar, its date and the checkout's HEAD, and warns when a tracked file of the checkout is newer than the jar (it does not refuse: a build with nothing to redo leaves the jar its date, so a refusal could not be told from it). A change to Krios is not verified on such a run.
 
 ## The suite
 

@@ -1,5 +1,5 @@
-# Copy to local.properties (gitignored) and set this machine's paths. Never write a
-# path outside the repository into a tracked file: cite the key.
+# Copy to local.properties (gitignored): what is this machine's or the user's alone.
+# Never write such a value into a tracked file: cite the key.
 
 # A Modrinth personal access token with project write access, for
 # docs/listing/modrinth.py (the pages' text and gallery). Never commit it.

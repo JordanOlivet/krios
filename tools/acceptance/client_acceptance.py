@@ -102,8 +102,8 @@ def prepare(run_dir: Path, loader: str, scenario: Path, harness: Path, others: l
             text += "earlyWindowControl = false\n"
         fml.write_text(text, encoding="utf-8", newline="\n")
     folder = run_dir / "mods"
-    if others is not None:
-        shutil.rmtree(folder, ignore_errors=True)
+    if others is not None and folder.exists():
+        shutil.rmtree(folder)  # a jar a leftover client still holds stops the run here
     folder.mkdir(parents=True, exist_ok=True)
     # A dev client keeps its folder between runs: another version's jar must not stay beside.
     for old in folder.glob("rehearsal-*.jar"):
