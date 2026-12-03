@@ -4,17 +4,10 @@ All of Krios's planned work, in order: one section per coming version of each mo
 
 States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
 
-## Industry 0.2.0
-
-- [x] R-1 The Quantum Mining Rig (ADR-040 to ADR-042)
-
-## Core 0.2.0
-
-- [x] R-2 The Calibrator's hint on screen, placed by the player (ADR-043)
-
 ## Not scheduled
 
 - [~] R-3 Rehearsal for the client runs: jars that cannot go stale unseen, no `rehearsal.dir` set by hand in each worktree
+- [ ] R-10 Steady client scenarios: a wait on a condition instead of a count of ticks, the Rig filter's scroll checked against its own end
 - [ ] R-9 Core's future ores: the ores the coming mods will need, generated from now on, each with a use from its first release
 - [ ] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
   - [ ] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time
@@ -25,5 +18,13 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [ ] R-7 Industry tier 2 (design: docs/mods/01-industry-design.md, "Tier model & tier 2")
 
 ## Released
+
+## Industry 0.2.0 (2026-12-03, tag industry/v0.2.0)
+
+- [x] R-1 The Quantum Mining Rig (ADR-040 to ADR-042)
+
+## Core 0.2.0 (2026-12-03, tag core/v0.2.0)
+
+- [x] R-2 The Calibrator's hint on screen, placed by the player (ADR-043)
 
 Versions released before this roadmap, up to Core 0.1.1 and Industry 0.1.1 (2026-11-25): the GitHub Releases.
