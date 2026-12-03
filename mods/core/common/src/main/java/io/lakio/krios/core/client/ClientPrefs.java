@@ -112,7 +112,8 @@ public final class ClientPrefs {
             if (Files.exists(FILE)) {
                 try (InputStream in = Files.newInputStream(FILE)) {
                     props.load(in);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    Constants.LOG.warn("Could not read {}: every client preference takes its default", FILE, e);
                 }
             }
         }
@@ -125,7 +126,8 @@ public final class ClientPrefs {
             try (OutputStream out = Files.newOutputStream(FILE)) {
                 props.store(out, "Krios client preferences");
             }
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            Constants.LOG.warn("Could not write {}: the change lasts until the game closes", FILE, e);
         }
     }
 }

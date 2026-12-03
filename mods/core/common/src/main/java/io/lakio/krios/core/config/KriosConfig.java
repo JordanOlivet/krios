@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 
+import io.lakio.krios.core.Constants;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.Nullable;
@@ -211,11 +212,14 @@ public final class KriosConfig {
         Path file = file(server);
         boolean present = Files.exists(file);
         boolean complete = true;
+        boolean readable = true;
         if (present) {
             Properties props = new Properties();
             try (InputStream in = Files.newInputStream(file)) {
                 props.load(in);
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                readable = false;
+                Constants.LOG.warn("Could not read {}: the settings not read take their default, and the file is not rewritten", file, e);
             }
             for (Key key : KEYS) {
                 String raw = props.getProperty(key.id());
@@ -223,7 +227,8 @@ public final class KriosConfig {
                     try {
                         values[key.ordinal()] = clamp(
                                 (int) Math.round(Double.parseDouble(raw.trim()) * 1000.0));
-                    } catch (NumberFormatException ignored) {
+                    } catch (NumberFormatException e) {
+                        Constants.LOG.warn("{}: {} is not a number ('{}'), its default is kept", file, key.id(), raw);
                     }
                 }
             }
@@ -236,7 +241,8 @@ public final class KriosConfig {
                 try {
                     intValues.set(setting.index(),
                             Math.max(setting.min(), Math.min(setting.max(), Integer.parseInt(raw.trim()))));
-                } catch (NumberFormatException ignored) {
+                } catch (NumberFormatException e) {
+                    Constants.LOG.warn("{}: {} is not a whole number ('{}'), its default is kept", file, setting.id(), raw);
                 }
             }
             for (ListSetting setting : LIST_SETTINGS) {
@@ -249,8 +255,9 @@ public final class KriosConfig {
             }
         }
         owner = new WeakReference<>(server);
-        // A missing file, or one written before a mod declared its settings, gets them.
-        if (!present || !complete) {
+        // A missing file, or one written before a mod declared its settings, gets them. An
+        // unreadable one is not replaced by the defaults: its settings would be lost.
+        if (readable && (!present || !complete)) {
             save(server);
         }
     }
@@ -274,7 +281,8 @@ public final class KriosConfig {
                         + MIN_VALUE + "-" + MAX_VALUE + ", 1.0 = default) and the mods' settings "
                         + "(lists comma separated); editable in game with /krios_core config");
             }
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            Constants.LOG.warn("Could not write {}: the settings last until the server stops", file, e);
         }
     }
 
