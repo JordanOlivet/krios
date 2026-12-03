@@ -8,9 +8,9 @@
     uv run tools/check.py --fix-whitespace   # repair what the white space step reports
     uv run tools/check.py --update-baseline  # after a listed file shrank: lower its entry
 
-Seven steps, all run even when one fails, so one run shows everything to fix: the asset
-check, the file size ratchet, the ADR numbers, the white space hygiene, the static analysis
-of the Python tools, and the unit tests of core and of Industry, whose compilation runs the
+Eight steps, all run even when one fails, so one run shows everything to fix: the asset
+check, the file size ratchet, the ADR numbers, the white space hygiene, the roadmap, the static
+analysis of the Python tools, and the unit tests of core and of Industry, whose compilation runs the
 static analysis of the Java code. Exit code 1 when a step failed.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 # The ratchet comes from the shared CI workflows repository through uv, pinned to a commit, so
 # a run needs the network only until uv has cached it.
-RATCHET_COMMIT = "ee2d2cad9170d04f7681c745a89047d5a0346d0b"  # its tag v1.0.20
+RATCHET_COMMIT = "d882ea5f6681fc2729d9cd257b9eb30283b76ab2"  # its tag v1.0.21
 RATCHET = ["uvx", "--from", f"git+https://github.com/JordanOlivet/ci-workflows@{RATCHET_COMMIT}", "ratchet"]
 BASELINE = "ratchet-baseline.txt"
 # The source files held to the 600-line threshold. The check and the update share this list:
@@ -53,6 +53,7 @@ STEPS: list[tuple[str, list[str], Path]] = [
     ("file sizes", [*RATCHET, "sizes", "--baseline", BASELINE, *SOURCE_PATHSPECS], REPO),
     ("ADR numbers", [*RATCHET, "adr", "docs/adr"], REPO),
     ("white space", [*RATCHET, "whitespace", *WHITESPACE_PATHSPECS], REPO),
+    ("roadmap", [*RATCHET, "roadmap", "docs/ROADMAP.md"], REPO),
     ("Python analysis", [*RUFF, "check", "."], REPO),
     ("Java analysis and unit tests, core", *gradle("core", ":common:test")),
     ("Java analysis and unit tests, industry", *gradle("industry", ":common:test")),
