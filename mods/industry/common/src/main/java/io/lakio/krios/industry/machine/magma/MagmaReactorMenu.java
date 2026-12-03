@@ -203,6 +203,7 @@ public class MagmaReactorMenu extends AbstractContainerMenu implements MachineMe
     }
 
     /** 0..width pixels of stored energy (gauge). */
+    @Override
     public int getEnergyProgress(int width) {
         int progress = (int) ((long) getEnergyStored() * width / getEnergyCapacity());
         return Math.max(0, Math.min(width, progress));
@@ -220,14 +221,17 @@ public class MagmaReactorMenu extends AbstractContainerMenu implements MachineMe
     }
 
     /** Effective tier = min(machine, core), live (performance). */
+    @Override
     public int getEffectiveTier() {
         return Math.max(1, data.get(17));
     }
 
+    @Override
     public int getEnergyStored() {
         return (data.get(3) << 16) | (data.get(2) & 0xFFFF);
     }
 
+    @Override
     public int getEnergyCapacity() {
         return MagmaReactorBlockEntity.CAPACITY_PER_TIER * getMachineTier();
     }
@@ -241,10 +245,12 @@ public class MagmaReactorMenu extends AbstractContainerMenu implements MachineMe
     }
 
     /** KOIOS level of the network controller; 0 while offline. */
+    @Override
     public int networkLevel() {
         return data.get(10);
     }
 
+    @Override
     public BlockPos machinePos() {
         int x = (data.get(12) << 16) | (data.get(11) & 0xFFFF);
         int z = (data.get(14) << 16) | (data.get(13) & 0xFFFF);

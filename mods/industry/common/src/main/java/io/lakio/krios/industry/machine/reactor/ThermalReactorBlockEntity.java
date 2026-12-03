@@ -276,10 +276,10 @@ public class ThermalReactorBlockEntity extends BlockEntity
     }
 
     /**
-     * Face contract for external energy extraction (FE/TRE adapters and the
-     * disconnected contact transfer). Only a MANUAL config restricts —
-     * virgin and auto-configured faces keep vanilla behavior (exposed).
+     * Only a MANUAL config restricts the face contract: virgin and
+     * auto-configured faces keep vanilla behavior (exposed).
      */
+    @Override
     public boolean allowsEnergyExtract(Direction side) {
         return !faceConfig.isManual(side) || faceConfig.allows(side, Flow.ENERGY, true);
     }

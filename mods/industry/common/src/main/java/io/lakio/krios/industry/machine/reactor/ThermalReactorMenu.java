@@ -190,36 +190,43 @@ public class ThermalReactorMenu extends AbstractContainerMenu implements Machine
     }
 
     /** 0..width pixels of stored energy (gauge). */
+    @Override
     public int getEnergyProgress(int width) {
         int progress = (int) ((long) getEnergyStored() * width / getEnergyCapacity());
         return Math.max(0, Math.min(width, progress));
     }
 
     /** Hardware tier of this machine (buffer size, recipes). */
+    @Override
     public int getMachineTier() {
         return Math.max(1, data.get(16));
     }
 
     /** Effective tier = min(machine, core), live (performance). */
+    @Override
     public int getEffectiveTier() {
         return Math.max(1, data.get(17));
     }
 
     /** Reassembled from the low/high 16-bit pair (ContainerData syncs shorts). */
+    @Override
     public int getEnergyStored() {
         return (data.get(3) << 16) | (data.get(2) & 0xFFFF);
     }
 
+    @Override
     public int getEnergyCapacity() {
         return ThermalReactorBlockEntity.CAPACITY * getMachineTier();
     }
 
     /** KOIOS level of the network controller; 0 while offline. */
+    @Override
     public int networkLevel() {
         return data.get(10);
     }
 
     /** Machine position, reassembled from the synced low/high pairs. */
+    @Override
     public BlockPos machinePos() {
         int x = (data.get(12) << 16) | (data.get(11) & 0xFFFF);
         int z = (data.get(14) << 16) | (data.get(13) & 0xFFFF);

@@ -10,7 +10,10 @@ import net.minecraft.core.Direction;
  */
 public interface ContactEnergySource {
 
-    /** The face contract for external extraction, from this generator's side. */
+    /**
+     * The face contract for external extraction, from this generator's side.
+     * Its callers: the FE/TRE adapters and the offline contact push.
+     */
     boolean allowsEnergyExtract(Direction side);
 
     /** Takes up to {@code max} energy; returns what came out. */

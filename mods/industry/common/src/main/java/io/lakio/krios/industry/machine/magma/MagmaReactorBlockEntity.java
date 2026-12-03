@@ -300,7 +300,7 @@ public class MagmaReactorBlockEntity extends BlockEntity
     // --- Face contracts. A manual face is its complete contract; a virgin
     // face keeps vanilla behavior for energy, items and lava IN. ---
 
-    /** External energy extraction (FE/TRE adapters, the offline contact push). */
+    @Override
     public boolean allowsEnergyExtract(Direction side) {
         return !faceConfig.isManual(side) || faceConfig.allows(side, Flow.ENERGY, true);
     }

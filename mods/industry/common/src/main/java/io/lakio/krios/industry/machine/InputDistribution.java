@@ -93,7 +93,7 @@ public final class InputDistribution {
             if (best < 0) {
                 break;
             }
-            slots.get(best).add(empty.remove(0));
+            slots.get(best).add(empty.removeFirst());
         }
         boolean changed = false;
         for (int k = 0; k < kinds.size(); k++) {

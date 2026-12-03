@@ -270,10 +270,12 @@ public class ZoneMachineMenu extends AbstractContainerMenu implements MachineMen
         return Math.max(0, Math.min(width, progress));
     }
 
+    @Override
     public int getMachineTier() {
         return Math.max(1, data.get(18));
     }
 
+    @Override
     public int getEffectiveTier() {
         return Math.max(1, data.get(19));
     }
