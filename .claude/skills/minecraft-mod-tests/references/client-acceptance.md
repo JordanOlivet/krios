@@ -6,9 +6,8 @@ From the former `minecraft-client-acceptance` skill. Read the headlines in `SKIL
 
 - Clients may be launched without asking: acceptance clients (`tools/acceptance/client_acceptance.py`, dev or `--prod`), and dev or play-test clients (`cd mods\industry`, then `.\gradlew.bat neoforge:runClient` in the background). Never rebuild the mod tree a running client uses.
 - Run clients one at a time, after the server suite is green. Kill only this session's `java.exe` processes: another session may run its own client on its own ports and folders.
-- Rehearsal is shared with another session. To change it, work in a git worktree of its checkout (branch from `origin/main`), never in the main checkout. Rehearsal pushes straight to `main` with a linear history.
-- Write `rehearsal.dir` in `local.properties` as a plain path (`rehearsal.dir=C:/...`). An escaped colon is read as a broken path, and the run stops before it starts.
-- A fresh worktree lacks the gitignored `local.properties` (it holds `rehearsal.dir` and a user token), so a run from it fails until the file is copied from the main checkout. Copy it, never print its contents, and say in the reply that it was copied.
+- Rehearsal's jar is the release `tools/acceptance/versions.toml` pins under `[rehearsal]` (ADR-048): the tool downloads it, and a fresh worktree needs nothing. A scenario that needs a newer verb raises the version in the same pull request, after Rehearsal released it.
+- Rehearsal's checkout is shared with another session. To change Rehearsal, work in a git worktree of it (branch from `origin/main`), never in the main checkout.
 - Pre-fetch the game once with `uvx --from 'portablemc<5' portablemc ... start --dry <loader:version> --jvm <JDK 21 javaw.exe>` into a private main dir, so the timed run does not spend its window downloading.
 - The Claude Code shell sets `NoDefaultCurrentDirectoryInExePath=1`, so `tools\run-client.bat` fails at `call gradlew.bat`. Launch from the mod folder instead, and do not retry `run-client.bat` until it calls `call .\gradlew.bat`.
 - To know a dev client is up, poll its background output for `Setting user:` with a deadline, and fail fast on `BUILD FAILED` or `Exception in thread`.
@@ -20,9 +19,8 @@ From the former `minecraft-client-acceptance` skill. Read the headlines in `SKIL
 
 - Name each viewer jar exactly (`jei-<mc>-<loader>-*.jar`, `mezz_config-...`, `mezz_config_gui-...`). Never a broad glob such as `*mezz*`.
 - Empty the game's mods folder before copying the run's jars, so a previous viewer does not leak in.
-- Before a viewer run from the main checkout, check Rehearsal's `output/` jars come from the commit the scenarios need: `git -C <rehearsal.dir> log -1 --oneline`, the jar's timestamp, and `unzip -l <jar> | grep <new class>`. A jar can sit on the right HEAD and still be stale.
 - Never write a journal note that a shared checkout was "left on" a commit until its HEAD and jars were read in this session.
-- To test an unmerged Rehearsal change: build it with `gradlew.bat build --no-daemon` in its worktree (jars land in `output/`), point `rehearsal.dir` in the worktree's `local.properties` at it, and restore the original value afterwards.
+- To try a Rehearsal change that is not released yet: build it with `gradlew.bat build --no-daemon` in its worktree (jars land in `output/`) and pass `--rehearsal-dir <that worktree>` to the client tool, which refuses a jar older than the worktree's last commit. Such a run verifies the Rehearsal change, never a Krios one: release Rehearsal, raise the pinned version, run again.
 
 ## Reading logs and waits
 

@@ -30,6 +30,14 @@ emi = "1.1.24+1.21.1"
 mezz_config = "0.7.1"
 mezz_config_gui = "mc1.21.1-0.7.1"
 
+[rehearsal]
+# The client test mod (client_acceptance.py), by released version (ADR-048):
+# https://github.com/JordanOlivet/rehearsal/releases
+# A scenario that needs a newer verb raises this in the same pull request.
+version = "0.1.0"
+# Where its jars are fetched: <releases>/v<version>/rehearsal-<loader>-<minecraft>-<version>.jar.
+releases = "https://github.com/JordanOlivet/rehearsal/releases/download"
+
 [upgrade]
 # Where the released jars are fetched: <releases>/<core|industry>/v<version>/<jar>.
 releases = "https://github.com/JordanOlivet/krios/releases/download"

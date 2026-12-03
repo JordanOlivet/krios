@@ -6,4 +6,4 @@ Where Krios stands. What comes next, in order, is in `docs/ROADMAP.md`; the reas
 
 - Released: Krios: Core 0.2.0 and Krios: Industry 0.2.0 (2026-12-03, tags `core/v0.2.0` and `industry/v0.2.0`), for Minecraft 1.21.1 on NeoForge and Fabric, on Modrinth, CurseForge and GitHub. Industry 0.2.0 brings the Magma Reactor and the Quantum Mining Rig, Core 0.2.0 the Calibrator's hint on screen.
 - The project follows the common process rules since 2026-12-02 (ADR-044): one file per ADR, a journal per subject, this file, and the roadmap since 2026-12-03. Its check is `uv run tools/check.py` (ADR-045): the asset check, the file size ratchet (14 files over 600 lines in `ratchet-baseline.txt`), the ADR numbers, white space hygiene (ADR-046: no layout formatter), the roadmap (`ratchet roadmap`), static analysis (ADR-047: Error Prone for Java, ruff for Python) and both mods' unit tests.
-- Rehearsal: the shared checkout's 1.21.1 jars were rebuilt on 2026-12-03 for the release's client pass.
+- Rehearsal: the client runs take it by released version (ADR-048, `[rehearsal]` in `tools/acceptance/versions.toml`); no checkout of it is needed.

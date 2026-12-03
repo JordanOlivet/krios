@@ -13,4 +13,4 @@
 674 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/reactor/ThermalReactorBlockEntity.java
 643 mods/core/common/src/main/java/io/lakio/krios/core/koios/KoiosCoreBlockEntity.java
 625 mods/industry/common/src/main/java/io/lakio/krios/industry/gametest/MiningRigGameTests.java
-623 tools/acceptance/client_acceptance.py
+622 tools/acceptance/client_acceptance.py
