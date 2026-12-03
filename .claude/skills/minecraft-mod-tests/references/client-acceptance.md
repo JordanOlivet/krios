@@ -20,14 +20,14 @@ From the former `minecraft-client-acceptance` skill. Read the headlines in `SKIL
 - Name each viewer jar exactly (`jei-<mc>-<loader>-*.jar`, `mezz_config-...`, `mezz_config_gui-...`). Never a broad glob such as `*mezz*`.
 - Empty the game's mods folder before copying the run's jars, so a previous viewer does not leak in.
 - Never write a journal note that a shared checkout was "left on" a commit until its HEAD and jars were read in this session.
-- To try a Rehearsal change that is not released yet: build it with `gradlew.bat build --no-daemon` in its worktree (jars land in `output/`) and pass `--rehearsal-dir <that worktree>` to the client tool, which refuses a jar older than the worktree's last commit. Such a run verifies the Rehearsal change, never a Krios one: release Rehearsal, raise the pinned version, run again.
+- To try a Rehearsal change that is not released yet: build it with `gradlew.bat build --no-daemon` in its worktree (jars land in `output/`) and pass `--rehearsal-dir <that worktree>` to the client tool, which warns when a tracked file there is newer than the jar: read that line. Such a run verifies the Rehearsal change, never a Krios one: release Rehearsal, raise the pinned version, run again.
 
 ## Reading logs and waits
 
 - Read errors only from the log before the stop marker `Rehearsal: the game was asked to stop`. Everything after it is the expected connection-closed exception.
 - Count only `/ERROR]`, `/FATAL]` and `at io.lakio` frames. Drop known non-Krios noise: EMI duplicate-id warnings, ConfigSerializer, SoundSystem, OpenAL.
 - Every wait (log line, screen, world loaded) gets an explicit deadline and fails fast on known signatures: the disconnect screen (`Rehearsal: screen ... DisconnectedScreen (...)`; production Fabric logs use the intermediary name `net.minecraft.class_419`, match both), `Kicked`, `/FATAL]`.
-- Commands sent in a burst kick the player for spamming. Rehearsal >= 4d8d275 paces them; if a run kicks with "Kicked for spamming", check pacing before blaming the mod.
+- Commands sent in a burst kick the player for spamming. Rehearsal paces them since its 0.1.0; if a run kicks with "Kicked for spamming", check pacing before blaming the mod.
 - Sweep leftover `java.exe` processes after any automated client or server run.
 - A viewer run whose fill clicks all land nowhere is flaky, not a failed fix: rerun that suite once; a second green run settles it.
 
