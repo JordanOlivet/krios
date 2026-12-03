@@ -9,6 +9,12 @@ import org.junit.jupiter.api.Test;
 class KoiosBalanceTest {
 
     @Test
+    void theXpOfALargeOperationDoesNotOverflow() {
+        // No server: the default rate, 1000 permille. Full diversity, 1000 permille.
+        assertEquals(3_000_000, KoiosBalance.scaledOpXp(null, 3_000_000, 1000));
+    }
+
+    @Test
     void theLevelCurveOnlyClimbs() {
         for (int level = 2; level < KoiosBalance.LEVEL_XP.length; level++) {
             assertTrue(KoiosBalance.LEVEL_XP[level] > KoiosBalance.LEVEL_XP[level - 1],

@@ -117,7 +117,7 @@ public class CalibratorScreen extends KriosTerminalScreen<CalibratorMenu> {
             guiGraphics.drawString(font, Component.translatable("gui.krios_core.diag.energy_empty"),
                     8, y, 0xFFE5484D, false);
             y += LINE_HEIGHT;
-        } else if (capacity > 0 && menu.energyStored() * 10 < capacity) {
+        } else if (capacity > 0 && (long) menu.energyStored() * 10 < capacity) {
             guiGraphics.drawString(font, Component.translatable("gui.krios_core.diag.energy_low"),
                     8, y, 0xFFFFB03A, false);
             y += LINE_HEIGHT;
