@@ -15,11 +15,14 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 ## Not scheduled
 
 - [ ] R-3 Rehearsal for the client runs: jars that cannot go stale unseen, no `rehearsal.dir` set by hand in each worktree
+- [ ] R-9 Core's future ores: the ores the coming mods will need, generated from now on, each with a use from its first release
+- [ ] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
+  - [ ] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time
+  - [ ] R-8.2 Its first slice
 - [ ] R-4 The Rig's first-pass choices: other Krios machines on the zone map, caves counted as rock, the survey by whole sections, glass in the no-drop list
 - [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts), the two mod icons, gallery pictures
 - [ ] R-6 The dead code Error Prone reports with its rules off (`UnusedVariable`, `UnusedMethod`, ADR-047)
 - [ ] R-7 Industry tier 2 (design: docs/mods/01-industry-design.md, "Tier model & tier 2")
-- [ ] R-8 Krios: Storage, its first slice (vision: docs/VISION.md, "Ecosystem map")
 
 ## Released
 
