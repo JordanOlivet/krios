@@ -12,6 +12,9 @@ on:
       - 'docs/listing/*.py'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
+      # The roadmap check reads the roadmap and the plans it links.
+      - 'docs/ROADMAP.md'
+      - 'docs/plans/**'
       # The Python analysis's configuration (ADR-047).
       - 'ruff.toml'
       - '.github/workflows/industry.yml'
@@ -25,6 +28,9 @@ on:
       - 'docs/listing/*.py'
       - 'ratchet-baseline.txt'
       - 'docs/adr/**'
+      # The roadmap check reads the roadmap and the plans it links.
+      - 'docs/ROADMAP.md'
+      - 'docs/plans/**'
       # The Python analysis's configuration (ADR-047).
       - 'ruff.toml'
       - '.github/workflows/industry.yml'

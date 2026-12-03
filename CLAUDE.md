@@ -13,7 +13,7 @@ Read first, in order: `docs/STATUS.md` (where the project stands), `docs/ROADMAP
 All Gradle work happens inside a mod directory (`mods/industry` for day-to-day work: its dev runs load core as well; `mods/core` to build or run core alone):
 
 ```powershell
-uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, white space, Python analysis, both mods' Java analysis and unit tests (before each commit; CI runs it)
+uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, white space, roadmap, Python analysis, both mods' Java analysis and unit tests (before each commit; CI runs it)
 cd mods\industry
 .\gradlew.bat build --no-daemon          # builds common + fabric + neoforge jars
 .\gradlew.bat neoforge:runServer         # dev server (run dir: neoforge\run, eula.txt required)
