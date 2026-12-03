@@ -122,6 +122,8 @@ Smaller: the journal's "Done" still said the Rehearsal commits were local; `loca
 
 Each fix seen by a probe with no client (2026-12-03, a script calling `rehearsal_jar` and `prepare` on scratch folders): a clean checkout passes without a warning; a tracked file touched after the build gives "WARNING: 1 tracked file(s) of that checkout changed after this jar was built (README.md)" and the run goes on; a folder inside the checkout and a path that does not exist are refused as "not the root of a git checkout"; a git worktree of the checkout is accepted; a closed port gives "the download failed, which says nothing of the pin"; version 9.9.9 gives the 404 and "must name a released version"; a jar cut to 50,000 bytes in the cache gives "came incomplete and was removed", and the next call downloads it again; a dev `mods` folder keeps its other jar and loses the older Rehearsal; a production one is emptied; a production one with a jar held open raises `PermissionError` instead of going on.
 
+After the fixes, two control runs of `world.cmd` on the final tree, pinned release: `fabric --prod` passes (119 commands, 25 expectations). NeoForge dev fails two lines once (`krios.hint.target plain_block` reads `none`, ten ticks after a teleport), then passes on the next run with nothing changed: one more line for R-10, in a scenario that had passed three times that day.
+
 ## Not verified
 
 - Why the `screens.cmd` expectations move: not looked for here (R-10). Until it is fixed, a full green pass of the four suites cannot be shown; each scenario passed at least once on NeoForge dev and on both production clients, and `screens.cmd` never on Fabric dev (the scroll lines).
