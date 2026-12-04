@@ -25,6 +25,11 @@ final class RigFilterScroll {
         return Math.max(MIN_THUMB, VIEW_H * VIEW_H / (rowCount * ROW_H + PADDING));
     }
 
+    /** Scrolled to the list's end; false for a list that fits, which has no end to reach. */
+    static boolean atEnd(int scroll, int rowCount) {
+        return scroll > 0 && scroll == maxScroll(rowCount);
+    }
+
     /** The thumb's top below the list's top. */
     static int thumbOffset(int scroll, int rowCount) {
         int max = maxScroll(rowCount);

@@ -372,12 +372,12 @@ screenshot 13d-rig-filter
 # alone moved it before). The drag goes through the game's own mouse path.
 state
 #expect state krios.filter.scroll 0
-#expect state krios.filter.maxScroll 632
+#expect state krios.filter.atEnd false
 cursor point filter.scrollbar
 drag 0 200
 cursor off
 state
-#expect state krios.filter.scroll 632
+#expect state krios.filter.atEnd true
 screenshot 13d1-rig-filter-scrolled
 cursor point filter.scrollbar
 drag 0 -200
