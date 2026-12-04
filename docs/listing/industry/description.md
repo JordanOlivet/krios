@@ -6,7 +6,7 @@ NeoForge and Fabric · single player and servers · requires **Krios: Core**
 
 ## How it plays
 
-1. **Mine the two Krios ores.** Neurite sits between Y -8 and 72, chronite below Y 0. Both glow in the dark.
+1. **Mine the Krios ores.** Neurite sits between Y -8 and 72, chronite below Y 0. Both glow in the dark. Tier 2 also asks for atlasium (Y -24 to 56, for the drill head) and hyperion (in the Nether, for the Magma Reactor).
 2. **Build the core.** A K.O.I.O.S. Core inside a 3×3×3 shell of Neural Casing. The Calibrator projects a hologram of the structure to build in.
 3. **Connect machines.** Machines that touch each other form a network, and Neural Conduits bridge the gaps. A generator anywhere on the network powers all of it.
 4. **Run a varied factory.** The core earns data XP from each operation. Repeating the same one is worth less and less, so a factory that does many things levels it faster than one that does a single thing a thousand times.
@@ -21,7 +21,7 @@ A machine cut off from the core keeps working in a reduced mode: the forge smelt
 | **Thermal Reactor** | Burns furnace fuel into energy for the network |
 | **Photon Array** | Solar energy, with a buffer deep enough to carry the day into the night |
 | **Magma Reactor** | Tier 2. Burns lava at twice the Thermal Reactor's energy, from buckets, from a lava cauldron (a dripstone farm keeps it filling) or from other mods' pipes |
-| **Fractal Grinder** | Doubles ores: chronite and neurite, the vanilla ones (iron, gold and copper into dusts to smelt; coal, diamond, emerald, quartz, redstone, lapis) and the metals other mods bring (tin, lead, silver, nickel, zinc and more). Turns cobblestone into gravel and gravel into sand |
+| **Fractal Grinder** | Doubles ores: the four Krios ores, the vanilla ones (iron, gold and copper into dusts to smelt; coal, diamond, emerald, quartz, redstone, lapis) and the metals other mods bring (tin, lead, silver, nickel, zinc and more). Turns cobblestone into gravel and gravel into sand |
 | **Plasma Forge** | Smelts everything a furnace does, on energy, twice as fast on the network |
 | **Chrono Farmer** | Tills, plants, harvests and replants a field, keeps it moist and hurries the crops |
 | **Cyclic Forester** | Plants saplings and fells grown trees from the canopy down, leaves included |
@@ -59,7 +59,7 @@ JEI and EMI: a Grinding category, the machines listed as catalysts of the recipe
 
 ## Requirements
 
-- **Krios: Core** 0.2.0 or newer.
+- **Krios: Core** 0.3.0 or newer.
 - Fabric: Fabric API.
 
 In English and French.

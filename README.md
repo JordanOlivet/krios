@@ -8,14 +8,14 @@ Minecraft **1.21.1**, **NeoForge** and **Fabric**.
 
 | Mod | What it is | Get it |
 |---|---|---|
-| **Krios: Core** | The K.O.I.O.S. core, the network, the Calibrator and the two Krios ores. Required by every Krios mod; adds no machines by itself. | [Modrinth](https://modrinth.com/mod/krios-core) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-core) |
+| **Krios: Core** | The K.O.I.O.S. core, the network, the Calibrator and the Krios ores. Required by every Krios mod; adds no machines by itself. | [Modrinth](https://modrinth.com/mod/krios-core) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-core) |
 | **Krios: Industry** | Eleven machines on the network: generators, an ore-doubling grinder, an electric forge, and automated farming, fishing, breeding and mob farms. Modules and Mk II tiers unlocked by the core's levels. | [Modrinth](https://modrinth.com/mod/krios-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-industry) |
 
 Install both, on the client and on the server. On Fabric, Fabric API is needed too. JEI and EMI are supported.
 
 ## Getting started
 
-1. Mine **neurite** (Y -8 to 72) and **chronite** (below Y 0). Both ores glow in the dark.
+1. Mine **neurite** (Y -8 to 72) and **chronite** (below Y 0). Both ores glow in the dark. Tier 2 also asks for **atlasium** (Y -24 to 56) and, in the Nether, **hyperion**.
 2. Craft a **K.O.I.O.S. Core** and 26 **Neural Casings**, and build the 3×3×3 shell around the core. The **Calibrator** projects a hologram of it (sneak-click the ground).
 3. Put a **Thermal Reactor** and a machine against the structure, or link them with **Neural Conduits**. Fuel the reactor.
 4. Open the core's screen (right-click the structure): its level, what the next levels unlock, and the **Codex**, the in-game guide.
