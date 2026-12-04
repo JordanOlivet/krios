@@ -48,12 +48,14 @@ Speed, Efficiency (energy cost), Yield (crusher multiplier). All gated behind KO
 
 - **Chronite** — time-infused crystal; hardware-axis components.
 - **Neurite** — data-conductive mineral; software-axis components.
+- **Atlasium** — structural metal (Overworld, ore → raw → dust → ingot) and **Hyperion** — energy crystal (Nether, ore → shard): the ores of the coming mods, generated early (ADR-049). Their first uses: the drill head and the Magma Reactor.
 - Common metals through `c:` tags (copper, tin, steel, titanium, …) — modpack ore sets plug in automatically (ADR-008).
 - 2026-11-26 (ADR-037): the grinder doubles every ore, not only ours. Vanilla metals go ore → raw → dust (Krios dusts for iron, gold and copper) → ingot, vanilla gems go ore → gem, and fifteen metals of other mods have their recipes waiting, written with tag results and unavailable until a mod brings the material.
 
 ## Worldgen
 
 - MVP: overworld veins for both ores. Nothing else.
+- 2026-12-04 (ADR-049): Atlasium veins in the overworld (Y −24 to 56), Hyperion veins in the Nether's netherrack.
 - Post-MVP: small ruined **laboratory structures** containing both ores and lore-flavored loot.
 
 ## Network (vision, 2026-09-25 — post-MVP)
@@ -366,7 +368,7 @@ The first line born at tier 2 (ADR-020: gated by Nether lava). The Thermal React
 - **Tiers**: the `min(machine tier, core tier)` rule as everywhere; on a tier 1 network or offline it runs on its base numbers (32 E/t). The line grows with future upgrade kits.
 - **Modules: 4 slots, Energy only** (tier 2 machines open 4). **New cap: Energy counts at most 1 point per effective tier** (+25/50/75/100 %), the Thermal Reactor included (no change for it today: 2 slots at tier 2). At tier 2 a bucket gives up to 960,000 E; the two extra slots wait for tier 3 or Mk II modules.
 - **Thermostat**: the Thermal's pool policy, a full buffer pauses mid-burn and the first drain resumes it.
-- **Recipe**: a Thermal Reactor (tier 1), an `upgrade_kit_tier2` and Nether materials (shaped). It shows in the recipe book on the first tier 2 kit or the first lava bucket.
+- **Recipe**: a Thermal Reactor (tier 1), an `upgrade_kit_tier2` and Nether materials (shaped); Hyperion shards in place of its nether bricks since ADR-049. It shows in the recipe book on the first tier 2 kit, the first lava bucket or the first Hyperion shard.
 - **KOIOS XP**: one operation and 2 base XP per 1,000 mB burned, under the Thermal's lava key (`burn:minecraft:lava_bucket`), so lava stays one fuel for diversity whatever its path.
 - **Recipe viewers**: a dedicated "Magma Reactor" category in JEI and EMI (lava to energy, in mB and E).
 - **Textures**: drafts in palette A (copper and amber hardware, an orange lava core instead of the hearth), new files only; the user polishes them.
@@ -422,7 +424,7 @@ The second line born at tier 2 (ADR-020: its draw and reach would break the tier
 **Output and recipe**
 
 - ~~**18-slot buffer**; full, the machine pauses (thermostat model). Twice the other zone machines' buffer, and no more: it is not storage.~~ **9-slot buffer, 3×3**, like the other zone machines (revised 2026-12-01, user); full, the machine pauses (thermostat model).
-- **Recipe**: a **drill head** (new intermediate, born here: diamonds, iron, an actuator), actuators, an `upgrade_kit_tier2`, chronite, neurite ingots. Quantities are placeholders.
+- **Recipe**: a **drill head** (new intermediate, born here: diamonds, iron, an actuator; Atlasium ingots in place of the iron since ADR-049; it shows in the recipe book on an actuator, a diamond or an Atlasium ingot), actuators, an `upgrade_kit_tier2`, chronite, neurite ingots. Quantities are placeholders.
 
 **Revised at the terminal mockup (2026-12-01)**
 
@@ -475,7 +477,7 @@ Built without the zone map, the filter, the placer's name and the two modules (P
 - **Air costs no time** (user, first play test, translated: "the sweep is supposed to filter among what there is to filter, air is not filtered"). Only a skipped block (protected, a fluid left alone, later the rock a filter leaves) costs its 1/16, so the filtered mode keeps its brake. A chunk section of only air is passed in one read, and a wake reads 8,192 cells at most: the server's guard once air is free.
 - **Every Start sweeps the zone again from the top**, after a pause as after "done" (user, first play test: blocks missed before a fix, or placed since, were never mined after a pause). A dug pit passes in an instant; no reset button is needed. The label reads Restart once done.
 - Until the Zone annex (PR 2), the zone's size and heights and the hologram eye sit in the center of the terminal. The hologram draws any machine's box (`ZoneMachineBlockEntity.zoneBounds`).
-- Names: Quantum Mining Rig / Foreuse quantique; the drill head / Tête de forage (diamonds, iron, an actuator).
+- Names: Quantum Mining Rig / Foreuse quantique; the drill head / Tête de forage (diamonds, Atlasium ingots, an actuator).
 
 **Second build: the zone map (PR 2, 2026-12-01)**
 

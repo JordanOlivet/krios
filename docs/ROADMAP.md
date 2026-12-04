@@ -8,7 +8,7 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 
 - [x] R-3 Rehearsal for the client runs: jars that cannot go stale unseen, no `rehearsal.dir` set by hand in each worktree
 - [x] R-10 Steady client scenarios: a wait on a condition instead of a count of ticks, the Rig filter's scroll checked against its own end
-- [~] R-9 Core's future ores: the ores the coming mods will need, generated from now on, each with a use from its first release
+- [x] R-9 Core's future ores: the ores the coming mods will need, generated from now on, each with a use from its first release
 - [ ] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
   - [ ] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time
   - [ ] R-8.2 Its first slice

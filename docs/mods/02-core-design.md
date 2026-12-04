@@ -13,7 +13,7 @@ The ecosystem's spine, as a standalone **content mod** (`krios_core`, display na
 - **Face-config system**: `FaceConfig`/`FlowPorts`, contact auto-config, the symmetric-pair hint, the manual-contract doctrine ("what the player wrote on a face is what anyone gets").
 - **Neural Conduit** — the pure-connectivity backbone (energy + data, forever; the transport-capable cable is krios_storage's).
 - **Calibrator** (in-world overlay + future diagnostic UI) and the **blueprint/projection system**.
-- **Chronite/Neurite ores**, their materials and worldgen (`c:` tags kept, ADR-008).
+- **Chronite/Neurite ores**, their materials and worldgen (`c:` tags kept, ADR-008); since ADR-049 also **Atlasium** and **Hyperion**, the ores of the coming mods, generated ahead of them.
 - **Codex framework** (entries contributed per mod), the ADR-014 UI chrome, command roots infrastructure (ADR-016) and the config infrastructure (ADR-015 + the ADR-019 layered difficulty).
 
 ## The inter-mod contract (plain Java API, hard dep)
