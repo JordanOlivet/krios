@@ -890,7 +890,7 @@ final class RigFilterWindow {
         out.put("sampleCount", samples.size());
         out.put("rows", rows().size());
         out.put("scroll", scroll);
-        out.put("maxScroll", RigFilterScroll.maxScroll(rows().size()));
+        out.put("atEnd", RigFilterScroll.atEnd(scroll, rows().size()));
         return out;
     }
 }
