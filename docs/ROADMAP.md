@@ -4,10 +4,6 @@ All of Krios's planned work, in order: one section per coming version of each mo
 
 States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
 
-## Core 0.3.0 and Industry 0.3.0
-
-- [x] R-9 Core's future ores: the ores the coming mods will need, generated from now on, each with a use from its first release (Industry: the drill head and the Magma Reactor take them)
-
 ## Not scheduled
 
 - [x] R-3 Rehearsal for the client runs: jars that cannot go stale unseen, no `rehearsal.dir` set by hand in each worktree
@@ -22,6 +18,10 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [ ] R-11 A faster verification loop: measure where a change's time goes (builds, game tests, the client suites, the Rehearsal round trip) and cut it
 
 ## Released
+
+## Core 0.3.0 and Industry 0.3.0 (2026-12-04, tags core/v0.3.0 and industry/v0.3.0)
+
+- [x] R-9 Core's future ores: the ores the coming mods will need, generated from now on, each with a use from its first release (Industry: the drill head and the Magma Reactor take them)
 
 ## Industry 0.2.0 (2026-12-03, tag industry/v0.2.0)
 
