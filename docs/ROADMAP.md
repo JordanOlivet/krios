@@ -16,6 +16,7 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts), the two mod icons, gallery pictures
 - [ ] R-6 The dead code Error Prone reports with its rules off (`UnusedVariable`, `UnusedMethod`, ADR-047)
 - [ ] R-7 Industry tier 2 (design: docs/mods/01-industry-design.md, "Tier model & tier 2")
+- [ ] R-11 A faster verification loop: measure where a change's time goes (builds, game tests, the client suites, the Rehearsal round trip) and cut it
 
 ## Released
 
