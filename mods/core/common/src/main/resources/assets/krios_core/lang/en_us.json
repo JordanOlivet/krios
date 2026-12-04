@@ -7,6 +7,9 @@
   "block.krios_core.neural_casing": "Neural Casing",
   "block.krios_core.neural_conduit": "Neural Conduit",
   "block.krios_core.neurite_ore": "Neurite Ore",
+  "block.krios_core.atlasium_ore": "Atlasium Ore",
+  "block.krios_core.deepslate_atlasium_ore": "Deepslate Atlasium Ore",
+  "block.krios_core.nether_hyperion_ore": "Nether Hyperion Ore",
   "commands.krios_core.koios.config_line": "K.O.I.O.S. parameter %1$s = %2$s (1.0 = default)",
   "commands.krios_core.koios.config_set": "K.O.I.O.S. parameter %1$s set to %2$s for this world",
   "commands.krios_core.koios.config_setting": "K.O.I.O.S. setting %1$s = %2$s",
@@ -124,6 +127,10 @@
   "gui.krios_core.koios.section.xp": "DATA XP",
   "item.krios_core.calibrator.blueprint": "Sneak-click the ground: project a construction blueprint",
   "item.krios_core.calibrator.overlay": "Held: nearby machines reveal their face contracts",
+  "item.krios_core.raw_atlasium": "Raw Atlasium",
+  "item.krios_core.atlasium_dust": "Atlasium Dust",
+  "item.krios_core.atlasium_ingot": "Atlasium Ingot",
+  "item.krios_core.hyperion_shard": "Hyperion Shard",
   "gui.krios_core.calibrator.blueprint_set": "Blueprint projected: %s — build inside the hologram",
   "gui.krios_core.calibrator.blueprint_cleared": "Blueprint cleared",
   "gui.krios_core.calibrator.blueprint_complete": "Structure complete",
@@ -146,5 +153,10 @@
   "tag.item.c.ingots.neurite": "Neurite Ingots",
   "tag.item.c.ores.chronite": "Chronite Ores",
   "tag.item.c.ores.neurite": "Neurite Ores",
-  "tag.item.c.raw_materials.neurite": "Raw Neurite"
+  "tag.item.c.raw_materials.neurite": "Raw Neurite",
+  "tag.item.c.dusts.atlasium": "Atlasium Dusts",
+  "tag.item.c.ingots.atlasium": "Atlasium Ingots",
+  "tag.item.c.ores.atlasium": "Atlasium Ores",
+  "tag.item.c.ores.hyperion": "Hyperion Ores",
+  "tag.item.c.raw_materials.atlasium": "Raw Atlasium"
 }

@@ -18,7 +18,8 @@ public final class EmissiveOverlays {
             "chronite_ore",
             "deepslate_chronite_ore",
             "neurite_ore",
-            "deepslate_neurite_ore");
+            "deepslate_neurite_ore",
+            "nether_hyperion_ore");
 
     private EmissiveOverlays() {
     }

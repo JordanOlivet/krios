@@ -1,0 +1,7 @@
+{
+    "parent": "krios_core:block/template_emissive_ore",
+    "textures": {
+        "base": "krios_core:block/nether_hyperion_ore",
+        "glow": "krios_core:block/nether_hyperion_ore_glow"
+    }
+}

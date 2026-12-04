@@ -3,6 +3,9 @@
     "krios_core:chronite_ore",
     "krios_core:neurite_ore",
     "krios_core:deepslate_chronite_ore",
-    "krios_core:deepslate_neurite_ore"
+    "krios_core:deepslate_neurite_ore",
+    "krios_core:atlasium_ore",
+    "krios_core:deepslate_atlasium_ore",
+    "krios_core:nether_hyperion_ore"
   ]
 }

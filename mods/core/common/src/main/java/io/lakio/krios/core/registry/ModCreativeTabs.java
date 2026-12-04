@@ -25,6 +25,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.RAW_NEURITE.get());
                         output.accept(ModItems.NEURITE_DUST.get());
                         output.accept(ModItems.NEURITE_INGOT.get());
+                        output.accept(ModBlocks.ATLASIUM_ORE.get());
+                        output.accept(ModBlocks.DEEPSLATE_ATLASIUM_ORE.get());
+                        output.accept(ModItems.RAW_ATLASIUM.get());
+                        output.accept(ModItems.ATLASIUM_DUST.get());
+                        output.accept(ModItems.ATLASIUM_INGOT.get());
+                        output.accept(ModBlocks.NETHER_HYPERION_ORE.get());
+                        output.accept(ModItems.HYPERION_SHARD.get());
                         output.accept(ModItems.IRON_DUST.get());
                         output.accept(ModItems.GOLD_DUST.get());
                         output.accept(ModItems.COPPER_DUST.get());
