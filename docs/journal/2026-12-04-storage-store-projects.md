@@ -37,10 +37,10 @@ CurseForge's only rule on AI, in its moderation policies (modified 2026-10-22), 
 - Roadmap: R-8 and R-8.1 in progress. `docs/STATUS.md` states Modrinth's verdict and the decision.
 - `docs/listing/storage/summary.txt` and `description.md`: what the mod does (transport, digital storage, autocrafting), with any inventory block, and what it requires. The user accepted the second draft "for now": the texts will be reviewed as the mod takes shape, and nothing is sent to a store yet.
 - Icon: four 32×32 drafts on a comparison board, drawn by script outside the repository. The user asked for the K of the other two icons inside a crate with a cable, the idea of 2026-11-25 (crate corners as Storage's contour). A: the four corners joined by a thin cable. B: the same with a thick cable. C: a whole copper crate, a cable plugged into each side. D: the same crate in steel with copper corners.
+- The user chose draft D ("I like it a lot"). It is in `docs/art/icons/`: `krios_storage-draft-32.png`, and `krios_storage-512.png` for the stores, scaled without smoothing. `ART-DIRECTION.md` names the contour. The K is the Core draft's, pixel for pixel. The icon enters the jar with the mod's code.
 
 ## Waits for the user
 
-- The choice of an icon draft. CurseForge asks for a logo of 400×400 pixels at the project's creation.
 - The creation of the two projects. CurseForge is by hand. Modrinth is by hand too: one project per mod does not earn a subcommand in `modrinth.py`.
 
 ## Open for R-8.2
