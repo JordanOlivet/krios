@@ -13,6 +13,7 @@ From the former `minecraft-client-acceptance` skill. Read the headlines in `SKIL
 - To know a dev client is up, poll its background output for `Setting user:` with a deadline, and fail fast on `BUILD FAILED` or `Exception in thread`.
 - Keep the default `background` window. `--window minimized` breaks EMI (screens opened by key never show). Warn the user not to click in the window during a run.
 - A client run longer than about 4 minutes goes to `run_in_background`; read its output file only when asked for progress.
+- A client run takes 1 to 1.5 minutes, dev or `--prod`, once the game is fetched (2026-12-04: 24 runs in 29 minutes). Announce an end time from the last measured runs, never from older journals, whose runs were slower.
 - `--server local` makes the player operator through `ops.json` with the offline UUID, never `op <name>` over RCON (it resolves the real account). On a Fabric dev run dir, `online-mode=true` in `server.properties` gives "Failed to Quick Play"; the tool sets it to false and restores `ops.json` and `server.properties` afterwards. Verify the restore by md5 before and after.
 
 ## Mods folder and jars
