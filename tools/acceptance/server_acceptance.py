@@ -34,6 +34,8 @@ import urllib.request
 from pathlib import Path
 from typing import ClassVar
 
+from ore_generation import ore_checks
+
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 WORK = REPO / "build" / "acceptance"
@@ -634,15 +636,7 @@ def phase_core(c: Checks, server: Server, r: Rcon) -> None:
     """Core installed alone: its content must work without any content mod."""
     r.cmd("forceload add 0 0 31 31")
     c.check("the force-loaded chunks are ticking", wait_loaded(r, ("0 0 0", "31 0 0", "0 0 31", "31 0 31")))
-    # Ores are counted by replacing them (the world is thrown away).
-    ores: dict[str, int] = {}
-    for ore, low, high in (("chronite_ore", -64, 0), ("deepslate_chronite_ore", -64, 0),
-                           ("neurite_ore", -8, 72), ("deepslate_neurite_ore", -8, 72)):
-        ores[ore] = sum(
-            count_filled(r.cmd(f"fill {cx} {low} {cz} {cx + 15} {high} {cz + 15} minecraft:stone replace krios_core:{ore}"))
-            for cx in (0, 16) for cz in (0, 16))
-    c.check("chronite ore generates (4 chunks)", ores["chronite_ore"] + ores["deepslate_chronite_ore"] > 0, ores)
-    c.check("neurite ore generates (4 chunks)", ores["neurite_ore"] + ores["deepslate_neurite_ore"] > 0, ores)
+    ore_checks(c, r)
     r.cmd("fill 3 199 2 8 204 7 minecraft:air")
     r.cmd("fill 4 200 4 6 202 6 krios_core:neural_casing")
     out = r.cmd(f"setblock {CORE} krios_core:koios_core")
