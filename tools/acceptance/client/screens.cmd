@@ -61,6 +61,10 @@ state
 use 8 200 2
 wait screen
 wait ticks 8
+wait until krios.title Thermal Reactor
+wait until krios.status 1
+wait until krios.voice gui.krios_industry.voice.thermal_reactor.working
+wait until krios.tier 1
 state
 #expect state krios.title Thermal Reactor
 #expect state krios.status 1
@@ -70,12 +74,12 @@ screenshot 01-thermal-reactor
 # The faces panel, by its name: where its tab sits is the layout's business, and
 # whether it was left open by an earlier run no longer matters.
 krios set panel.faces on
-wait ticks 5
+wait until krios.panels.faces true
 state
 #expect state krios.panels.faces true
 screenshot 02-thermal-reactor-faces
 krios set panel.faces off
-wait ticks 3
+wait until krios.panels.faces false
 state
 #expect state krios.panels.faces false
 close
@@ -86,6 +90,8 @@ wait ticks 15
 use 10 200 2
 wait screen
 wait ticks 8
+wait until krios.title Photon Array
+wait until krios.status 1
 state
 #expect state krios.title Photon Array
 #expect state krios.status 1
@@ -98,6 +104,11 @@ wait ticks 15
 use 12 200 2
 wait screen
 wait ticks 8
+wait until krios.title Fractal Grinder
+wait until krios.voice gui.krios_industry.voice.fractal_grinder.working
+wait until krios.tier 1
+wait until krios.distribution fill_first
+wait until krios.stats.yield +50 % · 2/2
 state
 #expect state krios.title Fractal Grinder
 #expect state krios.voice gui.krios_industry.voice.fractal_grinder.working
@@ -105,7 +116,7 @@ state
 #expect state krios.distribution fill_first
 #expect state krios.stats.yield +50 % · 2/2
 krios set panel.stats on
-wait ticks 3
+wait until krios.panels.stats true
 state
 #expect state krios.panels.stats true
 cursor slot 2
@@ -120,6 +131,8 @@ wait ticks 15
 use 14 200 2
 wait screen
 wait ticks 8
+wait until krios.title Plasma Forge
+wait until krios.voice gui.krios_industry.voice.plasma_forge.working
 state
 #expect state krios.title Plasma Forge
 #expect state krios.voice gui.krios_industry.voice.plasma_forge.working
@@ -132,6 +145,10 @@ wait ticks 15
 use 16 200 2
 wait screen
 wait ticks 8
+wait until krios.title Fractal Grinder
+wait until krios.tier 2
+wait until krios.effectiveTier 1
+wait until krios.energyCapacity 16000
 state
 #expect state krios.title Fractal Grinder
 #expect state krios.tier 2
@@ -144,14 +161,14 @@ command item replace block 16 200 2 container.0 with minecraft:stick 31
 command item replace block 16 200 2 container.1 with air
 wait ticks 5
 krios set distribution on
-wait ticks 10
+wait until krios.distribution balance
 state
 #expect state krios.distribution balance
 screen
 #expect slot 0 minecraft:stick x16
 #expect slot 1 minecraft:stick x15
 krios set distribution off
-wait ticks 10
+wait until krios.distribution fill_first
 state
 #expect state krios.distribution fill_first
 close
@@ -164,6 +181,14 @@ wait ticks 15
 use 18 200 2
 wait screen
 wait ticks 8
+wait until krios.title Magma Reactor
+wait until krios.voice gui.krios_industry.voice.magma_reactor.working
+wait until krios.tier 2
+wait until krios.effectiveTier 1
+wait until krios.energyCapacity 200000
+wait until krios.lava 900
+wait until krios.lavaCapacity 16000
+wait until krios.stats.energy_bonus +25 % · 1/1
 state
 #expect state krios.title Magma Reactor
 #expect state krios.voice gui.krios_industry.voice.magma_reactor.working
@@ -176,7 +201,8 @@ state
 krios set panel.stats on
 wait ticks 3
 krios set panel.faces on
-wait ticks 5
+wait until krios.panels.stats true
+wait until krios.panels.faces true
 state
 #expect state krios.panels.stats true
 #expect state krios.panels.faces true
@@ -205,6 +231,8 @@ wait ticks 15
 use 10 200 4
 wait screen
 wait ticks 8
+wait until krios.title Chrono Farmer
+wait until krios.voice gui.krios_industry.voice.chrono_farmer.empty_zone
 state
 #expect state krios.title Chrono Farmer
 #expect state krios.voice gui.krios_industry.voice.chrono_farmer.empty_zone
@@ -217,6 +245,7 @@ wait ticks 15
 use 14 200 4
 wait screen
 wait ticks 8
+wait until krios.title Cyclic Forester
 state
 #expect state krios.title Cyclic Forester
 screenshot 08-cyclic-forester
@@ -228,6 +257,7 @@ wait ticks 15
 use 18 200 4
 wait screen
 wait ticks 8
+wait until krios.title Quantum Lure
 state
 #expect state krios.title Quantum Lure
 screenshot 09-quantum-lure
@@ -239,6 +269,7 @@ wait ticks 15
 use 22 200 4
 wait screen
 wait ticks 8
+wait until krios.title Breeding Pod
 state
 #expect state krios.title Breeding Pod
 screenshot 10-breeding-pod
@@ -250,6 +281,7 @@ wait ticks 15
 use 26 200 4
 wait screen
 wait ticks 8
+wait until krios.title Harvest Pod
 state
 #expect state krios.title Harvest Pod
 screenshot 11-harvest-pod
@@ -261,6 +293,7 @@ wait ticks 15
 use 30 200 4
 wait screen
 wait ticks 8
+wait until krios.title Phase Death Field
 state
 #expect state krios.title Phase Death Field
 screenshot 12-phase-death-field
@@ -272,6 +305,7 @@ wait ticks 15
 use 34 200 4
 wait screen
 wait ticks 8
+wait until krios.title Bio Synthesizer
 state
 #expect state krios.title Bio Synthesizer
 screenshot 13-bio-synthesizer
@@ -285,6 +319,13 @@ wait ticks 15
 use 38 200 4
 wait screen
 wait ticks 8
+wait until krios.title Quantum Mining Rig
+wait until krios.running false
+wait until krios.voice gui.krios_industry.voice.quantum_mining_rig.waiting_order
+wait until krios.zone 16x16 y-64..200
+wait until krios.chunksLoaded 4
+wait until krios.maxSide 256
+wait until krios.refused 0
 state
 #expect state krios.title Quantum Mining Rig
 #expect state krios.running false
@@ -297,22 +338,23 @@ screenshot 13b-quantum-mining-rig
 # The Silk Touch module (ADR-040, PR 5): in the bay on the network, it wins
 # over Fortune and the Stats panel's Fortune row reads Silk; taken out, it does not.
 command item replace block 38 200 4 container.9 with krios_industry:silk_touch_module
-wait ticks 5
+wait until krios.silkTouch true
 state
 #expect state krios.silkTouch true
 krios set panel.stats on
 wait ticks 2
 screenshot 13b1-rig-silk-touch
 command item replace block 38 200 4 container.9 with minecraft:air
-wait ticks 5
+wait until krios.silkTouch false
 state
 #expect state krios.silkTouch false
 krios press start
-wait ticks 30
+wait until krios.running true
 state
 #expect state krios.running true
 krios press start
-wait ticks 10
+wait until krios.running false
+wait until krios.voice gui.krios_industry.voice.quantum_mining_rig.paused
 state
 #expect state krios.running false
 #expect state krios.voice gui.krios_industry.voice.quantum_mining_rig.paused
@@ -326,7 +368,10 @@ command give @s minecraft:dirt 64
 wait ticks 5
 krios set panel.zone on
 krios press zone.edit
-wait ticks 10
+wait until krios.zonemap.open true
+wait until krios.zonemap.zone 16x16 y-64..200
+wait until krios.zonemap.pixelsPerBlock 4.0
+wait until krios.zonemap.canApply false
 state
 #expect state krios.zonemap.open true
 #expect state krios.zonemap.zone 16x16 y-64..200
@@ -336,19 +381,23 @@ cursor point zonemap.side.depth
 drag 0 40
 cursor off
 krios press zonemap.top.down
-wait ticks 5
+wait until krios.zonemap.depth 26
+wait until krios.zonemap.zone 16x26 y-64..199
+wait until krios.zonemap.canApply true
 state
 #expect state krios.zonemap.depth 26
 #expect state krios.zonemap.zone 16x26 y-64..199
 #expect state krios.zonemap.canApply true
 screenshot 13c-rig-zone-map
 krios press zonemap.apply
-wait ticks 10
+wait until krios.zone 16x26 y-64..199
+wait until krios.zonemap.canApply false
 state
 #expect state krios.zone 16x26 y-64..199
 #expect state krios.zonemap.canApply false
 krios press zonemap.close
-wait ticks 2
+wait until krios.zonemap.open false
+wait until krios.running false
 state
 #expect state krios.zonemap.open false
 #expect state krios.running false
@@ -359,7 +408,11 @@ command clear @s minecraft:dirt
 # block from the window's inventory grid heads the tree; Uncheck all empties the filter.
 krios set panel.filter on
 krios press filter.edit
-wait ticks 40
+wait until 30 krios.filter.open true
+wait until 30 krios.filter.surveying false
+wait until 30 krios.filter.view survey
+wait until 30 krios.filter.chunksLoaded 4
+wait until 30 krios.filterSize 0
 state
 #expect state krios.filter.open true
 #expect state krios.filter.surveying false
@@ -385,7 +438,9 @@ cursor off
 state
 #expect state krios.filter.scroll 0
 krios press filter.tag.minecraft:base_stone_overworld
-wait ticks 5
+wait until krios.filterSize 1
+wait until krios.filter.checked tag.minecraft:base_stone_overworld
+wait until krios.running false
 state
 #expect state krios.filterSize 1
 #expect state krios.filter.checked tag.minecraft:base_stone_overworld
@@ -397,7 +452,8 @@ wait ticks 5
 # stick is not a block and is ignored; the items stay where they are.
 krios press filter.inv.7
 krios press filter.inv.8
-wait ticks 5
+wait until krios.filter.samples minecraft:obsidian
+wait until krios.filter.sampleCount 1
 state
 #expect state krios.filter.samples minecraft:obsidian
 #expect state krios.filter.sampleCount 1
@@ -416,26 +472,28 @@ cursor off
 slot 48
 # One of its tags checked, then the block taken off the list: the check stays.
 krios press filter.tag.c:obsidians
-wait ticks 5
+wait until krios.filterSize 2
 state
 #expect state krios.filterSize 2
 krios press filter.unsample.minecraft:obsidian
-wait ticks 5
+wait until krios.filter.sampleCount 0
+wait until krios.filterSize 2
 state
 #expect state krios.filter.sampleCount 0
 #expect state krios.filterSize 2
 krios press filter.view.checked
-wait ticks 2
+wait until krios.filter.view checked
+wait until krios.filter.rows 2
 state
 #expect state krios.filter.view checked
 #expect state krios.filter.rows 2
 screenshot 13f-rig-filter-checked
 krios press filter.clear
-wait ticks 5
+wait until krios.filterSize 0
 state
 #expect state krios.filterSize 0
 krios press filter.close
-wait ticks 2
+wait until krios.filter.open false
 state
 #expect state krios.filter.open false
 command clear @s minecraft:obsidian
@@ -449,6 +507,13 @@ wait ticks 15
 use 5 200 4
 wait screen
 wait ticks 8
+wait until krios.title K.O.I.O.S. Core
+wait until krios.formed true
+wait until krios.level 1
+wait until krios.tier 1
+wait until krios.unlocks.speed false
+wait until krios.codexUnread true
+wait until krios.codex.open false
 state
 #expect state krios.title K.O.I.O.S. Core
 #expect state krios.formed true
@@ -461,7 +526,11 @@ screenshot 14-koios-core
 # The Codex: opening it tells the core what was seen (the badge goes out), its
 # entries come in the registered order, and the ones above the core's level stay locked.
 krios set codex on
-wait ticks 5
+wait until krios.codex.open true
+wait until krios.codexUnread false
+wait until krios.codex.page koios
+wait until krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,quantum_mining_rig,network,conduit,calibrator
+wait until krios.codex.locked modules,critical
 state
 #expect state krios.codex.open true
 #expect state krios.codexUnread false
@@ -470,7 +539,7 @@ state
 #expect state krios.codex.locked modules,critical
 screenshot 15-codex
 krios press codex.entry.progression
-wait ticks 3
+wait until krios.codex.page progression
 state
 #expect state krios.codex.page progression
 # The Calibrator's entry is below the sidebar's viewport, so it is no control yet.
@@ -479,14 +548,16 @@ state
 screenshot 15b-codex-progression
 # Pressing it turns the wheel over the list until its row shows, then clicks the row.
 krios press codex.entry.calibrator
-wait ticks 3
+wait until krios.codex.page calibrator
+wait until krios.controls.codex.entry.calibrator on
+wait until krios.controls.codex.entry.koios absent
 state
 #expect state krios.codex.page calibrator
 #expect state krios.controls.codex.entry.calibrator on
 #expect state krios.controls.codex.entry.koios absent
 screenshot 15c-codex-calibrator
 krios set codex off
-wait ticks 3
+wait until krios.codex.open false
 state
 #expect state krios.codex.open false
 close

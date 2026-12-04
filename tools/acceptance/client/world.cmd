@@ -76,7 +76,9 @@ screenshot 03b-calibrator-hint-placed
 cursor off
 krios set hint.shown off
 krios press hint.done
-wait ticks 5
+wait until krios.open false
+wait until krios.hint.enabled false
+wait until krios.hint.shown false
 state
 #expect state krios.open false
 #expect state krios.hint.enabled false
@@ -87,7 +89,9 @@ wait ticks 5
 krios set hint.shown on
 krios press hint.reset
 krios press hint.done
-wait ticks 5
+wait until krios.hint.shown true
+wait until krios.hint.target network_block
+wait until krios.hint.subject Fractal Grinder
 
 # The grinder aimed at: its name and the Calibrator's two clicks on a network block.
 state
@@ -102,24 +106,26 @@ screenshot 03c-calibrator-hint-machine hud
 # In the off hand, a click goes to the main hand first (the grinder would open its terminal):
 # the hint shows for the main hand only.
 key f
-wait ticks 8
+wait until krios.hint.shown false
 state
 #expect state krios.hint.shown false
 key f
-wait ticks 8
+wait until krios.hint.shown true
 state
 #expect state krios.hint.shown true
 
 # A zone machine: Industry adds the size of its zone.
 tp 16.5 200 0.2 0 30
-wait ticks 10
+wait until krios.hint.subject Chrono Farmer
+wait until krios.hint.lines Zone 9 × 9 × 1 / Right Button: network diagnostic / Left Shift + Right Button: blueprint here
 state
 #expect state krios.hint.subject Chrono Farmer
 #expect state krios.hint.lines Zone 9 × 9 × 1 / Right Button: network diagnostic / Left Shift + Right Button: blueprint here
 
 # The sky: the general gestures, and the zones the Calibrator shows.
 tp 16.5 200 0.2 0 -80
-wait ticks 10
+wait until krios.hint.target none
+wait until krios.hint.lines Zones shown: 1 / Right Button on a machine: diagnostic / Left Shift + Right Button on a block: blueprint
 state
 #expect state krios.hint.target none
 #expect state krios.hint.lines Zones shown: 1 / Right Button on a machine: diagnostic / Left Shift + Right Button on a block: blueprint
@@ -127,14 +133,17 @@ screenshot 03d-calibrator-hint-idle hud
 
 # The stone floor: a plain block takes the blueprint only.
 tp 30.5 200 -6.5 0 60
-wait ticks 10
+wait until krios.hint.target plain_block
+wait until krios.hint.lines Left Shift + Right Button: blueprint here
 state
 #expect state krios.hint.target plain_block
 #expect state krios.hint.lines Left Shift + Right Button: blueprint here
 
 # A casing of the formed shell stands for the KOIOS core.
 tp 8.5 200 5.5 90 0
-wait ticks 10
+wait until krios.hint.target koios_core
+wait until krios.hint.subject K.O.I.O.S. Core
+wait until krios.hint.lines Right Button: network diagnostic / Left Shift + Right Button: the screen on this face
 state
 #expect state krios.hint.target koios_core
 #expect state krios.hint.subject K.O.I.O.S. Core

@@ -188,6 +188,7 @@ click [shift], key <name>, slot <n>     input through the game's own path
 drag <dx> <dy>                  a press at the virtual cursor, a move by dx, dy GUI pixels, a release
 screenshot <name> [hud]
 state                           the game's state, and under "krios" what the open terminal shows
+wait until [s] <path> <value>   until the state holds that value at that dotted path (10 s by default)
 krios set <control> on|off      a terminal's toggle by its name (panel.faces, codex, distribution)
 krios press <control>           a terminal's button by its name (close, codex.entry.progression)
                                 panel.<name>.body: a blank point of an open panel, a click that misses
@@ -224,7 +225,8 @@ Learned on the first runs:
 - **A terminal opens with a short boot flicker**: `wait ticks 8` after `wait screen`, or the picture is dim.
 - **A terminal's own controls are pressed by name** (`krios set`, `krios press`), never at a pixel: the layout can move, and a panel's open state is kept between runs (`config/krios_core-client.properties`), so a blind click toggles from wherever the last run left it. Pixels are left for what is not ours: `cursor <x> <y>` on a viewer's recipe screen, which depends on the 640x360 GUI the run fixes.
 - **A terminal swallows the first click of its boot flicker**: `krios press` refuses to click during it. Wait the usual 8 ticks after `wait screen`.
-- **A value that goes through the server takes a few ticks to come back** (the distribution toggle, the Codex badge): `wait ticks 10` before the `state` that checks it.
+- **A value an action changes is waited for, never counted in ticks** (a value that goes through the server, the distribution toggle, the Codex badge, the survey): after the action, `wait until <path> <value>` for each value the next `state` checks, Rehearsal's verb since its 0.2.0 (default 10 s, `wait until 30 <path> <value>` for a slower one). A `state` read with no action before it (the state before a drag, say) needs none. A count of ticks passes on a quiet machine and fails on a loaded one, on a line that moves from run to run (R-10). It also stops as soon as the value comes.
+- **A list's length follows the world**: the Rig filter's survey lists what the zone holds, so its scroll is checked against its own end (`krios.filter.atEnd`), never against a number of pixels.
 - **`click shift` and `key <name> shift` hold the modifier for whoever asks the keyboard** (`Screen.hasShiftDown()`, which both viewers do for "move all that fits"), from the press to the release. Rehearsal has it since its 0.1.0.
 - **A machine that works changes its slots under the test.** For a count to hold, the machine has no energy (no network, no reactor beside it); the reactor lights whatever it is given, so its proof is the inventory.
 - With JEI and EMI both loaded, EMI leaves out JEI's plugin of a mod that has an EMI plugin: test each viewer alone.

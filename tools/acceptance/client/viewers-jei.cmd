@@ -289,7 +289,7 @@ wait screen
 #expect slot 9 minecraft:cobblestone x32
 wait ticks 8
 krios set distribution on
-wait ticks 10
+wait until krios.distribution balance
 state
 #expect state krios.distribution balance
 cursor slot 8
