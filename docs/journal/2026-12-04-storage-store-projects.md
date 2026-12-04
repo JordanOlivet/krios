@@ -45,7 +45,7 @@ The user created both by hand.
 
 - **Modrinth**: project id `r1apzH24`, slug `krios-storage-logistics`, status `draft`. Read with the listing token: the body and the summary match `docs/listing/storage/`, the license is LGPL-3.0-or-later, the source and issues links point to the repository, the icon is set. Claude pushed the categories (`modrinth.py storage push-categories`: technology, storage, transportation) and read them back. `modrinth.py` knows the project as `storage`.
 - Modrinth's environment (client and server) cannot be set yet: a `PATCH` of `client_side` and `server_side` answers 204 and changes nothing. The newer API shows it as a list built from the versions (`client_and_server` for Core), so it comes with the first version.
-- **CurseForge**: created by the user; its page is not read back from here, and its project id is not recorded yet. The release workflow will need it (`STORAGE_CURSEFORGE_ID`, with `STORAGE_MODRINTH_ID` = `r1apzH24`), when the mod has a build.
+- **CurseForge**: project id `1852255`, waiting for its moderation's review (the user, 2026-12-05: a few hours to a few days, as for the other two mods). Its page is not read back from here. The release workflow will need both ids when the mod has a build: `STORAGE_CURSEFORGE_ID` = `1852255`, `STORAGE_MODRINTH_ID` = `r1apzH24`.
 - R-5 also holds the polish of this third icon (the user).
 
 ## Open for R-8.2
