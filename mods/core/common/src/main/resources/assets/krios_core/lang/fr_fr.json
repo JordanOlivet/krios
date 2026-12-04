@@ -7,6 +7,9 @@
   "block.krios_core.neural_casing": "Châssis neural",
   "block.krios_core.neural_conduit": "Conduit neural",
   "block.krios_core.neurite_ore": "Minerai de neurite",
+  "block.krios_core.atlasium_ore": "Minerai d'atlasium",
+  "block.krios_core.deepslate_atlasium_ore": "Minerai d'atlasium des abîmes",
+  "block.krios_core.nether_hyperion_ore": "Minerai d'hypérion du Nether",
   "commands.krios_core.koios.config_line": "Paramètre K.O.I.O.S. %1$s = %2$s (1.0 = défaut)",
   "commands.krios_core.koios.config_set": "Paramètre K.O.I.O.S. %1$s réglé à %2$s pour ce monde",
   "commands.krios_core.koios.config_setting": "Réglage K.O.I.O.S. %1$s = %2$s",
@@ -124,6 +127,10 @@
   "gui.krios_core.koios.section.xp": "XP DONNÉES",
   "item.krios_core.calibrator.blueprint": "Sneak + clic au sol : projeter un blueprint de construction",
   "item.krios_core.calibrator.overlay": "En main : les machines proches révèlent leurs contrats de faces",
+  "item.krios_core.raw_atlasium": "Atlasium brut",
+  "item.krios_core.atlasium_dust": "Poussière d'atlasium",
+  "item.krios_core.atlasium_ingot": "Lingot d'atlasium",
+  "item.krios_core.hyperion_shard": "Éclat d'hypérion",
   "gui.krios_core.calibrator.blueprint_set": "Blueprint projeté : %s — construis dans l’hologramme",
   "gui.krios_core.calibrator.blueprint_cleared": "Blueprint retiré",
   "gui.krios_core.calibrator.blueprint_complete": "Structure complète",
@@ -146,5 +153,10 @@
   "tag.item.c.ingots.neurite": "Lingots de neurite",
   "tag.item.c.ores.chronite": "Minerais de chronite",
   "tag.item.c.ores.neurite": "Minerais de neurite",
-  "tag.item.c.raw_materials.neurite": "Neurite brute"
+  "tag.item.c.raw_materials.neurite": "Neurite brute",
+  "tag.item.c.dusts.atlasium": "Poussières d'atlasium",
+  "tag.item.c.ingots.atlasium": "Lingots d'atlasium",
+  "tag.item.c.ores.atlasium": "Minerais d'atlasium",
+  "tag.item.c.ores.hyperion": "Minerais d'hypérion",
+  "tag.item.c.raw_materials.atlasium": "Atlasium brut"
 }

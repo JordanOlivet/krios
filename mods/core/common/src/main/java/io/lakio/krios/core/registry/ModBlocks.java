@@ -51,6 +51,29 @@ public final class ModBlocks {
                     .strength(4.5F, 3.0F)
                     .sound(SoundType.DEEPSLATE)));
 
+    // Ores of the mods to come (ADR-049): generated from now on, so the
+    // chunks a world already holds have them when those mods ship.
+    public static final Supplier<Block> ATLASIUM_ORE = registerWithItem("atlasium_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0F, 3.0F)
+                    .sound(SoundType.STONE)));
+
+    public static final Supplier<Block> DEEPSLATE_ATLASIUM_ORE = registerWithItem("deepslate_atlasium_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.5F, 3.0F)
+                    .sound(SoundType.DEEPSLATE)));
+
+    public static final Supplier<Block> NETHER_HYPERION_ORE = registerWithItem("nether_hyperion_ore",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NETHER)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0F, 3.0F)
+                    .sound(SoundType.NETHER_ORE)));
+
     public static final Supplier<Block> NEURAL_CASING = registerWithItem("neural_casing",
             () -> new NeuralCasingBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)

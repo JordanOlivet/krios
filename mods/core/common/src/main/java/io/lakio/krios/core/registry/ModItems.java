@@ -23,6 +23,18 @@ public final class ModItems {
     public static final Supplier<Item> NEURITE_INGOT = register("neurite_ingot",
             () -> new Item(new Item.Properties()));
 
+    public static final Supplier<Item> RAW_ATLASIUM = register("raw_atlasium",
+            () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> ATLASIUM_DUST = register("atlasium_dust",
+            () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> ATLASIUM_INGOT = register("atlasium_ingot",
+            () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> HYPERION_SHARD = register("hyperion_shard",
+            () -> new Item(new Item.Properties()));
+
     // Dusts of the vanilla metals (ADR-037): what a ground raw metal becomes
     // when no other mod brings one. Smelted back into the vanilla ingot.
     public static final Supplier<Item> IRON_DUST = register("iron_dust",

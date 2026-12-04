@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "krios_core:atlasium_dust" },
+  "result": { "id": "krios_core:atlasium_ingot" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

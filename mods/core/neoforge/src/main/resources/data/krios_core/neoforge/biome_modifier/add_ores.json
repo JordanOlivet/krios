@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
   "biomes": "#minecraft:is_overworld",
-  "features": [ "krios_core:chronite_ore", "krios_core:neurite_ore" ],
+  "features": [ "krios_core:chronite_ore", "krios_core:neurite_ore", "krios_core:atlasium_ore" ],
   "step": "underground_ores"
 }

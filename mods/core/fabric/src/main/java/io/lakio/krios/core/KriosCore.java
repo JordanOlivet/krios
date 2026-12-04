@@ -1,9 +1,12 @@
 package io.lakio.krios.core;
 
+import java.util.function.Predicate;
+
 import io.lakio.krios.core.koios.KoiosCommand;
 import io.lakio.krios.core.tick.TickManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -20,8 +23,10 @@ public class KriosCore implements ModInitializer {
         // Ore veins: features/placements are datapack JSONs in common; only
         // the biome injection is loader code (NeoForge does it via a
         // biome_modifier JSON instead).
-        addOre("chronite_ore");
-        addOre("neurite_ore");
+        addOre(BiomeSelectors.foundInOverworld(), "chronite_ore");
+        addOre(BiomeSelectors.foundInOverworld(), "neurite_ore");
+        addOre(BiomeSelectors.foundInOverworld(), "atlasium_ore");
+        addOre(BiomeSelectors.foundInTheNether(), "hyperion_ore");
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> KoiosCommand.register(dispatcher));
         // ADR-027: the device scheduler rides the level tick, for every Krios mod.
@@ -29,8 +34,8 @@ public class KriosCore implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> TickManager.clear());
     }
 
-    private static void addOre(String name) {
-        BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
+    private static void addOre(Predicate<BiomeSelectionContext> biomes, String name) {
+        BiomeModifications.addFeature(biomes,
                 GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, Constants.id(name)));
     }

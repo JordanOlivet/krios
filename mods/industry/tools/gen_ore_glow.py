@@ -26,7 +26,14 @@ ORES = [
     "deepslate_chronite_ore",
     "neurite_ore",
     "deepslate_neurite_ore",
+    "nether_hyperion_ore",
 ]
+
+# Netherrack is red, so the chroma rule would take all of it: on a nether
+# ore, the background is the vanilla netherrack palette (1.21.1 client jar).
+# Exact colors: a retouched texture that adds a netherrack shade of its own
+# makes that shade glow, so keep the background on these seven.
+NETHERRACK = {(65, 22, 22), (80, 27, 27), (81, 21, 21), (87, 33, 33), (101, 40, 40), (114, 50, 50), (133, 66, 66)}
 
 # Grey background stays below this chroma (vanilla deepslate peaks at 8).
 CHROMA_MIN = 24
@@ -139,7 +146,11 @@ def main():
             for x in range(16):
                 r, g, b, a = px[y][x]
                 chroma = max(r, g, b) - min(r, g, b)
-                if a == 255 and (chroma >= CHROMA_MIN or min(r, g, b) >= BRIGHT_MIN):
+                if name.startswith("nether_"):
+                    vein = (r, g, b) not in NETHERRACK
+                else:
+                    vein = chroma >= CHROMA_MIN or min(r, g, b) >= BRIGHT_MIN
+                if a == 255 and vein:
                     img.set(x, y, (r, g, b))
                     count += 1
         img.save(ASSETS / f"block/{name}_glow.png")

@@ -3,22 +3,32 @@ package io.lakio.krios.core.gametest;
 import java.util.List;
 import java.util.Map;
 
+import io.lakio.krios.core.Constants;
 import io.lakio.krios.core.koios.KoiosCoreBlock;
 import io.lakio.krios.core.koios.NeuralCasingBlock;
 import io.lakio.krios.core.registry.ModBlocks;
 import io.lakio.krios.core.registry.ModItems;
 import io.lakio.krios.core.tool.CalibratorTarget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
  * Core's in-world tests (ADR-035): the vanilla GameTest framework, one test
@@ -49,8 +59,38 @@ public class CoreGameTests {
                         CoreGameTests::metalDustsSmeltIntoTheirIngots),
                 new TestFunction(BATCH, "krios_ores_carry_the_common_ore_tags", ARENA, 20, 0L, true,
                         CoreGameTests::kriosOresCarryTheCommonOreTags),
+                new TestFunction(BATCH, "krios_ores_generate_in_their_dimension", ARENA, 20, 0L, true,
+                        CoreGameTests::kriosOresGenerateInTheirDimension),
                 new TestFunction(BATCH, "calibrator_names_what_it_aims_at", ARENA, 100, 0L, true,
                         CoreGameTests::calibratorNamesWhatItAimsAt));
+    }
+
+    /**
+     * Each loader adds the ore features to the biomes in its own way (a biome
+     * modifier on NeoForge, code on Fabric): every biome a dimension of this
+     * world generates must hold the placed features of that dimension's ores.
+     * Fabric selects the biomes a dimension's generator can make, so a biome
+     * the test world never generates may lack them there.
+     */
+    private static void kriosOresGenerateInTheirDimension(GameTestHelper helper) {
+        Registry<PlacedFeature> placed = helper.getLevel().registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+        Map<ResourceKey<Level>, List<String>> ores = Map.of(
+                Level.OVERWORLD, List.of("chronite_ore", "neurite_ore", "atlasium_ore"),
+                Level.NETHER, List.of("hyperion_ore"));
+        ores.forEach((dimension, names) -> {
+            ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
+            helper.assertTrue(level != null, "the test world has no " + dimension.location());
+            for (Holder<Biome> biome : level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes()) {
+                List<PlacedFeature> features = biome.value().getGenerationSettings().features().stream()
+                        .flatMap(HolderSet::stream).map(Holder::value).toList();
+                for (String name : names) {
+                    PlacedFeature feature = placed.get(Constants.id(name));
+                    helper.assertTrue(feature != null && features.contains(feature),
+                            biome.getRegisteredName() + " does not generate " + name);
+                }
+            }
+        });
+        helper.succeed();
     }
 
     /**
@@ -99,7 +139,10 @@ public class CoreGameTests {
                 ModBlocks.CHRONITE_ORE.get(), new String[] {"ores/chronite", "ores_in_ground/stone"},
                 ModBlocks.DEEPSLATE_CHRONITE_ORE.get(), new String[] {"ores/chronite", "ores_in_ground/deepslate"},
                 ModBlocks.NEURITE_ORE.get(), new String[] {"ores/neurite", "ores_in_ground/stone"},
-                ModBlocks.DEEPSLATE_NEURITE_ORE.get(), new String[] {"ores/neurite", "ores_in_ground/deepslate"});
+                ModBlocks.DEEPSLATE_NEURITE_ORE.get(), new String[] {"ores/neurite", "ores_in_ground/deepslate"},
+                ModBlocks.ATLASIUM_ORE.get(), new String[] {"ores/atlasium", "ores_in_ground/stone"},
+                ModBlocks.DEEPSLATE_ATLASIUM_ORE.get(), new String[] {"ores/atlasium", "ores_in_ground/deepslate"},
+                ModBlocks.NETHER_HYPERION_ORE.get(), new String[] {"ores/hyperion", "ores_in_ground/netherrack"});
         ores.forEach((ore, own) -> {
             String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ore).toString();
             ItemStack item = new ItemStack(ore);
@@ -117,7 +160,8 @@ public class CoreGameTests {
                 ModItems.IRON_DUST.get(), Items.IRON_INGOT,
                 ModItems.GOLD_DUST.get(), Items.GOLD_INGOT,
                 ModItems.COPPER_DUST.get(), Items.COPPER_INGOT,
-                ModItems.NEURITE_DUST.get(), ModItems.NEURITE_INGOT.get());
+                ModItems.NEURITE_DUST.get(), ModItems.NEURITE_INGOT.get(),
+                ModItems.ATLASIUM_DUST.get(), ModItems.ATLASIUM_INGOT.get());
         ingots.forEach((dust, ingot) -> {
             for (RecipeType<? extends AbstractCookingRecipe> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
                 ItemStack cooked = helper.getLevel().getRecipeManager()
