@@ -3,7 +3,7 @@
 1419 mods/industry/tools/gen_textures.py
 1197 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/zone/ZoneMachineBlockEntity.java
 1106 tools/acceptance/server_acceptance.py
-910 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigFilterWindow.java
+896 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigFilterWindow.java
 860 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/rig/QuantumMiningRigBlockEntity.java
 790 mods/industry/common/src/main/java/io/lakio/krios/industry/client/screen/RigZoneMap.java
 773 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/grinder/FractalGrinderBlockEntity.java

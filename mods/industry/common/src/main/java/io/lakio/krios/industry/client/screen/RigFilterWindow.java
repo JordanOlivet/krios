@@ -65,8 +65,8 @@ final class RigFilterWindow {
     private static final int VIEW_X = 6;
     private static final int VIEW_Y = 42;
     private static final int VIEW_W = 302;
-    private static final int VIEW_H = 142;
-    private static final int ROW_H = 11;
+    private static final int VIEW_H = RigFilterScroll.VIEW_H;
+    private static final int ROW_H = RigFilterScroll.ROW_H;
     /** The scrollbar, right of the list: 4 px drawn, 2 px more each side to catch. */
     private static final int BAR_X = 310;
     private static final int DIVIDER_Y = 188;
@@ -323,27 +323,13 @@ final class RigFilterWindow {
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
-    private int maxScroll(int rowCount) {
-        return Math.max(0, rowCount * ROW_H + 4 - VIEW_H);
-    }
-
-    private static int thumbHeight(int rowCount) {
-        return Math.max(12, VIEW_H * VIEW_H / (rowCount * ROW_H + 4));
-    }
-
     private int thumbY(int py, int rowCount) {
-        int max = maxScroll(rowCount);
-        return py + VIEW_Y + (max == 0 ? 0 : (VIEW_H - thumbHeight(rowCount)) * scroll / max);
+        return py + VIEW_Y + RigFilterScroll.thumbOffset(scroll, rowCount);
     }
 
     /** Scrolls so the thumb's top sits at {@code top} (screen space), as far as the list goes. */
     private void scrollToThumb(int py, int rowCount, double top) {
-        int travel = VIEW_H - thumbHeight(rowCount);
-        if (travel <= 0) {
-            return;
-        }
-        double at = (top - (py + VIEW_Y)) / travel;
-        scroll = (int) Math.round(Math.max(0, Math.min(1, at)) * maxScroll(rowCount));
+        scroll = RigFilterScroll.scrollForThumb(scroll, rowCount, top - (py + VIEW_Y));
     }
 
     private int rowY(int py, int index) {
@@ -445,7 +431,7 @@ final class RigFilterWindow {
         gui.fill(vx - 1, vy - 1, vx + VIEW_W + 1, vy + VIEW_H + 1, dropping ? AMBER : 0xFF0C0E13);
         gui.fill(vx, vy, vx + VIEW_W, vy + VIEW_H, 0xFF12151B);
         List<Row> rows = rows();
-        scroll = Math.min(scroll, maxScroll(rows.size()));
+        scroll = Math.min(scroll, RigFilterScroll.maxScroll(rows.size()));
         Component tooltip = null;
         gui.enableScissor(vx, vy, vx + VIEW_W, vy + VIEW_H);
         for (int i = 0; i < rows.size(); i++) {
@@ -468,8 +454,8 @@ final class RigFilterWindow {
         }
         gui.disableScissor();
         gui.fill(px + BAR_X, vy, px + BAR_X + 4, vy + VIEW_H, 0xFF1B202A);
-        if (maxScroll(rows.size()) > 0) {
-            int thumb = thumbHeight(rows.size());
+        if (RigFilterScroll.maxScroll(rows.size()) > 0) {
+            int thumb = RigFilterScroll.thumbHeight(rows.size());
             int thumbY = thumbY(py, rows.size());
             boolean lit = grab >= 0 || in(mouseX, mouseY, px + BAR_X - 1, thumbY, 6, thumb);
             gui.fill(px + BAR_X, thumbY, px + BAR_X + 4, thumbY + thumb, lit ? 0xFF31D8FF : 0xFF0A6E87);
@@ -728,10 +714,10 @@ final class RigFilterWindow {
      */
     private void catchBar(int py, double mouseY) {
         int count = rows().size();
-        if (maxScroll(count) == 0) {
+        if (RigFilterScroll.maxScroll(count) == 0) {
             return;
         }
-        int thumb = thumbHeight(count);
+        int thumb = RigFilterScroll.thumbHeight(count);
         int top = thumbY(py, count);
         if (mouseY < top || mouseY >= top + thumb) {
             scrollToThumb(py, count, mouseY - thumb / 2.0);
@@ -764,7 +750,7 @@ final class RigFilterWindow {
         int px = panelX(screenW);
         int py = panelY(screenH);
         if (in(mouseX, mouseY, px + VIEW_X, py + VIEW_Y, VIEW_W, VIEW_H) && delta != 0) {
-            scroll = Math.max(0, Math.min(maxScroll(rows().size()), scroll - (int) Math.signum(delta) * ROW_H));
+            scroll = Math.max(0, Math.min(RigFilterScroll.maxScroll(rows().size()), scroll - (int) Math.signum(delta) * ROW_H));
         }
         return true;
     }
@@ -807,9 +793,9 @@ final class RigFilterWindow {
         Set<String> named = new HashSet<>();
         RigFilter filter = filter();
         List<Row> rows = rows();
-        if (maxScroll(rows.size()) > 0) {
+        if (RigFilterScroll.maxScroll(rows.size()) > 0) {
             list.add(new KriosTerminalScreen.Control("filter.scrollbar", px + BAR_X + 2,
-                    thumbY(py, rows.size()) + thumbHeight(rows.size()) / 2, null));
+                    thumbY(py, rows.size()) + RigFilterScroll.thumbHeight(rows.size()) / 2, null));
         }
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
@@ -869,7 +855,7 @@ final class RigFilterWindow {
                 while (!rowVisible(py, i)) {
                     int before = scroll;
                     int y = rowY(py, i);
-                    scroll = Math.max(0, Math.min(maxScroll(rows.size()), scroll + (y < py + VIEW_Y ? -ROW_H : ROW_H)));
+                    scroll = Math.max(0, Math.min(RigFilterScroll.maxScroll(rows.size()), scroll + (y < py + VIEW_Y ? -ROW_H : ROW_H)));
                     if (scroll == before) {
                         break;
                     }
@@ -904,7 +890,7 @@ final class RigFilterWindow {
         out.put("sampleCount", samples.size());
         out.put("rows", rows().size());
         out.put("scroll", scroll);
-        out.put("maxScroll", maxScroll(rows().size()));
+        out.put("maxScroll", RigFilterScroll.maxScroll(rows().size()));
         return out;
     }
 }
