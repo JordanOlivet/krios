@@ -19,25 +19,34 @@ What each store asks of a project with no file yet:
 
 What it means for Krios, as Claude reads it:
 
-- Krios's code is written with Claude, and so are the store descriptions. The disclosure applies to the three projects: Core and Industry, which are public, and Storage & Logistics.
+- Krios's code is written with Claude, and so are the store descriptions. The disclosure applies to the three projects: Core, Industry and Storage & Logistics.
 - The icons of Core and Industry on Modrinth are the 32×32 drafts Claude drew by script from the user's idea (2026-11-25). Their polish by the user is in R-5 and is not done. As rule 6.2 is written, these drafts are not allowed as Modrinth icons.
 - Whether Modrinth counts Krios as "AI-assisted" or as "primarily a product of AI output" is its moderators' call. The user designs the mods, decides, tests in play and draws the textures; Claude writes most of the code.
 
 CurseForge's only rule on AI, in its moderation policies (modified 2026-10-22), is a disclaimer on showcase pictures modified by AI that may misrepresent the mod.
 
+## The user's answers (2026-12-04)
+
+- **Modrinth's rule was known to him.** Core and Industry are held back by Modrinth's moderation because the code is written with Claude: the API gives `status: withheld` for both (they open by their link and are absent from the search), `approved: null`. The line "Core was approved on Modrinth" of 2026-11-25 does not hold today. The disclosure is set on both projects.
+- **Decision**: Krios publishes on Modrinth as it is. The code written by Claude settles the verdict, so nothing is done about the icons or the rest to change it.
+- **The first texts were refused.** They dwelt on having nothing to ship, and they tied the mod to Krios. The projects stay unlisted until the first release, so the page does not say the mod is in development.
+- **A design fact for R-8.2**: the mod works with any block that holds items, beside the Krios network. Other mods' storage, machines and the rest can be managed with Storage & Logistics. `docs/VISION.md` follows.
+
 ## Done
 
-- Roadmap: R-8 and R-8.1 in progress.
-- Drafted, not validated by the user yet, not sent anywhere: `docs/listing/storage/summary.txt` and `description.md`. The page says the mod is in development, with no version, and lists what is planned in the vision's order: the transport cable, digital storage, autocrafting.
+- Roadmap: R-8 and R-8.1 in progress. `docs/STATUS.md` states Modrinth's verdict and the decision.
+- Second draft of `docs/listing/storage/summary.txt` and `description.md`, not validated yet, not sent anywhere: what the mod does (transport, digital storage, autocrafting), with any inventory block, and what it requires.
 
 ## Waits for the user
 
 - The validation of the two texts.
-- The Modrinth disclosure on Core and Industry, and what to do with their icons.
-- The icon of Storage & Logistics: its contour around the K is the mod's own (`ART-DIRECTION.md`, "Mod icons").
+- The icon of Storage & Logistics for CurseForge, which asks for a logo of 400×400 pixels: its contour around the K is the mod's own (`ART-DIRECTION.md`, "Mod icons").
 - The creation of the two projects. CurseForge is by hand. Modrinth is by hand too: one project per mod does not earn a subcommand in `modrinth.py`.
+
+## Open for R-8.2
+
+- Core's design gates the transport cable behind tier 2 of the core, and the core gains its data XP from Krios machines. A base with no Krios machine has no source of XP: the gate has to be thought again for a mod that serves any base.
 
 ## Not verified
 
 - That CurseForge approves a project with no file.
-- The disclosure state of Core and Industry on Modrinth: only the user sees it.
