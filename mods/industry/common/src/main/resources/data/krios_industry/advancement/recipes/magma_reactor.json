@@ -25,6 +25,18 @@
         ]
       }
     },
+    "has_hyperion": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "krios_core:hyperion_shard"
+            ]
+          }
+        ]
+      }
+    },
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
@@ -36,6 +48,7 @@
     [
       "has_kit",
       "has_lava",
+      "has_hyperion",
       "has_the_recipe"
     ]
   ],

@@ -1,0 +1,7 @@
+{
+  "type": "krios_industry:grinding",
+  "ingredient": { "tag": "c:ores/atlasium" },
+  "result": { "id": "krios_core:atlasium_dust", "count": 2 },
+  "energy": 800,
+  "time": 160
+}

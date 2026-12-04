@@ -25,6 +25,18 @@
         ]
       }
     },
+    "has_atlasium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "krios_core:atlasium_ingot"
+            ]
+          }
+        ]
+      }
+    },
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
@@ -36,6 +48,7 @@
     [
       "has_actuator",
       "has_diamond",
+      "has_atlasium",
       "has_the_recipe"
     ]
   ],

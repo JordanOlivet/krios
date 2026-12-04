@@ -43,10 +43,36 @@ final class MaterialGameTests {
                 new TestFunction(BATCH, "ores_grind_straight_into_dusts", CoreGameTests.ARENA, 20, 0L, true,
                         MaterialGameTests::oresGrindStraightIntoDusts),
                 new TestFunction(BATCH, "modded_ore_falls_back_to_its_raw_metal", CoreGameTests.ARENA, 20, 0L, true,
-                        MaterialGameTests::moddedOreFallsBackToItsRawMetal));
+                        MaterialGameTests::moddedOreFallsBackToItsRawMetal),
+                new TestFunction(BATCH, "early_ores_each_have_a_use", CoreGameTests.ARENA, 20, 0L, true,
+                        MaterialGameTests::earlyOresEachHaveAUse));
     }
 
-    /** A metal ore gives its dusts in one step; ancient debris and nether gold ore grind like the rest. */
+    /**
+     * The ores generated ahead of the mods that need them (ADR-049) serve
+     * from their first release: the drill head takes Atlasium where it took
+     * iron, the Magma Reactor Hyperion where it took nether bricks.
+     */
+    private static void earlyOresEachHaveAUse(GameTestHelper helper) {
+        record Use(String recipe, Item now, Item before) {
+        }
+        for (Use use : List.of(
+                new Use("drill_head", ModItems.ATLASIUM_INGOT.get(), Items.IRON_INGOT),
+                new Use("magma_reactor", ModItems.HYPERION_SHARD.get(), Items.NETHER_BRICKS))) {
+            ResourceLocation id = Constants.id(use.recipe());
+            RecipeHolder<?> holder = helper.getLevel().getRecipeManager().byKey(id).orElse(null);
+            helper.assertTrue(holder != null, id + " is missing");
+            helper.assertTrue(asksFor(holder, use.now()), id + " does not ask for " + use.now());
+            helper.assertTrue(!asksFor(holder, use.before()), id + " still takes " + use.before());
+        }
+        helper.succeed();
+    }
+
+    private static boolean asksFor(RecipeHolder<?> holder, Item item) {
+        return holder.value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(new ItemStack(item)));
+    }
+
+    /** An ore gives its material in one step; ancient debris and nether gold ore grind like the rest. */
     private static void oresGrindStraightIntoDusts(GameTestHelper helper) {
         record Expected(String recipe, Item item, int count) {
         }
@@ -55,6 +81,9 @@ final class MaterialGameTests {
                 new Expected("gold_ore", ModItems.GOLD_DUST.get(), 2),
                 new Expected("copper_ore", ModItems.COPPER_DUST.get(), 7),
                 new Expected("neurite_ore", ModItems.NEURITE_DUST.get(), 2),
+                new Expected("atlasium_ore", ModItems.ATLASIUM_DUST.get(), 2),
+                new Expected("raw_atlasium", ModItems.ATLASIUM_DUST.get(), 2),
+                new Expected("hyperion_ore", ModItems.HYPERION_SHARD.get(), 2),
                 new Expected("ancient_debris", Items.NETHERITE_SCRAP, 2))) {
             GrindingRecipe recipe = grinding(helper, expected.recipe());
             helper.assertTrue(recipe.available(), "grinding_" + expected.recipe() + " is unavailable");
