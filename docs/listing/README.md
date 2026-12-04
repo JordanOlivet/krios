@@ -8,12 +8,14 @@ docs/listing/
   core/summary.txt           the short description (256 characters at most on Modrinth)
   core/screenshots/          the gallery pictures kept in the repository
   industry/...               the same for Krios: Industry
+  storage/...                the same for Krios: Storage & Logistics, before its first release
   modrinth.py                reads and writes the Modrinth pages
 ```
 
 ## Rules
 
 - A listing states only what the **released** version does. What is planned goes under "Not there yet", never in the feature list; a feature that ships moves out of it with the release.
+- A mod with no release yet (Krios: Storage & Logistics) has a page all the same, because the stores ask for one when the project is created. It says what the mod is for, the project stays unlisted, and the text is brought to this rule at the first release.
 - Before writing a claim, check what shows it: the code, the lang files, the Codex entry, a recipe. A stale claim is worse than a missing one.
 - "Compatibility" lists only what was actually run for this release (the loaders and viewers of `tools/acceptance/versions.toml`).
 - Edit a store only after the user has validated the text. Until then, report what is drafted, not what is published.

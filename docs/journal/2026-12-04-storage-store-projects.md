@@ -35,17 +35,17 @@ CurseForge's only rule on AI, in its moderation policies (modified 2026-10-22), 
 ## Done
 
 - Roadmap: R-8 and R-8.1 in progress. `docs/STATUS.md` states Modrinth's verdict and the decision.
-- Second draft of `docs/listing/storage/summary.txt` and `description.md`, not validated yet, not sent anywhere: what the mod does (transport, digital storage, autocrafting), with any inventory block, and what it requires.
+- `docs/listing/storage/summary.txt` and `description.md`: what the mod does (transport, digital storage, autocrafting), with any inventory block, and what it requires. The user accepted the second draft "for now": the texts will be reviewed as the mod takes shape, and nothing is sent to a store yet.
+- Icon: four 32×32 drafts on a comparison board, drawn by script outside the repository. The user asked for the K of the other two icons inside a crate with a cable, the idea of 2026-11-25 (crate corners as Storage's contour). A: the four corners joined by a thin cable. B: the same with a thick cable. C: a whole copper crate, a cable plugged into each side. D: the same crate in steel with copper corners.
 
 ## Waits for the user
 
-- The validation of the two texts.
-- The icon of Storage & Logistics for CurseForge, which asks for a logo of 400×400 pixels: its contour around the K is the mod's own (`ART-DIRECTION.md`, "Mod icons").
+- The choice of an icon draft. CurseForge asks for a logo of 400×400 pixels at the project's creation.
 - The creation of the two projects. CurseForge is by hand. Modrinth is by hand too: one project per mod does not earn a subcommand in `modrinth.py`.
 
 ## Open for R-8.2
 
-- Core's design gates the transport cable behind tier 2 of the core, and the core gains its data XP from Krios machines. A base with no Krios machine has no source of XP: the gate has to be thought again for a mod that serves any base.
+- Core's design gates the transport cable behind tier 2 of the core, and the core gains its data XP from Krios machines. A base with no Krios machine has no source of XP: the gate has to be thought again for a mod that serves any base. The user (2026-12-04): this goes to a grilling session when the mod's design starts, and the summary and the description may be reviewed after it.
 
 ## Not verified
 

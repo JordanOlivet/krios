@@ -1,0 +1,1 @@
+Move, store and automate the items of your base: a transport cable, digital storage and autocrafting that work with any inventory block, from vanilla chests to the machines and storage of other mods.
