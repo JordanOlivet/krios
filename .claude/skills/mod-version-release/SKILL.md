@@ -8,7 +8,7 @@ category: workflow
 
 Tag and publish only on the user's explicit go, and only once the version's roadmap section is done and its pre-release pass is recorded. Tags are annotated, named `<mod>/vX.Y.Z`, and sit on a commit already on `main`.
 
-1. Tag the validated commit: `git tag -a core/v0.2.0 -m "Krios: Core 0.2.0"`, then push that tag alone with `rtk git push origin core/v0.2.0`. When Industry needs the new Core, tag and publish Core first.
+1. Tag the validated commit: `git tag -a core/v0.2.0 -m "Krios: Core 0.2.0"`, then push that tag alone with `rtk git push origin core/v0.2.0`. When Industry needs the new Core, tag and publish Core first, then raise `krios_core_version` in `mods/industry/gradle.properties` (the floor both loaders declare) to that version before tagging Industry. A floor left on the old Core lets Industry load a recipe that names the new items and fail it. The floor is also the composite build's coordinate, so it moves with the release, never in a feature PR; a status line records the dependency until then.
 2. Find the run by its tag, not by the latest run: `gh run list --workflow core-release.yml` (or `industry-release.yml`), keep the one whose `headBranch` is the tag, then `gh run watch <id> --exit-status`. Read every job: Prepare release, Build, Publish NeoForge, Publish Fabric, GitHub Release.
 3. Check each destination on its own:
    - GitHub: `gh release view <tag> --json isDraft,assets` must show `draft: false` and both loaders' jars.

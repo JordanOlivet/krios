@@ -22,6 +22,7 @@ Logic that needs no world or registry gets a JUnit unit test. Anything that touc
 7. Before a GameTest asserts a machine's capacity or slot layout, read the constant in the class (`FractalGrinderBlockEntity.PROCESS_SLOTS` is 2 for every tier) instead of deriving it from a tier helper such as `MachineTiers.processSlots`. A wrong count fails the test for the wrong reason.
 8. A machine placed on a live network consumes its inputs while the test runs. Feed it items no recipe of that machine matches (sticks for a grinder), or the asserted counts drift.
 9. Stage test and data files by name only (`git add <file>`). A test run leaves an untracked `common/logs/` in the mod, and `git add .` would commit it.
+10. A test that checks a swapped ingredient asserts both sides: the new ingredient is taken, and the old one is not. A presence-only check passes while the old ingredient still sits beside the new one in the recipe, so plant the old ingredient back into the recipe JSON to see the absence assertion go red.
 
 ## Client acceptance runs
 
