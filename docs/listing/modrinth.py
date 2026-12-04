@@ -4,14 +4,14 @@
 # ///
 """The Modrinth pages of the Krios mods, from the repository (docs/listing).
 
-    uv run docs/listing/modrinth.py <core|industry> show                  # the page as Modrinth has it now
-    uv run docs/listing/modrinth.py <core|industry> push-body             # <mod>/description.md as the page's body
-    uv run docs/listing/modrinth.py <core|industry> push-summary          # <mod>/summary.txt as the short description
-    uv run docs/listing/modrinth.py <core|industry> push-categories       # the featured categories (CATEGORIES below)
-    uv run docs/listing/modrinth.py <core|industry> push-icon <png>       # the project icon
-    uv run docs/listing/modrinth.py <core|industry> add-image <png|jpg> <title> [--featured]   # a gallery image; prints its URL
-    uv run docs/listing/modrinth.py <core|industry> push-links            # source and issues links to GitHub
-    uv run docs/listing/modrinth.py <core|industry> push-license          # the license of the mod's gradle.properties
+    uv run docs/listing/modrinth.py <core|industry|storage> show                  # the page as Modrinth has it now
+    uv run docs/listing/modrinth.py <core|industry|storage> push-body             # <mod>/description.md as the page's body
+    uv run docs/listing/modrinth.py <core|industry|storage> push-summary          # <mod>/summary.txt as the short description
+    uv run docs/listing/modrinth.py <core|industry|storage> push-categories       # the featured categories (CATEGORIES below)
+    uv run docs/listing/modrinth.py <core|industry|storage> push-icon <png>       # the project icon
+    uv run docs/listing/modrinth.py <core|industry|storage> add-image <png|jpg> <title> [--featured]   # a gallery image; prints its URL
+    uv run docs/listing/modrinth.py <core|industry|storage> push-links            # source and issues links to GitHub
+    uv run docs/listing/modrinth.py <core|industry|storage> push-license          # the license of the mod's gradle.properties
 
 The token is read from `modrinth.token` in local.properties (gitignored;
 never commit it). Push only a text the user has validated, then read it back
@@ -30,10 +30,11 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 API = "https://api.modrinth.com/v2"
 # The project ids, as in the repository variables of the release workflows.
-PROJECTS = {"core": "3MuVLFk8", "industry": "Spsf6zt6"}
+PROJECTS = {"core": "3MuVLFk8", "industry": "Spsf6zt6", "storage": "r1apzH24"}
 # The three featured categories of each page (docs/listing/README.md).
 CATEGORIES = {"core": ["technology", "library", "worldgen"],
-              "industry": ["technology", "game-mechanics", "mobs"]}
+              "industry": ["technology", "game-mechanics", "mobs"],
+              "storage": ["technology", "storage", "transportation"]}
 REPOSITORY = "https://github.com/JordanOlivet/krios"
 USER_AGENT = "JordanOlivet/krios listing script"
 SUMMARY_MAX = 256

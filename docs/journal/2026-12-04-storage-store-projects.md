@@ -39,9 +39,14 @@ CurseForge's only rule on AI, in its moderation policies (modified 2026-10-22), 
 - Icon: four 32×32 drafts on a comparison board, drawn by script outside the repository. The user asked for the K of the other two icons inside a crate with a cable, the idea of 2026-11-25 (crate corners as Storage's contour). A: the four corners joined by a thin cable. B: the same with a thick cable. C: a whole copper crate, a cable plugged into each side. D: the same crate in steel with copper corners.
 - The user chose draft D ("I like it a lot"). It is in `docs/art/icons/`: `krios_storage-draft-32.png`, and `krios_storage-512.png` for the stores, scaled without smoothing. `ART-DIRECTION.md` names the contour. The K is the Core draft's, pixel for pixel. The icon enters the jar with the mod's code.
 
-## Waits for the user
+## The projects exist (2026-12-05)
 
-- The creation of the two projects. CurseForge is by hand. Modrinth is by hand too: one project per mod does not earn a subcommand in `modrinth.py`.
+The user created both by hand.
+
+- **Modrinth**: project id `r1apzH24`, slug `krios-storage-logistics`, status `draft`. Read with the listing token: the body and the summary match `docs/listing/storage/`, the license is LGPL-3.0-or-later, the source and issues links point to the repository, the icon is set. Claude pushed the categories (`modrinth.py storage push-categories`: technology, storage, transportation) and read them back. `modrinth.py` knows the project as `storage`.
+- Modrinth's environment (client and server) cannot be set yet: a `PATCH` of `client_side` and `server_side` answers 204 and changes nothing. The newer API shows it as a list built from the versions (`client_and_server` for Core), so it comes with the first version.
+- **CurseForge**: created by the user; its page is not read back from here, and its project id is not recorded yet. The release workflow will need it (`STORAGE_CURSEFORGE_ID`, with `STORAGE_MODRINTH_ID` = `r1apzH24`), when the mod has a build.
+- R-5 also holds the polish of this third icon (the user).
 
 ## Open for R-8.2
 
@@ -50,3 +55,4 @@ CurseForge's only rule on AI, in its moderation policies (modified 2026-10-22), 
 ## Not verified
 
 - That CurseForge approves a project with no file.
+- CurseForge's page: its texts, logo, categories and license were set by hand.

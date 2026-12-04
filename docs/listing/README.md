@@ -22,20 +22,20 @@ docs/listing/
 
 ## Publishing
 
-- **Modrinth**: `uv run docs/listing/modrinth.py <core|industry> push-body` (and `push-summary`), then read the page back with `show` and compare. The token is `modrinth.token` in `local.properties` (gitignored). A project under review answers 404 on the public API: `show` reads it with the token.
+- **Modrinth**: `uv run docs/listing/modrinth.py <core|industry|storage> push-body` (and `push-summary`), then read the page back with `show` and compare. The token is `modrinth.token` in `local.properties` (gitignored). A project under review answers 404 on the public API: `show` reads it with the token.
 - **CurseForge**: pasted by hand. Switch the description editor to Markdown and paste `description.md`; the summary goes in the project settings.
 - Gallery: Modrinth takes PNG and JPEG (`modrinth.py ... add-image`, which prints the picture's URL to embed in `description.md`); CurseForge caps a picture at 2 MB.
 
 ## Fields set once in each project's settings
 
-| Field | Krios: Core | Krios: Industry |
-|---|---|---|
-| Modrinth categories | Technology, Library, World Generation | Technology, Game Mechanics, Mobs |
-| CurseForge categories | Technology; API and Library; Ores and Resources | Technology (Processing, Energy, Farming); Mobs |
-| Environment | client and server, both required | client and server, both required |
-| License | LGPL-3.0-or-later | LGPL-3.0-or-later |
-| Source, issues | the repository; its issue tracker | the repository; its issue tracker |
-| Dependencies | Fabric API (Fabric) | Krios: Core (required); Fabric API (Fabric) |
+| Field | Krios: Core | Krios: Industry | Krios: Storage & Logistics |
+|---|---|---|---|
+| Modrinth categories | Technology, Library, World Generation | Technology, Game Mechanics, Mobs | Technology, Storage, Transportation |
+| CurseForge categories | Technology; API and Library; Ores and Resources | Technology (Processing, Energy, Farming); Mobs | Technology; Storage |
+| Environment | client and server, both required | client and server, both required | client and server, both required; Modrinth reads it from the versions, so it shows unknown before the first one |
+| License | LGPL-3.0-or-later | LGPL-3.0-or-later | LGPL-3.0-or-later |
+| Source, issues | the repository; its issue tracker | the repository; its issue tracker | the repository; its issue tracker |
+| Dependencies | Fabric API (Fabric) | Krios: Core (required); Fabric API (Fabric) | Krios: Core (required); Fabric API (Fabric), set with its first version |
 
 JEI and EMI can be listed as optional dependencies on both: each mod has a plugin for them.
 
