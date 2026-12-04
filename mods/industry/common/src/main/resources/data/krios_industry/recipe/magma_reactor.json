@@ -14,7 +14,7 @@
       "item": "minecraft:magma_block"
     },
     "N": {
-      "item": "minecraft:nether_bricks"
+      "item": "krios_core:hyperion_shard"
     },
     "R": {
       "item": "krios_industry:thermal_reactor"
