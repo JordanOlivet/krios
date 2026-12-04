@@ -26,7 +26,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [015](015-per-world-server-config-in-common-edited-in-game-by-command.md) | Per-world server config in common, edited in game by command | 2026-09-29 | active, amended by 019, 040, 041 |
 | [016](016-command-namespace.md) | Command namespace: canonical root = modid, diegetic aliases | 2026-09-29 | active, amended by 019 |
 | [017](017-scheduled-wake-ups-ride-vanilla-scheduled-block-ticks.md) | Scheduled wake-ups ride vanilla scheduled block ticks | 2026-10-01 | active, amended by 027 |
-| [018](018-krios-core-is-a-content-mod.md) | krios_core is a content mod: the three-mod ecosystem architecture | 2026-10-01 | active, amended by 028 |
+| [018](018-krios-core-is-a-content-mod.md) | krios_core is a content mod: the three-mod ecosystem architecture | 2026-10-01 | active, amended by 028, 049 |
 | [019](019-layered-difficulty-config.md) | Layered difficulty config: global in core, per-mod overrides | 2026-10-01 | active |
 | [020](020-machine-lines-span-t1-t4.md) | Machine lines span t1→t4; simulated forms stand beside them | 2026-10-06 | active |
 | [021](021-naming-register.md) | Naming register: advanced-tech line names, cosmic simulated forms | 2026-10-06 | active |
@@ -47,7 +47,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [036](036-ci-runs-the-asset-checks-and-the-gametests.md) | CI runs the asset checks and the GameTests | 2026-11-25 | active, amended by 045 |
 | [037](037-every-ore-through-the-grinder.md) | Every ore through the grinder: Krios dusts for the vanilla metals, tag results for the rest | 2026-11-26 | active, amended by 038 |
 | [038](038-yield-doubles-then-stops-at-two-points-per-tier.md) | Yield doubles, then stops at two points per tier | 2026-11-27 | active |
-| [039](039-the-magma-reactor.md) | The Magma Reactor: lava in bulk, fluid faces, Energy capped per tier | 2026-11-27 | active |
+| [039](039-the-magma-reactor.md) | The Magma Reactor: lava in bulk, fluid faces, Energy capped per tier | 2026-11-27 | active, amended by 049 |
 | [040](040-the-quantum-mining-rig.md) | The Quantum Mining Rig: a detached zone, a filter, chunk loading as a module | 2026-11-30 | active, amended by 041 |
 | [041](041-a-mod-declares-its-own-settings-in-cores-server-config.md) | A mod declares its own settings in core's server config | 2026-12-01 | active |
 | [042](042-chunk-loading-through-krioss-own-tickets-saved-with-the.md) | Chunk loading through Krios's own tickets, saved with the level | 2026-12-02 | active |
@@ -57,6 +57,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [046](046-no-layout-formatter.md) | No layout formatter: a white space hygiene check | 2026-12-02 | active |
 | [047](047-static-analysis.md) | Static analysis: Error Prone and ruff, a short list of rules | 2026-12-03 | active |
 | [048](048-rehearsal-by-released-version.md) | Rehearsal by released version, not from a checkout | 2026-12-03 | active |
+| [049](049-the-ores-of-the-coming-mods-are-generated-early.md) | The ores of the coming mods are generated early, each with a use from its first release | 2026-12-04 | active |
 
 ## Resolved outside ADRs
 
