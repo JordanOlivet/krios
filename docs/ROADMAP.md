@@ -10,7 +10,7 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [x] R-10 Steady client scenarios: a wait on a condition instead of a count of ticks, the Rig filter's scroll checked against its own end
 - [~] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
   - [~] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time (both exist; remains: CurseForge's approval)
-  - [ ] R-8.2 Its first slice
+  - [~] R-8.2 Its first slice (design: docs/mods/03-storage-design.md; remains: the mockups, the naming pass, the plan, the code)
 - [ ] R-4 The Rig's first-pass choices: other Krios machines on the zone map, caves counted as rock, the survey by whole sections, glass in the no-drop list
 - [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts, the Atlasium and Hyperion drafts), the three mod icons (Core, Industry, Storage & Logistics), gallery pictures
 - [ ] R-6 The dead code Error Prone reports with its rules off (`UnusedVariable`, `UnusedMethod`, ADR-047)

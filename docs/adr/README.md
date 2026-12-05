@@ -13,7 +13,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [002](002-minecraft-1-21-1-java-21.md) | Minecraft 1.21.1, Java 21 | 2026-09-20 | active |
 | [003](003-java-not-kotlin.md) | Java, not Kotlin | 2026-09-20 | active |
 | [004](004-monorepo.md) | Monorepo | 2026-09-20 | active |
-| [005](005-energy.md) | Energy: internal system exposed as FE / TRE | 2026-09-20 | active |
+| [005](005-energy.md) | Energy: internal system exposed as FE / TRE | 2026-09-20 | active, amended by 053 |
 | [006](006-batch-processing-as-a-core-constraint.md) | Batch processing as a core constraint | 2026-09-20 | active |
 | [007](007-datapack-driven-recipes-difficulty-config.md) | Datapack-driven recipes + difficulty config | 2026-09-20 | active, amended by 037 |
 | [008](008-material-compat-through-c.md) | Material compat through `c:` tags | 2026-09-20 | active, amended by 037 |
@@ -26,7 +26,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [015](015-per-world-server-config-in-common-edited-in-game-by-command.md) | Per-world server config in common, edited in game by command | 2026-09-29 | active, amended by 019, 040, 041 |
 | [016](016-command-namespace.md) | Command namespace: canonical root = modid, diegetic aliases | 2026-09-29 | active, amended by 019 |
 | [017](017-scheduled-wake-ups-ride-vanilla-scheduled-block-ticks.md) | Scheduled wake-ups ride vanilla scheduled block ticks | 2026-10-01 | active, amended by 027 |
-| [018](018-krios-core-is-a-content-mod.md) | krios_core is a content mod: the three-mod ecosystem architecture | 2026-10-01 | active, amended by 028, 049 |
+| [018](018-krios-core-is-a-content-mod.md) | krios_core is a content mod: the three-mod ecosystem architecture | 2026-10-01 | active, amended by 028, 049, 050, 052 |
 | [019](019-layered-difficulty-config.md) | Layered difficulty config: global in core, per-mod overrides | 2026-10-01 | active |
 | [020](020-machine-lines-span-t1-t4.md) | Machine lines span t1→t4; simulated forms stand beside them | 2026-10-06 | active |
 | [021](021-naming-register.md) | Naming register: advanced-tech line names, cosmic simulated forms | 2026-10-06 | active |
@@ -58,6 +58,10 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [047](047-static-analysis.md) | Static analysis: Error Prone and ruff, a short list of rules | 2026-12-03 | active |
 | [048](048-rehearsal-by-released-version.md) | Rehearsal by released version, not from a checkout | 2026-12-03 | active |
 | [049](049-the-ores-of-the-coming-mods-are-generated-early.md) | The ores of the coming mods are generated early, each with a use from its first release | 2026-12-04 | active |
+| [050](050-one-conduit-for-every-use.md) | One conduit for every use, with pieces mounted on it | 2026-12-05 | active |
+| [051](051-storage-follows-ae2s-model.md) | Storage & Logistics follows AE2's model: everything passes through the network's storage | 2026-12-05 | active |
+| [052](052-logistics-hangs-on-koios.md) | Logistics hangs on KOIOS: a formed core required, from tier 1, the core's tier sets the rate | 2026-12-05 | active |
+| [053](053-logistics-costs-energy.md) | Logistics costs energy; the core has a miniature generator and Core lets the energy of other mods in | 2026-12-05 | active |
 
 ## Resolved outside ADRs
 
