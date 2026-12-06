@@ -151,8 +151,23 @@ The second pass is the first wave in detail.
 - `docs/listing/storage/`: the page does not say that a formed KOIOS core is required, and its line on transport describes a cable run shared in turn, which is no longer the model. The user accepted these texts "for now" on 2026-12-04, to review as the mod takes shape: they are left for a review with him.
 - The wave grew on Core's side (the piece mechanism, the inlet block, the core's generator, a config key). No estimate of its length before the plan.
 
+## Mockups (2026-12-06)
+
+- Four boards at game pixels, scale 3: the Exchange Node as an input with no filter, the Exchange Node as an output with a filter and a network out of energy, the Storage Node on a dedicated chest, the terminal. They are on an Artifact canvas of the user's account; the screens they settle are in the design document, "Screens".
+- The user accepted them ("ok maquette"). The rendering was not checked by Claude: the font is not Minecraft's and is narrower, the items are colour squares.
+- Left for the test in game: the number of rows of the terminal, and whether the "=" mark of a filter line reads well at the real size.
+
+## The naming pass (2026-12-06)
+
+Four names, with the user, in three rounds (ADR-054; the table is in the design document, "Names"). This file keeps the working names above, as they were used during the session.
+
+- **Energy block**: Flux Transducer was accepted at the first round. It was dropped when the exchange piece became a Transceiver: Claude named the risk of a Transducer and a Transceiver on one network. Claude proposed Flux Coupler in its place; the user asked for another round, then answered it with his own name: "Flux Resonator ? J'ai fais un mix avec tes propositions".
+- **Exchange piece**: nothing of the first round spoke to the user (Synapse, Axon Port, Flux Node, the working name), who asked for names that read more as technology and AI. At the second round (Vector Actuator, Transceiver, Dispatch Agent, Transfer Daemon) he proposed "Quantum tranceiver ? Pour rappeler la physique que controle KOIOS ?": Quantum Transceiver.
+- **Storage piece**: the user liked "Neural" but found it would become redundant with the items that already carry it. He kept "Indexer" from the second round, found it odd alone, did not like "Tensor", and weighed Synaptic Indexer (it does not say what the piece does) and Inventory Indexer. After a third round of words to put before it (Archive, Cache, Lattice, Semantic): "Rien ne me parle bien, on va rester sur Storage Indexer".
+- **Screen**: the user likes "Terminal" and "Console". Query Terminal "aurait pu marcher mais c'est pas encore ça": "je pense qu'on va se rabattre sur Storage Console qu'on déclinera à mesure qu'on rajoutera des type différents de Console".
+- "Quantum" is now carried by three names (Quantum Lure, Quantum Mining Rig, Quantum Transceiver). Not raised with the user.
+- The French names of the Storage Indexer, the Storage Console and the Flux Resonator are Claude's proposals, to confirm.
+
 ## Next
 
-1. Mockups of the three screens: Exchange Node, Storage Node, terminal.
-2. The naming pass.
-3. The plan before code (Core's piece contract, the registered ids, the save format), then Core first and the mod after.
+1. The plan before code (Core's piece contract, the registered ids, the save format), then Core first and the mod after.

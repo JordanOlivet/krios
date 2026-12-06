@@ -1,6 +1,6 @@
 # Krios: Storage & Logistics — design
 
-*Settled at the design session of 2026-12-05, in two passes (ADR-050 to ADR-053). What was asked, chosen and set aside is in `docs/journal/2026-12-05-storage-design.md`. The names of the pieces and blocks are working names until the naming pass (ADR-021).*
+*Settled at the design session of 2026-12-05, in two passes (ADR-050 to ADR-053). What was asked, chosen and set aside is in `docs/journal/2026-12-05-storage-design.md`. The names are those of the naming pass of 2026-12-06 (ADR-054); the ADRs and the journal were written before it, with the working names listed in "Names".*
 
 ## What it is
 
@@ -10,7 +10,7 @@ The mod that moves, stores and manages the items of a base (`krios_storage`, dis
 
 1. **KOIOS is the brain.** This is the pillar that decides when two good ideas conflict. A formed KOIOS core is required, its tier sets what the logistics can do, and KOIOS is what shows and explains the base.
 2. **One cable.** The Neural Conduit carries every use, this mod's and the next ones' (ADR-050). The user: "j'ai horreur des mods où pour chaque mécanique on a un cable différent".
-3. **Any base.** A block needs no integration: what a hopper can reach, a Node can reach.
+3. **Any base.** A block needs no integration: what a hopper can reach, a piece can reach.
 
 ## The model
 
@@ -18,7 +18,7 @@ AE2's (ADR-051): everything passes through the network's storage.
 
 - An **input** draws items from the inventory it touches and pours them into the storage of the network.
 - An **output** draws from the storage of the network the items its filter names, and pushes them into the inventory it touches. With no filter it does nothing.
-- A **storage** is an inventory that a Storage Node gave to the network.
+- A **storage** is an inventory that a Storage Indexer gave to the network.
 - There is no transfer from one end to another. A freshly placed machine receives nothing until an output with a filter is set on it: this is what the failure of 2026-10-01 asked for (a new machine filled from across the factory).
 
 ## Pieces on the conduit
@@ -36,11 +36,11 @@ Gestures:
 |---|---|
 | Right click on the conduit, the piece in hand | The piece is set on the face clicked |
 | Right click on the piece, empty hand | Its screen: every setting is there |
-| Right click on the piece with the Calibrator | Switches an Exchange Node between input and output |
+| Right click on the piece with the Calibrator | Switches a Quantum Transceiver between input and output |
 | Sneak right click on the piece with the Calibrator | Takes the piece off, into the inventory |
 | Breaking the conduit | The conduit and its pieces drop |
 
-### Exchange Node
+### Quantum Transceiver
 
 It exchanges between the network and the inventory it touches.
 
@@ -52,7 +52,7 @@ It exchanges between the network and the inventory it touches.
 - An output fills its target until the target refuses. Keeping a level (16 coal, not 64) is in wave 2.
 - When the storage is full, an input leaves the item in its source.
 
-### Storage Node
+### Storage Indexer
 
 It gives the inventory it touches to the network, as storage.
 
@@ -62,18 +62,29 @@ It gives the inventory it touches to the network, as storage.
 - **Drawing**: the reverse order. The catch-all and the low priorities empty first, the dedicated chests last.
 - Read-only storage (a farm's chest) is in wave 2.
 
-### Terminal
+### Storage Console
 
 The screen that shows the whole storage of the network, to take from it and to put into it.
 
-- Three ways to it in the end, all opening the same screen: a terminal set on the conduit as a piece (wave 1), a terminal block that joins the network by contact (wave 2), the screen of the KOIOS core (wave 2).
+- Three ways to it in the end, all opening the same screen: a Storage Console set on the conduit as a piece (wave 1), a Storage Console block that joins the network by contact (wave 2), the screen of the KOIOS core (wave 2).
 - Wave 1: see, search, take and put. Crafting from the storage and filling a JEI or EMI recipe are in wave 2.
 - Its layout is settled on a mockup.
 
+## Screens
+
+Drawn as mockups at game pixels and accepted by the user on 2026-12-06. Placement inside the work area is an estimate; the frame, the header and the player inventory come from the code.
+
+- **The Quantum Transceiver and the Storage Indexer take the frame of the machine terminals** (256 x 194, `MachineTerminalScreen`), with the player inventory: a model item is taken from it and set in a filter line.
+- **The status line is KOIOS's voice line** ("> ... _"): cyan while the piece works, amber while it waits (no energy, nothing to draw, storage full).
+- **Quantum Transceiver**: a two-part switch for the mode (input, output), the ON/OFF button beside it, a line that names the block served ("Draws from: Chest", "Pushes to: Furnace"), the nine filter lines in one row aligned with the inventory, and on the left rail the rate and the cost per item.
+- **A filter line in "identical" mode** has a cyan border and an "=" mark; a right click on the line switches its mode. Whether the mark reads well at the real size is to decide after the test in game.
+- **Storage Indexer**: the priority with its minus and plus buttons, the line that names the block served, the nine filter lines, and on the left rail the slots used and the kinds held.
+- **Storage Console**: a taller frame (256 x 236, a new size), a search field and a sort button, a grid of five rows of nine with a scroll bar, the kinds, items and fill on the left rail, and the network's energy gauge on the right rail, since a deposit costs energy. The number of rows is to decide after the test in game.
+
 ## Krios machines
 
-- A Krios machine is connected with an Exchange Node, like any other block. Its faces panel gains nothing, and Industry does not change.
-- A Node reaches a machine as a hopper does: virgin and auto faces are open, a face closed to items by hand is closed to the Node too. "What the player wrote on a face is what anyone gets" holds.
+- A Krios machine is connected with a Quantum Transceiver, like any other block. Its faces panel gains nothing, and Industry does not change.
+- A piece reaches a machine as a hopper does: virgin and auto faces are open, a face closed to items by hand is closed to the piece too. "What the player wrote on a face is what anyone gets" holds.
 - **Industry's local flow does not change**: a face that touches a machine gives to it, as today. Installing Storage never changes the behaviour of a line of glued machines.
 
 ## KOIOS
@@ -82,9 +93,9 @@ ADR-052.
 
 - **A formed KOIOS core is required.** Without a valid network (no core, or two cores) nothing moves. A base built on other mods crafts its core at the tier it wants: the core recipes take nothing but vanilla's and Core's materials.
 - **Logistics opens at tier 1.** The tiers improve it.
-- **The tier of the core sets the rate of a Node; a Node has no tier.**
+- **The tier of the core sets the rate of a Quantum Transceiver; a piece has no tier.**
 
-| Tier of the core | Items per second, per Node |
+| Tier of the core | Items per second, per Quantum Transceiver |
 |---|---|
 | 1 | 8 |
 | 2 | 64 |
@@ -99,17 +110,17 @@ ADR-052.
 
 ADR-053.
 
-- Each item moved by a Node, and each item put in by hand, costs energy from the network's pool. The number goes through the difficulty multiplier (`energy_cost`).
+- Each item moved by a Quantum Transceiver, and each item put in by hand, costs energy from the network's pool. The number goes through the difficulty multiplier (`energy_cost`).
 - **Taking out by hand is always free.**
 - **With no energy**: nothing automatic, no deposit, and taking out by hand still works. The user: "Comme ça on garde la notion de gestion du réseau par l'utilisateur sans lke rendre trop punitif si jamais un élément a été oublié ou raté".
 - **The KOIOS core has a miniature generator.** It powers the core itself, and serves in an emergency: a small base runs on it, a larger one needs real generation. With it, Storage works with Core alone.
-- **Core gains an energy inlet block**: it receives the energy of other mods (FE on NeoForge, TRE on Fabric) and pours it into the network's pool, for everything on the network, with no cap. It keeps a small reserve and is no battery: batteries stay Industry's.
+- **Core gains the Flux Resonator**, an energy inlet block: it receives the energy of other mods (FE on NeoForge, TRE on Fabric) and pours it into the network's pool, for everything on the network, with no cap. It keeps a small reserve and is no battery: batteries stay Industry's.
 - **The conversion rate is a server setting** of Core, one for one by default.
 - Accepted cost: in a modpack, a generator of another mod can replace Industry's reactors. The conversion rate is what a pack maker has to correct it.
 
 ## Diagnosis
 
-A Node that does nothing says why, in one status line in its screen, which the Calibrator shows too when it aims at the piece:
+A piece that does nothing says why, in one status line in its screen, which the Calibrator shows too when it aims at the piece:
 
 - no storage accepts the item;
 - the filter is empty (an output);
@@ -154,8 +165,8 @@ The first pass of delivery is cases 1 to 9, 11, 12, 14, 19, 20 and 21, in three 
 | 28 | A network across chunks that are not loaded | Later |
 | 29 | Multiplayer: who may touch the storage | Later |
 
-- **Wave 1 (Storage 0.1.0)**: the Exchange Node, the Storage Node, the terminal on the conduit, the status line, the energy cost. On Core's side, in a release that comes first: the piece mechanism, the energy inlet block, the core's generator, the conversion setting.
-- **Wave 2**: cases 3, 4, 5, 9 and 12, the terminal block, the access from the core's screen.
+- **Wave 1 (Storage 0.1.0)**: the Quantum Transceiver, the Storage Indexer, the Storage Console on the conduit, the status line, the energy cost. On Core's side, in a release that comes first: the piece mechanism, the Flux Resonator, the core's generator, the conversion setting.
+- **Wave 2**: cases 3, 4, 5, 9 and 12, the Storage Console block, the access from the core's screen.
 - **Wave 3**: the interface block (14).
 - **Then**: KOIOS shows and alerts (26). The rest has no order yet.
 
@@ -163,21 +174,33 @@ The first pass of delivery is cases 1 to 9, 11, 12, 14, 19, 20 and 21, in three 
 
 Not asked of the user; each line is an assumption the plan confirms or corrects.
 
-- The item engine lives in `krios_storage`. Core receives the piece mechanism, the inlet block, the core's generator and the conversion setting, and nothing about items.
+- The item engine lives in `krios_storage`. Core receives the piece mechanism, the Flux Resonator, the core's generator and the conversion setting, and nothing about items.
 - A piece's configuration is saved with the conduit that carries it.
-- A Node works on a cadence through the device scheduler (ADR-027), never every tick, and an idle Node costs nothing.
-- The network reads the chests when it needs them, with no cache: a chest changes without notice. An open terminal refreshes on a cadence.
-- A double chest reached by two Storage Nodes is counted once.
+- A Quantum Transceiver works on a cadence through the device scheduler (ADR-027), never every tick, and an idle one costs nothing.
+- The network reads the chests when it needs them, with no cache: a chest changes without notice. An open Storage Console refreshes on a cadence.
+- A double chest reached by two Storage Indexers is counted once.
 - A storage in a chunk that is not loaded is out of the network: the graph walk stops at positions that are not loaded, and a device runs only while its chunk ticks.
 - A network holds 4096 blocks at most, conduits included (`NetworkManager.MAX_COMPONENT_BLOCKS`). The limit stays until a real base reaches it.
 - Industry's inventory adapter (`IItemAccess`) inserts and extracts and cannot list a content. Storage gets its own adapter, which can; Industry's does not move.
 
+## Names
+
+The naming pass of 2026-12-06, with the user (ADR-054).
+
+| Working name | English | French | Id |
+|---|---|---|---|
+| Exchange Node | Quantum Transceiver | Transcepteur quantique | `krios_storage:quantum_transceiver` |
+| Storage Node | Storage Indexer | Indexeur de stockage | `krios_storage:storage_indexer` |
+| Terminal (of the storage) | Storage Console | Console de stockage | `krios_storage:storage_console` |
+| Energy inlet block | Flux Resonator | Résonateur de flux | `krios_core:flux_resonator` |
+
+"Console" is a family: other kinds of console take the word as they come. No new name takes "Neural", which the casing and the conduit already carry.
+
 ## Open
 
-- The names of the pieces and of the inlet block, in English and in French, and their ids: the naming pass, just before the code.
-- The mockups of the three screens (Exchange Node, Storage Node, terminal), and how a filter line shows its mode.
-- The numbers: the energy cost per item, the output and the reserve of the core's generator, the reserve of the inlet block, the cadence of a Node.
-- The recipes of the pieces and of the inlet block.
+- The French names of the Storage Indexer, the Storage Console and the Flux Resonator are Claude's proposals: to confirm with the user.
+- The numbers: the energy cost per item, the output and the reserve of the core's generator, the reserve of the Flux Resonator, the cadence of a Quantum Transceiver.
+- The recipes of the pieces and of the Flux Resonator.
 - The shape of the piece contract in Core, settled against the code of its first consumer (the plan of R-8.2).
 - The store page (`docs/listing/storage/`) does not say that a formed core is required, and describes a cable run shared in turn: to review with the user.
 - The order of what comes after "KOIOS shows and alerts": digital storage, autocrafting, fluids and XP, redstone, wireless and the portable terminal, multiplayer rights.

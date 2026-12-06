@@ -29,7 +29,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [018](018-krios-core-is-a-content-mod.md) | krios_core is a content mod: the three-mod ecosystem architecture | 2026-10-01 | active, amended by 028, 049, 050, 052 |
 | [019](019-layered-difficulty-config.md) | Layered difficulty config: global in core, per-mod overrides | 2026-10-01 | active |
 | [020](020-machine-lines-span-t1-t4.md) | Machine lines span t1→t4; simulated forms stand beside them | 2026-10-06 | active |
-| [021](021-naming-register.md) | Naming register: advanced-tech line names, cosmic simulated forms | 2026-10-06 | active |
+| [021](021-naming-register.md) | Naming register: advanced-tech line names, cosmic simulated forms | 2026-10-06 | active, amended by 054 |
 | [022](022-zone-machines-pace-themselves-on-scheduled-ticks-with-idle.md) | Zone machines pace themselves on scheduled ticks with idle backoff | 2026-10-08 | active, amended by 027, 040 |
 | [023](023-mixins.md) | Mixins: common, minimal, only where no loader API exists | 2026-10-08 | active |
 | [024](024-autonomous-machines-take-no-consumable-prerequisite.md) | Autonomous machines take no consumable prerequisite; tool enchantments become modules | 2026-10-09 | active |
@@ -62,6 +62,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [051](051-storage-follows-ae2s-model.md) | Storage & Logistics follows AE2's model: everything passes through the network's storage | 2026-12-05 | active |
 | [052](052-logistics-hangs-on-koios.md) | Logistics hangs on KOIOS: a formed core required, from tier 1, the core's tier sets the rate | 2026-12-05 | active |
 | [053](053-logistics-costs-energy.md) | Logistics costs energy; the core has a miniature generator and Core lets the energy of other mods in | 2026-12-05 | active |
+| [054](054-the-names-of-storage-and-logistics-first-pieces.md) | The names of Storage & Logistics' first pieces | 2026-12-06 | active |
 
 ## Resolved outside ADRs
 
