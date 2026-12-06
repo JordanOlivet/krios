@@ -1,0 +1,51 @@
+# Plan — Storage & Logistics, wave 1 (R-8.2)
+
+The first wave of Krios: Storage & Logistics and what Core needs for it: Core 0.4.0 and Storage 0.1.0, released together. The design is `docs/mods/03-storage-design.md` (ADR-050 to ADR-054); the plan's reasons and the user's decisions are in `docs/journal/2026-12-06-storage-wave-1.md`. Validated by the user on 2026-12-06.
+
+Use cases covered: 1, 2, 6, 7, 8, 11, 19, 20, 21, and the status line of 25.
+
+States: `[ ]` todo, `[~]` in progress (says what remains), `[x]` done and verified, `[-]` dropped (with the reason). One pull request per P item; each commit builds and passes the check.
+
+## P1 — Core: pieces mounted on the conduit (ADR-050)
+
+- [ ] P1.1 The piece contract: a registry of piece types in Core. A type gives its item, its saved data, its screen, its wake on the device scheduler (ADR-027) and its shape. Shaped against Storage's pieces (ADR-013). An ADR for the contract and the mounted conduit's id.
+- [ ] P1.2 The mounted conduit, `krios_core:mounted_conduit`: a second block that replaces a Neural Conduit when its first piece is set and turns back into one when its last piece is taken off. It holds the block entity; each face is one of three states (empty, conduit, piece: 729 states); it joins the network as a node. Breaking it drops a Neural Conduit and its pieces.
+- [ ] P1.3 Saved data: the pieces by face and by type id. A piece whose mod is absent stays inert in the saved data and comes back when the mod returns.
+- [ ] P1.4 Gestures: a piece in hand on the conduit sets it on the face clicked; an empty hand on a piece opens its screen; the Calibrator, before its diagnostic and blueprint actions, switches a piece's mode (right click) and takes it off (sneak right click). A piece taken off comes back factory-new.
+- [ ] P1.5 Rendering: a block entity renderer draws each piece on its face, on both loaders. Its cost is not measured.
+
+## P2 — Core: energy (ADR-053)
+
+- [ ] P2.1 Extraction from `KoiosCoreBlockEntity` (643 lines, in the ratchet baseline), with no change of behaviour, before the generator goes in.
+- [ ] P2.2 The core's miniature generator: the KOIOS core becomes an energy port with a reserve that refills from the game time when it is read, so the core still never ticks and costs nothing idle (ADR-027). Starting numbers in `KoiosBalance`, tuned in play.
+- [ ] P2.3 The Flux Resonator, `krios_core:flux_resonator`: it receives FE on NeoForge and TRE on Fabric (Core's Fabric build gains Team Reborn Energy, jar-in-jar, as Industry's has) and pours it into the network's pool through a small reserve. The conversion rate is a server setting of `KriosConfig`, one for one by default.
+- [ ] P2.4 Recipe, draft textures for the new files only (never overwrite a texture), names in English and French, a Codex entry.
+
+## P3 — Bootstrap of `mods/storage`
+
+- [ ] P3.1 A copy of `templates/multiloader` (the template stays untouched), mod id `krios_storage`, package `io.lakio.krios.storage`, Gradle composite build on `../core`, Error Prone as in the other mods.
+- [ ] P3.2 The dev runs load Industry at runtime only, with no dependency in code (the user, 2026-12-06): Storage's code and game tests use vanilla blocks.
+- [ ] P3.3 CI: a thin caller `.github/workflows/storage.yml`, with the storage rules of the other callers (ADR-036, CLAUDE.md).
+- [ ] P3.4 The tools learn the third mod: `tools/check.py` (its unit tests), `tools/check_assets.py` (its registries), `tools/acceptance/gametest.py` (its game tests).
+- [ ] P3.5 The icon in the jar (`docs/art/icons/krios_storage-draft-32.png`).
+
+## P4 — Storage: transport
+
+- [ ] P4.1 The pure engine, with no world: the two filter modes, the storing order, the drawing order, the rate per tier (8, 64, 512 items per second, no limit), the energy cost of an item. Unit tests.
+- [ ] P4.2 An inventory adapter per loader that lists a content as well as inserting and extracting (NeoForge item handler, Fabric Transfer API). Industry's `IItemAccess` does not move.
+- [ ] P4.3 The storage index of a network: its Storage Indexers, rebuilt when the network changes.
+- [ ] P4.4 The Quantum Transceiver: input and output, ON/OFF, nine filter lines, the cadence on the device scheduler, the energy cost through the network's pool.
+- [ ] P4.5 The Storage Indexer: priority, nine filter lines, a double chest counted once.
+- [ ] P4.6 Their screens (mockups of 2026-12-06), the status line as KOIOS's voice, the Calibrator hint, `readout()` and `controls()`.
+- [ ] P4.7 Game tests: chest to chest through the storage, sorting, a face closed by hand respected, an output with no filter does nothing, a network with no energy moves nothing, taking out by hand stays free.
+
+## P5 — Storage: the Storage Console
+
+- [ ] P5.1 Krios's first custom packets, in Storage only and for the Console only (the user, 2026-12-06): the storage's content to the client, taking and putting to the server, on both loaders. An ADR.
+- [ ] P5.2 The Storage Console as a piece: grid, search, sort, the network's energy gauge, deposit paid in energy, taking out free.
+- [ ] P5.3 A client scenario under Rehearsal, its screenshots read.
+
+## Release
+
+- [ ] R1 Before the release: the server tool's `upgrade` target (new ids, new data on the KOIOS core), a play test with Industry for cases 19 and 20, the store page reviewed with the user, the French names confirmed, CurseForge's approval (R-8.1).
+- [ ] R2 Core 0.4.0 and Storage 0.1.0, released together, on the user's yes.

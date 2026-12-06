@@ -138,7 +138,7 @@ The second pass is the first wave in detail.
 - The cost per item goes through the existing difficulty multiplier (`energy_cost`).
 - The limit of 4096 blocks per network stays until a real base reaches it.
 - The inventory adapter that can list a content lives in Storage; Industry's `IItemAccess` does not move (a second use, not a third).
-- A release of Core comes before Storage 0.1.0.
+- ~~A release of Core comes before Storage 0.1.0.~~ *Revised 2026-12-06*: the user chose to release Core 0.4.0 with Storage 0.1.0 (`docs/journal/2026-12-06-storage-wave-1.md`).
 
 ## Done
 
@@ -170,4 +170,4 @@ Four names, with the user, in three rounds (ADR-054; the table is in the design 
 
 ## Next
 
-1. The plan before code (Core's piece contract, the registered ids, the save format), then Core first and the mod after.
+The plan is validated: `docs/plans/storage-wave-1.md`, its journal `docs/journal/2026-12-06-storage-wave-1.md`.

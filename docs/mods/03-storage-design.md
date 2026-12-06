@@ -165,7 +165,7 @@ The first pass of delivery is cases 1 to 9, 11, 12, 14, 19, 20 and 21, in three 
 | 28 | A network across chunks that are not loaded | Later |
 | 29 | Multiplayer: who may touch the storage | Later |
 
-- **Wave 1 (Storage 0.1.0)**: the Quantum Transceiver, the Storage Indexer, the Storage Console on the conduit, the status line, the energy cost. On Core's side, in a release that comes first: the piece mechanism, the Flux Resonator, the core's generator, the conversion setting.
+- **Wave 1 (Storage 0.1.0)**: the Quantum Transceiver, the Storage Indexer, the Storage Console on the conduit, the status line, the energy cost. On Core's side, ~~in a release that comes first~~ in Core 0.4.0, released with Storage 0.1.0 (*revised 2026-12-06*, the user: the piece contract may still change until its first consumer is done): the piece mechanism, the Flux Resonator, the core's generator, the conversion setting.
 - **Wave 2**: cases 3, 4, 5, 9 and 12, the Storage Console block, the access from the core's screen.
 - **Wave 3**: the interface block (14).
 - **Then**: KOIOS shows and alerts (26). The rest has no order yet.
