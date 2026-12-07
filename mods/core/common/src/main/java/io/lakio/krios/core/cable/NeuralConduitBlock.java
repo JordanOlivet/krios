@@ -65,13 +65,11 @@ public class NeuralConduitBlock extends Block implements NetworkConductor {
     }
 
     /**
-     * An arm goes to any network block in {@code direction}, except the face
-     * of a mounted conduit that carries a piece: the piece covers it.
+     * An arm goes to any network block, a mounted conduit's piece face
+     * included: the graph joins blocks by contact, whatever their faces
+     * (ADR-055), and the arm shows it.
      */
-    static boolean connects(BlockState neighbor, Direction direction) {
-        if (neighbor.getBlock() instanceof MountedConduitBlock) {
-            return neighbor.getValue(MountedConduitBlock.FACES.get(direction.getOpposite())) != ConduitFace.PIECE;
-        }
+    static boolean connects(BlockState neighbor) {
         return neighbor.getBlock() instanceof NetworkConductor;
     }
 
@@ -85,7 +83,7 @@ public class NeuralConduitBlock extends Block implements NetworkConductor {
         BlockState state = defaultBlockState();
         for (Direction direction : Direction.values()) {
             state = state.setValue(CONNECTIONS.get(direction),
-                    connects(level.getBlockState(pos.relative(direction)), direction));
+                    connects(level.getBlockState(pos.relative(direction))));
         }
         return state;
     }
@@ -93,7 +91,7 @@ public class NeuralConduitBlock extends Block implements NetworkConductor {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return state.setValue(CONNECTIONS.get(direction), connects(neighborState, direction));
+        return state.setValue(CONNECTIONS.get(direction), connects(neighborState));
     }
 
     /** A piece in hand goes on the face clicked (ADR-055); the conduit becomes a mounted one. */

@@ -21,7 +21,11 @@ public interface ConduitPiece {
     /** Reads what {@link #save} wrote, into a piece fresh from the factory. */
     void load(CompoundTag tag, HolderLookup.Provider registries);
 
-    /** Its screen, opened by a right click on it with an empty hand; null when it has none. */
+    /**
+     * Its screen, opened by a right click on it; null when it has none.
+     * Asked on both sides, so the client knows whether the click is taken:
+     * build the provider, open nothing (the server opens it).
+     */
     @Nullable
     default MenuProvider menu(PieceContext context) {
         return null;

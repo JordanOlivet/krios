@@ -64,7 +64,7 @@ public class CalibratorMenu extends AbstractContainerMenu {
                 return switch (index) {
                     case 0 -> network.isFault() ? STATUS_FAULT
                             : network.isValid() ? STATUS_ONLINE : STATUS_ORPHAN;
-                    case 1 -> network.members().size();
+                    case 1 -> network.machineCount();
                     case 2 -> network.size();
                     case 3 -> network.controller() instanceof KoiosCoreBlockEntity core
                             ? core.getKoiosLevel() : 0;

@@ -27,6 +27,17 @@ public final class Network {
         return members;
     }
 
+    /** The members that are machines, for the diagnostic. */
+    public int machineCount() {
+        int count = 0;
+        for (NetworkNode member : members) {
+            if (member.isMachine()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Component size in blocks, conductors included (diagnostics). */
     public int size() {
         return size;

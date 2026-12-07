@@ -15,6 +15,7 @@ import io.lakio.krios.core.network.NetworkManager;
 import io.lakio.krios.core.registry.ModBlocks;
 import io.lakio.krios.core.registry.ModItems;
 import io.lakio.krios.core.tick.DeviceHandle;
+import io.lakio.krios.core.tool.CalibratorMenu;
 import io.lakio.krios.core.tool.CalibratorTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -100,7 +101,9 @@ public class ConduitPieceGameTests {
                 test("breaking_drops_the_conduit_and_its_pieces", ConduitPieceGameTests::breakingDropsTheConduitAndItsPieces),
                 test("the_calibrator_switches_a_piece_mode", ConduitPieceGameTests::theCalibratorSwitchesAPieceMode),
                 test("a_click_on_a_piece_asks_for_its_screen", ConduitPieceGameTests::aClickOnAPieceAsksForItsScreen),
-                test("a_piece_works_on_the_scheduler", ConduitPieceGameTests::aPieceWorksOnTheScheduler));
+                test("a_piece_works_on_the_scheduler", ConduitPieceGameTests::aPieceWorksOnTheScheduler),
+                test("a_taken_face_refuses_a_second_piece", ConduitPieceGameTests::aTakenFaceRefusesASecondPiece),
+                test("a_mounted_conduit_is_no_machine", ConduitPieceGameTests::aMountedConduitIsNoMachine));
     }
 
     private static TestFunction test(String name, java.util.function.Consumer<GameTestHelper> body) {
@@ -194,6 +197,7 @@ public class ConduitPieceGameTests {
         click(helper, player, new ItemStack(ModItems.CALIBRATOR.get()), Direction.UP);
         helper.assertBlockPresent(ModBlocks.NEURAL_CONDUIT.get(), CONDUIT);
         helper.assertTrue(player.getInventory().countItem(Items.COMPARATOR) == 2, "the second piece is not in the inventory");
+        helper.assertItemEntityNotPresent(Items.COMPARATOR, CONDUIT, 2.0);
         helper.succeed();
     }
 
@@ -204,7 +208,7 @@ public class ConduitPieceGameTests {
         helper.getLevel().destroyBlock(helper.absolutePos(CONDUIT), true);
         helper.assertBlockPresent(Blocks.AIR, CONDUIT);
         helper.assertItemEntityPresent(ModBlocks.NEURAL_CONDUIT.get().asItem(), CONDUIT, 2.0);
-        helper.assertItemEntityPresent(Items.COMPARATOR, CONDUIT, 2.0);
+        helper.assertItemEntityCountIs(Items.COMPARATOR, CONDUIT, 2.0, 1);
         helper.succeed();
     }
 
@@ -229,6 +233,34 @@ public class ConduitPieceGameTests {
         click(helper, helper.makeMockPlayer(GameType.SURVIVAL), ItemStack.EMPTY, Direction.DOWN);
         TestPiece piece = (TestPiece) mounted(helper).piece(Direction.DOWN);
         helper.assertTrue(piece != null && piece.menuRequests == 1, "the piece was not asked for its screen");
+        helper.succeed();
+    }
+
+    /**
+     * A face that holds a piece refuses a second one, and the refusal ends
+     * the click: the item in hand does nothing else (a comparator would
+     * otherwise be placed on the free block beyond).
+     */
+    private static void aTakenFaceRefusesASecondPiece(GameTestHelper helper) {
+        helper.setBlock(CONDUIT, ModBlocks.NEURAL_CONDUIT.get());
+        // A comparator needs a solid block under it: without one the item could not act anyway.
+        helper.setBlock(CONDUIT.north().below(), Blocks.STONE);
+        mount(helper, Direction.NORTH);
+        ItemStack stack = new ItemStack(Items.COMPARATOR);
+        click(helper, helper.makeMockPlayer(GameType.SURVIVAL), stack, Direction.NORTH);
+        helper.assertTrue(stack.getCount() == 1, "the second piece was taken from the stack");
+        helper.assertBlockPresent(Blocks.AIR, CONDUIT.north());
+        helper.succeed();
+    }
+
+    /** The Calibrator's diagnostic counts machines: a conduit carrying pieces is none, though it is a node. */
+    private static void aMountedConduitIsNoMachine(GameTestHelper helper) {
+        helper.setBlock(CONDUIT, ModBlocks.NEURAL_CONDUIT.get());
+        mount(helper, Direction.NORTH);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        CalibratorMenu menu = new CalibratorMenu(0, player.getInventory(), helper.getLevel(),
+                helper.absolutePos(CONDUIT));
+        helper.assertTrue(menu.machineCount() == 0, "the diagnostic counts " + menu.machineCount() + " machines, not 0");
         helper.succeed();
     }
 

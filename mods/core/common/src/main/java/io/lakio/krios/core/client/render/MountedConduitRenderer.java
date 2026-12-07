@@ -26,6 +26,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class MountedConduitRenderer implements BlockEntityRenderer<MountedConduitBlockEntity> {
 
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     private final ItemRenderer items;
     /** One stack per kind, so a frame allocates nothing. */
     private final Map<PieceType, ItemStack> stacks = new HashMap<>();
@@ -37,7 +39,7 @@ public class MountedConduitRenderer implements BlockEntityRenderer<MountedCondui
     @Override
     public void render(MountedConduitBlockEntity conduit, float partialTick, PoseStack pose,
             MultiBufferSource buffers, int light, int overlay) {
-        for (Direction face : Direction.values()) {
+        for (Direction face : DIRECTIONS) {
             PieceType type = conduit.type(face);
             if (type == null) {
                 continue;

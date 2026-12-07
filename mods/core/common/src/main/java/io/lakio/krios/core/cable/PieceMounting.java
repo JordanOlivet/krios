@@ -58,7 +58,8 @@ public final class PieceMounting {
         boolean conduit = served.getBlock() instanceof NeuralConduitBlock
                 || served.getBlock() instanceof MountedConduitBlock;
         if (taken || conduit) {
-            return ItemInteractionResult.FAIL;
+            // Ends the click: FAIL would let the item in hand act on its own (a block item would be placed).
+            return ItemInteractionResult.CONSUME;
         }
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
@@ -96,7 +97,7 @@ public final class PieceMounting {
             NeuralConduitBlock plain = (NeuralConduitBlock) ModBlocks.NEURAL_CONDUIT.get();
             level.setBlock(pos, plain.connectedState(level, pos), 3);
         } else {
-            boolean link = NeuralConduitBlock.connects(level.getBlockState(pos.relative(face)), face);
+            boolean link = NeuralConduitBlock.connects(level.getBlockState(pos.relative(face)));
             level.setBlock(pos, state.setValue(MountedConduitBlock.FACES.get(face),
                     link ? ConduitFace.LINK : ConduitFace.NONE), 3);
         }

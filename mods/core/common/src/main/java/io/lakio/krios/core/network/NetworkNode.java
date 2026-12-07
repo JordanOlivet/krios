@@ -27,6 +27,11 @@ public interface NetworkNode {
         return isController();
     }
 
+    /** Counted among the machines of a network's diagnostic; a conduit carrying pieces is not (ADR-055). */
+    default boolean isMachine() {
+        return true;
+    }
+
     /** Called after this node's component is (re)computed. */
     default void onNetworkChanged(Network network) {
     }
