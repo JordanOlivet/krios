@@ -15,6 +15,9 @@ class PieceGeometryTest {
         assertEquals(Direction.NORTH, PieceGeometry.faceAt(0.5, 0.5, 6 * PIXEL, Direction.NORTH));
         // The core's top, near a corner.
         assertEquals(Direction.UP, PieceGeometry.faceAt(9.9 * PIXEL, 10 * PIXEL, 6.1 * PIXEL, Direction.UP));
+        // The core's edge between top and east: both axes reach as far, the face clicked decides.
+        assertEquals(Direction.UP, PieceGeometry.faceAt(10 * PIXEL, 10 * PIXEL, 0.5, Direction.UP));
+        assertEquals(Direction.EAST, PieceGeometry.faceAt(10 * PIXEL, 10 * PIXEL, 0.5, Direction.EAST));
     }
 
     @Test
