@@ -4,6 +4,7 @@ import io.lakio.krios.core.Constants;
 import io.lakio.krios.core.client.hud.CalibratorHint;
 import io.lakio.krios.core.client.render.EmissiveOverlayModel;
 import io.lakio.krios.core.client.render.KoiosCoreRenderer;
+import io.lakio.krios.core.client.render.MountedConduitRenderer;
 import io.lakio.krios.core.client.screen.CalibratorScreen;
 import io.lakio.krios.core.client.screen.KoiosCoreScreen;
 import io.lakio.krios.core.registry.ModBlockEntities;
@@ -46,6 +47,7 @@ public final class KriosCoreClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.KOIOS_CORE.get(), KoiosCoreRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MOUNTED_CONDUIT.get(), MountedConduitRenderer::new);
     }
 
     @SubscribeEvent
