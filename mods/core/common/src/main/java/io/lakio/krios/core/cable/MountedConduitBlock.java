@@ -44,6 +44,7 @@ import org.slf4j.LoggerFactory;
  */
 public class MountedConduitBlock extends Block implements NetworkConductor, EntityBlock {
 
+    private static final Direction[] DIRECTIONS = Direction.values();
     private static final Logger LOG = LoggerFactory.getLogger("krios-pieces");
     public static final Map<Direction, EnumProperty<ConduitFace>> FACES = new EnumMap<>(Direction.class);
 
@@ -82,7 +83,7 @@ public class MountedConduitBlock extends Block implements NetworkConductor, Enti
     BlockState linkedState(BlockGetter level, BlockPos pos) {
         BlockState state = defaultBlockState();
         for (Direction direction : Direction.values()) {
-            boolean link = NeuralConduitBlock.connects(level.getBlockState(pos.relative(direction)), direction);
+            boolean link = NeuralConduitBlock.connects(level.getBlockState(pos.relative(direction)));
             state = state.setValue(FACES.get(direction), link ? ConduitFace.LINK : ConduitFace.NONE);
         }
         return state;
@@ -94,7 +95,7 @@ public class MountedConduitBlock extends Block implements NetworkConductor, Enti
         if (state.getValue(FACES.get(direction)) == ConduitFace.PIECE) {
             return state;
         }
-        boolean link = NeuralConduitBlock.connects(neighborState, direction);
+        boolean link = NeuralConduitBlock.connects(neighborState);
         return state.setValue(FACES.get(direction), link ? ConduitFace.LINK : ConduitFace.NONE);
     }
 
@@ -121,7 +122,7 @@ public class MountedConduitBlock extends Block implements NetworkConductor, Enti
 
     private static int shapeCode(BlockState state) {
         int code = 0;
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             code = code * 3 + state.getValue(FACES.get(direction)).ordinal();
         }
         return code;
@@ -156,9 +157,6 @@ public class MountedConduitBlock extends Block implements NetworkConductor, Enti
         if (face == null) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
         if (!(level.getBlockEntity(pos) instanceof MountedConduitBlockEntity conduit)) {
             return InteractionResult.PASS;
         }
@@ -167,8 +165,10 @@ public class MountedConduitBlock extends Block implements NetworkConductor, Enti
         if (menu == null) {
             return InteractionResult.PASS;
         }
-        player.openMenu(menu);
-        return InteractionResult.CONSUME;
+        if (!level.isClientSide) {
+            player.openMenu(menu);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     /** Breaking it: the loot table drops the conduit, the pieces drop here, as new. */

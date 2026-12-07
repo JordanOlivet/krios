@@ -24,6 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The pieces of a mounted conduit (ADR-055) and its seat in the network:
@@ -34,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class MountedConduitBlockEntity extends BlockEntity implements NetworkNode {
 
+    private static final Logger LOG = LoggerFactory.getLogger("krios-pieces");
     private static final String PIECES = "pieces";
     private static final Direction[] DIRECTIONS = Direction.values();
 
@@ -134,6 +137,13 @@ public class MountedConduitBlockEntity extends BlockEntity implements NetworkNod
         if (!level.isClientSide) {
             NetworkManager.addNode(this);
             refreshDevices();
+            for (Direction face : DIRECTIONS) {
+                CompoundTag inert = pieces.inert(face);
+                if (inert != null) {
+                    LOG.warn("No loaded mod declares the piece type '{}' on face {} of the conduit at {}: it stays inert",
+                            inert.getString("type"), face.getName(), worldPosition);
+                }
+            }
         }
     }
 
@@ -146,6 +156,11 @@ public class MountedConduitBlockEntity extends BlockEntity implements NetworkNod
         for (Seat seat : seats) {
             seat.release();
         }
+    }
+
+    @Override
+    public boolean isMachine() {
+        return false;
     }
 
     @Override

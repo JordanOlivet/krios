@@ -8,18 +8,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * The pieces of one conduit, by face, and their saved form (ADR-055). A
  * piece whose kind no loaded mod declares stays inert: its saved form is
  * kept as read and written back unchanged, so the piece comes back with
- * its settings when its mod returns.
+ * its settings when its mod returns. The block entity warns of it, on the
+ * server only: this class also reads each copy a client receives.
  */
 public final class MountedPieces {
 
-    private static final Logger LOG = LoggerFactory.getLogger("krios-pieces");
     private static final String TYPE = "type";
     private static final String DATA = "data";
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -42,6 +40,12 @@ public final class MountedPieces {
             }
         }
         return true;
+    }
+
+    /** The saved form of the inert piece on that face (its kind's id under "type"), or null. */
+    @Nullable
+    public CompoundTag inert(Direction face) {
+        return inert[face.get3DDataValue()];
     }
 
     /** The piece on that face, or null when the face is free or its piece is inert. */
@@ -99,8 +103,6 @@ public final class MountedPieces {
             ResourceLocation id = ResourceLocation.tryParse(entry.getString(TYPE));
             PieceType type = id == null ? null : kinds.apply(id);
             if (type == null) {
-                LOG.warn("No loaded mod declares the piece type '{}' on face {}: the piece stays inert",
-                        entry.getString(TYPE), face.getName());
                 inert[face.get3DDataValue()] = entry.copy();
                 continue;
             }
