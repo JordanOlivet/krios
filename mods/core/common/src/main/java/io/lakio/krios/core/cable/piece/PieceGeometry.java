@@ -8,7 +8,8 @@ import net.minecraft.core.Direction;
  * A point beyond the core along one axis belongs to the face that axis
  * points to: a click on an arm or on a piece names that face, whichever
  * side of it was hit, so a piece can go toward a machine the conduit
- * already reaches. A point on the core takes the face clicked.
+ * already reaches. A point on the core takes the face clicked, which
+ * decides on the core's edges, where two axes reach as far.
  */
 public final class PieceGeometry {
 
