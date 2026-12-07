@@ -31,3 +31,21 @@ The user answered "Oui" to the six, each as Claude recommended:
 ## Constraint
 
 On 2026-12-06 the user is running tests of his own and needs the machine as idle as possible: nothing that compiles (Gradle, game tests, clients) runs until he says so. The commit of this plan ran the light steps of the check by hand (assets, ADR numbers, white space, roadmap, Python analysis) and skipped the two Gradle steps, which docs cannot change.
+
+## P1 — Core's pieces on the conduit (2026-12-08)
+
+The user freed the machine on 2026-12-08 ("pc libre"). Branch `feat/core-conduit-pieces`; the contract is ADR-055.
+
+Done:
+
+- The contract, in `io.lakio.krios.core.cable.piece`: `PieceType` (id, item, factory), `ConduitPiece` (save, load, screen, mode, device), `PieceContext`, the `ConduitPieces` declarations, `MountedPieces` (the pieces by face and their saved form, an absent mod's piece kept inert), `PieceGeometry` (where a click lands).
+- The mounted conduit, `krios_core:mounted_conduit`: block, block entity (a network node; one device per ticking piece), blockstate on the plain conduit's models (an arm under each piece), loot table (a Neural Conduit), names, pickaxe tag. A plain conduit draws no arm toward a face that carries a piece.
+- Gestures: a piece in hand sets it (both conduit blocks), a click opens its screen, the Calibrator switches the mode or takes the piece off before its other actions; the Calibrator's target `CONDUIT_PIECE` and its two lines in the hint on screen.
+- The renderer draws each piece's item model, in its `fixed` display, turned toward its face, on both loaders.
+- `tools/check_assets.py` learns a block with no item: it needs no item model.
+
+Found:
+
+- A hit on a conduit gives the face of the shape hit, which is the side of an arm when the player clicks the arm toward a machine: a piece could not have gone toward a machine the conduit already reaches. Hence the rule of the farthest axis in `PieceGeometry`.
+- The Calibrator's plain click reaches `useItemOn` of the block first, then `useWithoutItem`, which would have opened the piece's screen: the mounted conduit skips the block's default for the Calibrator, as the machines do.
+- The plan said a piece type gives its shape. Every piece has the same plate (10 by 10 pixels, 2 thick), so the shape is Core's, and a type gives none (YAGNI); the look comes from the item's model.
