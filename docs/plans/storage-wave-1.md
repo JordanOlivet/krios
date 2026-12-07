@@ -8,7 +8,9 @@ States: `[ ]` todo, `[~]` in progress (says what remains), `[x]` done and verifi
 
 ## P1 — Core: pieces mounted on the conduit (ADR-050)
 
-- [ ] P1.1 The piece contract: a registry of piece types in Core. A type gives its item, its saved data, its screen, its wake on the device scheduler (ADR-027) and its shape. Shaped against Storage's pieces (ADR-013). An ADR for the contract and the mounted conduit's id.
+In progress on the branch `feat/core-conduit-pieces`.
+
+- [~] P1.1 The piece contract: a registry of piece types in Core. A type gives its item, its saved data, its screen, its wake on the device scheduler (ADR-027) and its shape. Shaped against Storage's pieces (ADR-013). An ADR for the contract and the mounted conduit's id. (remains: the code and the ADR, on the branch)
 - [ ] P1.2 The mounted conduit, `krios_core:mounted_conduit`: a second block that replaces a Neural Conduit when its first piece is set and turns back into one when its last piece is taken off. It holds the block entity; each face is one of three states (empty, conduit, piece: 729 states); it joins the network as a node. Breaking it drops a Neural Conduit and its pieces.
 - [ ] P1.3 Saved data: the pieces by face and by type id. A piece whose mod is absent stays inert in the saved data and comes back when the mod returns.
 - [ ] P1.4 Gestures: a piece in hand on the conduit sets it on the face clicked; an empty hand on a piece opens its screen; the Calibrator, before its diagnostic and blueprint actions, switches a piece's mode (right click) and takes it off (sneak right click). A piece taken off comes back factory-new.
