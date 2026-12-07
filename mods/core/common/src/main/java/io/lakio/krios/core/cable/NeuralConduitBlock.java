@@ -2,10 +2,16 @@ package io.lakio.krios.core.cable;
 
 import java.util.Map;
 
+import io.lakio.krios.core.cable.piece.ConduitPieces;
+import io.lakio.krios.core.cable.piece.PieceType;
 import io.lakio.krios.core.network.NetworkConductor;
 import io.lakio.krios.core.network.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -15,6 +21,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -22,7 +29,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Tier 1 universal conduit: a pure network conductor bridging gaps between
  * machines (design: one cable carries everything; transport itself is
- * pooled at the network level). No block entity — place/remove hooks feed
+ * pooled at the network level). A piece set on it turns it into a
+ * {@link MountedConduitBlock} (ADR-055). No block entity — place/remove hooks feed
  * the graph; the connection properties are purely cosmetic and must never
  * touch the graph (same-block guard in onPlace).
  */
@@ -31,9 +39,9 @@ public class NeuralConduitBlock extends Block implements NetworkConductor {
     public static final Map<Direction, BooleanProperty> CONNECTIONS = PipeBlock.PROPERTY_BY_DIRECTION;
 
     // 4 px profile (graphics pass): 6 px read too bulky in-world.
-    private static final VoxelShape CORE_SHAPE = Block.box(6, 6, 6, 10, 10, 10);
+    static final VoxelShape CORE_SHAPE = Block.box(6, 6, 6, 10, 10, 10);
     /** Indexed by Direction.get3DDataValue(): D, U, N, S, W, E. */
-    private static final VoxelShape[] ARM_SHAPES = {
+    static final VoxelShape[] ARM_SHAPES = {
             Block.box(6, 0, 6, 10, 6, 10),
             Block.box(6, 10, 6, 10, 16, 10),
             Block.box(6, 6, 0, 10, 10, 6),
@@ -56,18 +64,28 @@ public class NeuralConduitBlock extends Block implements NetworkConductor {
         CONNECTIONS.values().forEach(builder::add);
     }
 
-    private static boolean connects(BlockState neighbor) {
+    /**
+     * An arm goes to any network block in {@code direction}, except the face
+     * of a mounted conduit that carries a piece: the piece covers it.
+     */
+    static boolean connects(BlockState neighbor, Direction direction) {
+        if (neighbor.getBlock() instanceof MountedConduitBlock) {
+            return neighbor.getValue(MountedConduitBlock.FACES.get(direction.getOpposite())) != ConduitFace.PIECE;
+        }
         return neighbor.getBlock() instanceof NetworkConductor;
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
+        return connectedState(context.getLevel(), context.getClickedPos());
+    }
+
+    /** The conduit at {@code pos} with its arms to the blocks around it. */
+    BlockState connectedState(BlockGetter level, BlockPos pos) {
         BlockState state = defaultBlockState();
         for (Direction direction : Direction.values()) {
             state = state.setValue(CONNECTIONS.get(direction),
-                    connects(level.getBlockState(pos.relative(direction))));
+                    connects(level.getBlockState(pos.relative(direction)), direction));
         }
         return state;
     }
@@ -75,7 +93,18 @@ public class NeuralConduitBlock extends Block implements NetworkConductor {
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
             LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return state.setValue(CONNECTIONS.get(direction), connects(neighborState));
+        return state.setValue(CONNECTIONS.get(direction), connects(neighborState, direction));
+    }
+
+    /** A piece in hand goes on the face clicked (ADR-055); the conduit becomes a mounted one. */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        PieceType type = ConduitPieces.byItem(stack.getItem());
+        if (type == null) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        return PieceMounting.mount(stack, type, level, pos, player, hit);
     }
 
     @Override

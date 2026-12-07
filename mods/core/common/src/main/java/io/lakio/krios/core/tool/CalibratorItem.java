@@ -2,6 +2,9 @@ package io.lakio.krios.core.tool;
 
 import java.util.List;
 
+import io.lakio.krios.core.cable.MountedConduitBlockEntity;
+import io.lakio.krios.core.cable.PieceMounting;
+import io.lakio.krios.core.cable.piece.ConduitPiece;
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.core.koios.NeuralCasingBlock;
 import net.minecraft.ChatFormatting;
@@ -19,9 +22,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * The ecosystem's configuration tool. First duty: sneak + right-click on a
- * formed KOIOS shell face selects that face as the AI's screen. Later duties
- * (machine rotation, side configuration, careful dismantling) hook in here.
+ * The ecosystem's configuration tool. Sneak + right-click on a formed KOIOS
+ * shell face selects that face as the AI's screen; on a conduit's piece, it
+ * switches the piece's mode or takes it off (ADR-055), before the
+ * diagnostic and the blueprint.
  */
 public class CalibratorItem extends Item {
 
@@ -33,7 +37,13 @@ public class CalibratorItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        CalibratorTarget target = CalibratorTarget.of(level, pos);
+        CalibratorTarget target = CalibratorTarget.of(level, pos, context.getClickLocation(), context.getClickedFace());
+        if (target == CalibratorTarget.CONDUIT_PIECE) {
+            InteractionResult result = usePiece(context);
+            if (result != InteractionResult.PASS) {
+                return result;
+            }
+        }
         if (!context.isSecondaryUseActive()) {
             if (target == CalibratorTarget.PLAIN_BLOCK) {
                 return InteractionResult.PASS;
@@ -71,6 +81,39 @@ public class CalibratorItem extends Item {
                         "gui.krios_core.calibrator.screen_set",
                         Component.translatable("gui.krios_core.direction." + face.getName())), true);
             }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * On a piece (ADR-055): a sneak click takes it off, a plain click
+     * switches its mode. PASS when the piece has no mode, so the click opens
+     * the diagnostic as on any network block.
+     */
+    private static InteractionResult usePiece(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Direction face = PieceMounting.pieceFace(level, pos, context.getClickLocation(), context.getClickedFace());
+        if (face == null || !(level.getBlockEntity(pos) instanceof MountedConduitBlockEntity conduit)) {
+            return InteractionResult.PASS;
+        }
+        ConduitPiece piece = conduit.piece(face);
+        Player player = context.getPlayer();
+        if (piece == null || player == null) {
+            return InteractionResult.PASS;
+        }
+        if (context.isSecondaryUseActive()) {
+            if (!level.isClientSide) {
+                PieceMounting.takeOff(level, pos, face, player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (!piece.switchesMode()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            piece.switchMode(conduit.context(face));
+            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.4F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

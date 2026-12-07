@@ -54,8 +54,11 @@ def main() -> int:
     for ns, root in MODS.items():
         package = ns.split("_", 1)[1]
         registry = root / "common" / "src" / "main" / "java" / "io" / "lakio" / "krios" / package / "registry"
-        blocks = sorted(set(re.findall(r'registerWithItem\("([a-z0-9_]+)"',
-                                       (registry / "ModBlocks.java").read_text(encoding="utf-8"))))
+        block_source = (registry / "ModBlocks.java").read_text(encoding="utf-8")
+        blocks = sorted(set(re.findall(r'registerWithItem\("([a-z0-9_]+)"', block_source)))
+        # A block the player never holds (the mounted conduit, ADR-055): no item, so no item model.
+        itemless = set(re.findall(r'BuiltInRegistries\.BLOCK,\s*Constants\.id\("([a-z0-9_]+)"\)', block_source))
+        blocks = sorted(set(blocks) | itemless)
         items = sorted(set(re.findall(r'register\("([a-z0-9_]+)"',
                                       (registry / "ModItems.java").read_text(encoding="utf-8"))))
         registered[ns] = set(blocks) | set(items)
@@ -79,7 +82,7 @@ def main() -> int:
                 missing.append("loot table")
             if f"block.{ns}.{block}" not in en:
                 missing.append("name")
-            if not (assets / "models" / "item" / f"{block}.json").is_file():
+            if block not in itemless and not (assets / "models" / "item" / f"{block}.json").is_file():
                 missing.append("item model")
             if block not in mined:
                 missing.append("pickaxe tag")

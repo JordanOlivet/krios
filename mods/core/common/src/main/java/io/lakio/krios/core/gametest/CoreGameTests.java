@@ -10,6 +10,7 @@ import io.lakio.krios.core.registry.ModBlocks;
 import io.lakio.krios.core.registry.ModItems;
 import io.lakio.krios.core.tool.CalibratorTarget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Core's in-world tests (ADR-035): the vanilla GameTest framework, one test
@@ -115,7 +117,9 @@ public class CoreGameTests {
     }
 
     private static void assertTarget(GameTestHelper helper, BlockPos pos, CalibratorTarget wanted) {
-        CalibratorTarget target = CalibratorTarget.of(helper.getLevel(), helper.absolutePos(pos));
+        BlockPos absolute = helper.absolutePos(pos);
+        CalibratorTarget target = CalibratorTarget.of(helper.getLevel(), absolute, Vec3.atCenterOf(absolute),
+                Direction.UP);
         helper.assertTrue(target == wanted, "the block at " + pos + " is " + target + ", not " + wanted);
     }
 
