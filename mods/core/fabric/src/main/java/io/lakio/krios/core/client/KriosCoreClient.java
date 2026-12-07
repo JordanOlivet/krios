@@ -5,6 +5,7 @@ import io.lakio.krios.core.client.render.BlueprintRenderer;
 import io.lakio.krios.core.client.render.EmissiveOverlayModel;
 import io.lakio.krios.core.client.render.FaceOverlayRenderer;
 import io.lakio.krios.core.client.render.KoiosCoreRenderer;
+import io.lakio.krios.core.client.render.MountedConduitRenderer;
 import io.lakio.krios.core.client.screen.CalibratorScreen;
 import io.lakio.krios.core.client.screen.KoiosCoreScreen;
 import io.lakio.krios.core.registry.ModBlockEntities;
@@ -26,6 +27,7 @@ public class KriosCoreClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.KOIOS_CORE.get(), KoiosCoreScreen::new);
         MenuScreens.register(ModMenus.CALIBRATOR.get(), CalibratorScreen::new);
         BlockEntityRenderers.register(ModBlockEntities.KOIOS_CORE.get(), KoiosCoreRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.MOUNTED_CONDUIT.get(), MountedConduitRenderer::new);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             BlueprintRenderer.render(context.matrixStack(), context.tickCounter().getGameTimeDeltaPartialTick(false));
             FaceOverlayRenderer.render(context.matrixStack(), context.tickCounter().getGameTimeDeltaPartialTick(false));
