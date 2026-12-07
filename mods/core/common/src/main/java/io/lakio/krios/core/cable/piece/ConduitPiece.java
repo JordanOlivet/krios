@@ -1,0 +1,52 @@
+package io.lakio.krios.core.cable.piece;
+
+import io.lakio.krios.core.tick.DeviceHandle;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.MenuProvider;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * One piece set on a face of a Neural Conduit (ADR-050, ADR-055): its
+ * settings and its behaviour. A mod declares its kinds of piece as
+ * {@link PieceType}s; Core carries them, saves them with the conduit and
+ * routes the player's gestures to them. A piece knows nothing of the world
+ * between calls: each one brings its {@link PieceContext}.
+ */
+public interface ConduitPiece {
+
+    /** Writes the piece's settings, each time the conduit is saved or sent to the players near. */
+    void save(CompoundTag tag, HolderLookup.Provider registries);
+
+    /** Reads what {@link #save} wrote, into a piece fresh from the factory. */
+    void load(CompoundTag tag, HolderLookup.Provider registries);
+
+    /** Its screen, opened by a right click on it with an empty hand; null when it has none. */
+    @Nullable
+    default MenuProvider menu(PieceContext context) {
+        return null;
+    }
+
+    /** True when a right click with the Calibrator switches its mode; otherwise the click opens the diagnostic. */
+    default boolean switchesMode() {
+        return false;
+    }
+
+    /** The Calibrator's right click, server side, on a piece whose {@link #switchesMode()} is true. */
+    default void switchMode(PieceContext context) {
+    }
+
+    /** True when the piece works on the device scheduler (ADR-027); read when it is set or loaded. */
+    default boolean ticks() {
+        return false;
+    }
+
+    /**
+     * A visit of the piece's device, server side. It ends by telling the
+     * handle when to come back: a cadence ({@code sleepFor}) or nothing
+     * until an alert ({@code sleep}), so an idle piece costs nothing.
+     */
+    default void tick(PieceContext context, DeviceHandle handle) {
+        handle.sleep();
+    }
+}
