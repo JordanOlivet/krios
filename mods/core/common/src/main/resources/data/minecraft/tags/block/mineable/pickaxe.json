@@ -6,6 +6,7 @@
     "krios_core:deepslate_neurite_ore",
     "krios_core:neural_casing",
     "krios_core:neural_conduit",
+    "krios_core:mounted_conduit",
     "krios_core:koios_core",
     "krios_core:atlasium_ore",
     "krios_core:deepslate_atlasium_ore",

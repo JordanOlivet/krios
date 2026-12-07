@@ -5,6 +5,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import io.lakio.krios.core.Constants;
+import io.lakio.krios.core.cable.MountedConduitBlock;
 import io.lakio.krios.core.cable.NeuralConduitBlock;
 import io.lakio.krios.core.koios.KoiosCoreBlock;
 import io.lakio.krios.core.koios.NeuralCasingBlock;
@@ -83,6 +84,15 @@ public final class ModBlocks {
 
     public static final Supplier<Block> NEURAL_CONDUIT = registerWithItem("neural_conduit",
             () -> new NeuralConduitBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(0.8F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
+    /** A conduit carrying pieces (ADR-055): no item, the player sets pieces on a Neural Conduit. */
+    public static final Supplier<Block> MOUNTED_CONDUIT = Services.REGISTRAR.register(BuiltInRegistries.BLOCK,
+            Constants.id("mounted_conduit"),
+            () -> new MountedConduitBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(0.8F)
                     .sound(SoundType.METAL)

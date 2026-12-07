@@ -10,6 +10,9 @@ import java.util.StringJoiner;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import io.lakio.krios.core.cable.MountedConduitBlockEntity;
+import io.lakio.krios.core.cable.PieceMounting;
+import io.lakio.krios.core.cable.piece.ConduitPiece;
 import io.lakio.krios.core.client.ClientPrefs;
 import io.lakio.krios.core.client.screen.KriosTerminalScreen;
 import io.lakio.krios.core.tool.CalibratorItem;
@@ -19,8 +22,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -63,7 +68,7 @@ public final class CalibratorHint {
      * placement screen shows the player that width.
      */
     private static final List<Component> OWN_LINES = List.of(diagnostic(), blueprint(), screenSide(),
-            idleDiagnostic(), idleBlueprint());
+            idleDiagnostic(), idleBlueprint(), pieceMode(), pieceTakeOff());
 
     /** The content is rebuilt when the client tick or the block aimed at changes, not every frame. */
     private static Content cached;
@@ -115,8 +120,7 @@ public final class CalibratorHint {
         int x = placement.left(gui.guiWidth(), width);
         int y = placement.top(gui.guiHeight(), height);
         // A Krios block aimed at lights the frame up.
-        boolean krios = content.target() == CalibratorTarget.KOIOS_CORE
-                || content.target() == CalibratorTarget.NETWORK_BLOCK;
+        boolean krios = content.target() != null && content.target() != CalibratorTarget.PLAIN_BLOCK;
         gui.fill(x + 1, y + 1, x + width - 1, y + height - 1, BACKGROUND);
         gui.renderOutline(x, y, width, height, 0xFF000000
                 | (krios ? KriosTerminalScreen.COLOR_ACCENT : KriosTerminalScreen.COLOR_ACCENT_DIM));
@@ -155,10 +159,11 @@ public final class CalibratorHint {
 
     static Content content(Minecraft minecraft) {
         Level level = minecraft.level;
-        BlockPos pos = minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                ? hit.getBlockPos() : null;
+        BlockHitResult hit = minecraft.hitResult instanceof BlockHitResult blockHit
+                && blockHit.getType() == HitResult.Type.BLOCK ? blockHit : null;
+        BlockPos pos = hit == null ? null : hit.getBlockPos();
         if (cached == null || clientTicks != cachedTick || !Objects.equals(pos, cachedPos)) {
-            cached = build(level, pos);
+            cached = build(level, hit);
             cachedTick = clientTicks;
             cachedPos = pos;
         }
@@ -172,9 +177,9 @@ public final class CalibratorHint {
                 List.of(diagnostic(), blueprint()));
     }
 
-    private static Content build(Level level, @Nullable BlockPos pos) {
+    private static Content build(Level level, @Nullable BlockHitResult hit) {
         List<Component> lines = new ArrayList<>();
-        if (pos == null) {
+        if (hit == null) {
             for (CalibratorHints.Source source : CalibratorHints.sources()) {
                 addDetail(lines, source.idle());
             }
@@ -182,13 +187,15 @@ public final class CalibratorHint {
             lines.add(idleBlueprint());
             return new Content(null, null, lines);
         }
-        CalibratorTarget target = CalibratorTarget.of(level, pos);
+        BlockPos pos = hit.getBlockPos();
+        CalibratorTarget target = CalibratorTarget.of(level, pos, hit.getLocation(), hit.getDirection());
         return switch (target) {
             case KOIOS_CORE -> {
                 lines.add(diagnostic());
                 lines.add(screenSide());
                 yield new Content(target, Component.translatable("block.krios_core.koios_core"), lines);
             }
+            case CONDUIT_PIECE -> pieceContent(level, hit);
             case NETWORK_BLOCK -> {
                 for (CalibratorHints.Source source : CalibratorHints.sources()) {
                     addDetail(lines, source.aimed(level, pos));
@@ -204,6 +211,19 @@ public final class CalibratorHint {
         };
     }
 
+    /** A piece on a conduit (ADR-055): its own mode if it has one, else the diagnostic, and taking it off. */
+    private static Content pieceContent(Level level, BlockHitResult hit) {
+        BlockPos pos = hit.getBlockPos();
+        Direction face = PieceMounting.pieceFace(level, pos, hit.getLocation(), hit.getDirection());
+        MountedConduitBlockEntity conduit = (MountedConduitBlockEntity) level.getBlockEntity(pos);
+        ConduitPiece piece = conduit.piece(face);
+        List<Component> lines = new ArrayList<>();
+        lines.add(piece.switchesMode() ? pieceMode() : diagnostic());
+        lines.add(pieceTakeOff());
+        return new Content(CalibratorTarget.CONDUIT_PIECE,
+                new ItemStack(conduit.type(face).item().get()).getHoverName(), lines);
+    }
+
     private static void addDetail(List<Component> lines, @Nullable Component detail) {
         if (detail != null) {
             lines.add(detail.copy().withColor(COLOR_DETAIL));
@@ -212,6 +232,14 @@ public final class CalibratorHint {
 
     private static Component diagnostic() {
         return action("hud.krios_core.calibrator.diagnostic", key("key.use"));
+    }
+
+    private static Component pieceMode() {
+        return action("hud.krios_core.calibrator.piece_mode", key("key.use"));
+    }
+
+    private static Component pieceTakeOff() {
+        return action("hud.krios_core.calibrator.piece_take_off", key("key.sneak"), key("key.use"));
     }
 
     private static Component blueprint() {

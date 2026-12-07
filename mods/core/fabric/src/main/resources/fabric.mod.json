@@ -26,7 +26,8 @@
             "io.lakio.krios.core.integration.jei.KriosCoreJeiPlugin"
         ],
         "fabric-gametest": [
-            "io.lakio.krios.core.gametest.CoreGameTests"
+            "io.lakio.krios.core.gametest.CoreGameTests",
+            "io.lakio.krios.core.gametest.ConduitPieceGameTests"
         ],
         "emi": [
             "io.lakio.krios.core.integration.emi.KriosCoreEmiPlugin"
