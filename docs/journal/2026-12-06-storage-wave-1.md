@@ -49,3 +49,21 @@ Found:
 - A hit on a conduit gives the face of the shape hit, which is the side of an arm when the player clicks the arm toward a machine: a piece could not have gone toward a machine the conduit already reaches. Hence the rule of the farthest axis in `PieceGeometry`.
 - The Calibrator's plain click reaches `useItemOn` of the block first, then `useWithoutItem`, which would have opened the piece's screen: the mounted conduit skips the block's default for the Calibrator, as the machines do.
 - The plan said a piece type gives its shape. Every piece has the same plate (10 by 10 pixels, 2 thick), so the shape is Core's, and a type gives none (YAGNI); the look comes from the item's model.
+
+Verified:
+
+- Unit tests (`gradlew :common:test` in `mods/core`): 54 pass, 7 of them new (`PieceGeometryTest`, `MountedPiecesTest`). Each new test was seen failing: two rounds of planted bugs (the core rule dropped, then forced; the inert piece dropped; a face not cleared on load; the data not saved), then a third for the core's edge, a case added when the first round showed the core test could not fail.
+- GameTests (`uv run tools/acceptance/gametest.py --core`): Industry 57 and Core alone 16, on NeoForge and Fabric; the nine rules of `ConduitPieceGameTests` among them. Each was seen failing in one NeoForge run with seven bugs planted at once (the stack kept, the refusal toward a conduit dropped, no plain conduit back, no drop of the piece, no mode switch, no screen asked, no device held), each with its own message.
+- The check (`uv run tools/check.py`) on each commit of the branch.
+
+Not verified:
+
+- The rendering of a piece: Core declares no piece, so nothing is drawn until Storage's first one (P4); its cost per frame is not measured.
+- The hint's two piece lines on screen: no client scenario, for the same reason.
+
+Review (an agent without the conversation, on the diff and the rules):
+
+- Fixed, each test seen failing first: the diagnostic counted a mounted conduit as a machine (`NetworkNode.isMachine`, test `a_mounted_conduit_is_no_machine`); a refused piece returned `FAIL`, which let the item in hand act on its own, a comparator being placed beyond (now `CONSUME`, test `a_taken_face_refuses_a_second_piece`; it passed until the test gave the comparator a floor). The take-off test checks that nothing lies on the ground, the break test that exactly one piece drops.
+- Fixed with no test that reaches it: the client took an empty-hand click on any piece, even one with no screen (the piece is now asked on both sides); the inert piece's warning was logged at each copy a client received (now the server's, at load); two arrays were copied per frame and per shape lookup.
+- Decided: a conduit placed later against a piece joins the network, as the graph joins by contact, and now draws its arm toward the piece; the piece then serves a conduit, which holds nothing (ADR-055). The first version drew no arm, which hid a link the graph made.
+- Left: `PieceContext.servedPos`, `network` and `alert` have no caller in Core: the contract is shaped for Storage's pieces (ADR-013), whose code calls them in P4. A world test of an inert piece saved and reloaded: the unit tests cover the saved form, and a GameTest cannot unload a mod.
