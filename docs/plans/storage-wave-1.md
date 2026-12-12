@@ -27,7 +27,7 @@ Merged on 2026-12-12 (pull request 36, ADR-056).
 
 ## P3 — Bootstrap of `mods/storage`
 
-Done on the branch `feat/storage-bootstrap`.
+Merged on 2026-12-12 (pull request 37).
 
 - [x] P3.1 A copy of `templates/multiloader` (the template stays untouched), mod id `krios_storage`, package `io.lakio.krios.storage`, Gradle composite build on `../core`, Error Prone as in the other mods. (done from `mods/industry`'s build files, which are the template as Krios adapted it: the wrapper is the template's, unchanged)
 - [x] P3.2 The dev runs load Industry at runtime only, with no dependency in code (the user, 2026-12-06): Storage's code and game tests use vanilla blocks.
@@ -37,7 +37,9 @@ Done on the branch `feat/storage-bootstrap`.
 
 ## P4 — Storage: transport
 
-- [ ] P4.1 The pure engine, with no world: the two filter modes, the storing order, the drawing order, the rate per tier (8, 64, 512 items per second, no limit), the energy cost of an item. Unit tests.
+In progress on the branch `feat/storage-transport`.
+
+- [~] P4.1 The pure engine, with no world: the two filter modes, the storing order, the drawing order, the rate per tier (8, 64, 512 items per second, no limit), the energy cost of an item. Unit tests. (remains: all of it, on the branch)
 - [ ] P4.2 An inventory adapter per loader that lists a content as well as inserting and extracting (NeoForge item handler, Fabric Transfer API). Industry's `IItemAccess` does not move.
 - [ ] P4.3 The storage index of a network: its Storage Indexers, rebuilt when the network changes.
 - [ ] P4.4 The Quantum Transceiver: input and output, ON/OFF, nine filter lines, the cadence on the device scheduler, the energy cost through the network's pool.
