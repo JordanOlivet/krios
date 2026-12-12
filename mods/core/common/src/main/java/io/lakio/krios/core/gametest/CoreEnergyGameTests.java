@@ -94,6 +94,13 @@ public class CoreEnergyGameTests {
         return resonator;
     }
 
+    private static KoiosCoreBlockEntity core(GameTestHelper helper) {
+        if (!(helper.getBlockEntity(CoreGameTests.CORE) instanceof KoiosCoreBlockEntity core)) {
+            throw new IllegalStateException("no KOIOS core at " + CoreGameTests.CORE);
+        }
+        return core;
+    }
+
     /**
      * A formed core makes energy with no generator on its network: its
      * reserve fills with the game time and the network draws from it. Its
@@ -102,9 +109,7 @@ public class CoreEnergyGameTests {
     private static void theCoreAloneFeedsItsNetwork(GameTestHelper helper) {
         CoreGameTests.buildShell(helper);
         helper.runAfterDelay(20, () -> {
-            if (!(helper.getBlockEntity(CoreGameTests.CORE) instanceof KoiosCoreBlockEntity core)) {
-                throw new IllegalStateException("no KOIOS core at " + CoreGameTests.CORE);
-            }
+            KoiosCoreBlockEntity core = core(helper);
             Network network = NetworkManager.networkOf(core);
             helper.assertTrue(network != null && network.isValid(), "the core's network is not valid");
             int rate = KoiosBalance.GENERATOR_RATE_PER_TICK;
@@ -131,8 +136,16 @@ public class CoreEnergyGameTests {
         TestMachine machine = buildNetwork(helper, 300);
         helper.runAfterDelay(2, () -> {
             FluxResonatorBlockEntity resonator = resonator(helper);
-            long accepted = resonator.receive(500, false);
-            NetworkManager.removeNode(machine);
+            int health;
+            long accepted;
+            try {
+                health = core(helper).displayEnergyPermille();
+                accepted = resonator.receive(500, false);
+            } finally {
+                NetworkManager.removeNode(machine);
+            }
+            helper.assertTrue(health == 1000, "a resonator's empty reserve reads as a network short of energy: "
+                    + health + " per mille");
             helper.assertTrue(accepted == 500, "the resonator accepted " + accepted + " of 500");
             helper.assertTrue(machine.received == 300, "the machine received " + machine.received + " E, not 300");
             helper.assertTrue(resonator.energyStored() == 200, "the reserve holds " + resonator.energyStored() + " E, not 200");
@@ -168,10 +181,14 @@ public class CoreEnergyGameTests {
         helper.runAfterDelay(2, () -> {
             FluxResonatorBlockEntity resonator = resonator(helper);
             int reserve = KoiosBalance.FLUX_RESONATOR_RESERVE;
-            resonator.receive(reserve, false);
-            machine.room = 400;
-            long accepted = resonator.receive(50, false);
-            NetworkManager.removeNode(machine);
+            long accepted;
+            try {
+                resonator.receive(reserve, false);
+                machine.room = 400;
+                accepted = resonator.receive(50, false);
+            } finally {
+                NetworkManager.removeNode(machine);
+            }
             helper.assertTrue(machine.received == 400, "the machine received " + machine.received + " E, not 400");
             helper.assertTrue(accepted == 50, "the resonator accepted " + accepted + " of 50");
             helper.assertTrue(resonator.energyStored() == reserve - 400 + 50,

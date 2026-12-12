@@ -59,6 +59,19 @@ public final class EnergyReport {
         return total;
     }
 
+    /** The fill of the machines' buffers per-mille ({@link EnergyStats#isMachineBuffer}); 1000 while there is none. */
+    public static int machineFillPermille(Network network) {
+        long stored = 0;
+        long capacity = 0;
+        for (NetworkNode member : network.members()) {
+            if (member instanceof EnergyStats stats && stats.isMachineBuffer()) {
+                stored += stats.energyStored();
+                capacity += stats.energyCapacity();
+            }
+        }
+        return capacity == 0 ? 1000 : (int) (stored * 1000 / capacity);
+    }
+
     public static int capacity(Network network) {
         int total = 0;
         for (NetworkNode member : network.members()) {
