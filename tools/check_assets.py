@@ -25,6 +25,9 @@ MODS = {"krios_core": REPO / "mods" / "core", "krios_industry": REPO / "mods" / 
         "krios_storage": REPO / "mods" / "storage"}
 RES = {ns: root / "common" / "src" / "main" / "resources" for ns, root in MODS.items()}
 
+# The mods whose content has no block: no ModBlocks.java to read (Storage's pieces are items).
+BLOCKLESS = {"krios_storage"}
+
 # Ids a recipe, loot table or tag may name that are neither a block nor an
 # item: recipe types and serializers, data components.
 OTHER_IDS = {"grinding", "engram_copy", "koios_data", "engram"}
@@ -50,14 +53,22 @@ def exists(ns: str, kind: str, path: str) -> bool:
     return True
 
 
-def source(path: Path) -> str:
-    """A registry class's text; empty for a mod that registers nothing of that kind (Storage has no block)."""
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+def source(path: Path, expected: bool) -> str:
+    """A registry class's text. Missing where it is expected, it is a finding: an empty read would check nothing."""
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    if expected:
+        finding(f"REGISTRY {path.relative_to(REPO).as_posix()} is missing")
+    return ""
 
 
-def json_file(path: Path, absent: dict) -> dict:
-    """A resource file's content; `absent` for a mod that has none yet (no name to give, no block to mine)."""
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else absent
+def json_file(path: Path, absent: dict, expected: bool) -> dict:
+    """A resource file's content, or `absent`. Missing where it is expected, it is a finding."""
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    if expected:
+        finding(f"RESOURCE {path.relative_to(REPO).as_posix()} is missing")
+    return absent
 
 
 def main() -> int:
@@ -65,19 +76,22 @@ def main() -> int:
     for ns, root in MODS.items():
         package = ns.split("_", 1)[1]
         registry = root / "common" / "src" / "main" / "java" / "io" / "lakio" / "krios" / package / "registry"
-        block_source = source(registry / "ModBlocks.java")
+        # A mod with no registry folder registers nothing yet (Storage's skeleton); with one, its classes are read.
+        block_source = source(registry / "ModBlocks.java", registry.is_dir() and ns not in BLOCKLESS)
         blocks = sorted(set(re.findall(r'registerWithItem\("([a-z0-9_]+)"', block_source)))
         # A block the player never holds (the mounted conduit, ADR-055): no item, so no item model.
         itemless = set(re.findall(r'BuiltInRegistries\.BLOCK,\s*Constants\.id\("([a-z0-9_]+)"\)', block_source))
         blocks = sorted(set(blocks) | itemless)
-        items = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', source(registry / "ModItems.java"))))
+        items = sorted(set(re.findall(r'register\("([a-z0-9_]+)"',
+                                      source(registry / "ModItems.java", registry.is_dir()))))
         registered[ns] = set(blocks) | set(items)
         assets = RES[ns] / "assets" / ns
         data = RES[ns] / "data" / ns
-        en = json_file(assets / "lang" / "en_us.json", {})
-        fr = json_file(assets / "lang" / "fr_fr.json", {})
+        named = bool(blocks or items)
+        en = json_file(assets / "lang" / "en_us.json", {}, named)
+        fr = json_file(assets / "lang" / "fr_fr.json", {}, named)
         pickaxe = RES[ns] / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json"
-        mined = {value.split(":")[1] for value in json_file(pickaxe, {"values": []})["values"]}
+        mined = {value.split(":")[1] for value in json_file(pickaxe, {"values": []}, bool(blocks))["values"]}
         print(f"{ns}: {len(blocks)} blocks, {len(items)} items, {len(en)} EN and {len(fr)} FR lang keys")
         for key in sorted(set(en) ^ set(fr)):
             finding(f"LANG {ns}: '{key}' is in one of en_us/fr_fr only")

@@ -104,8 +104,7 @@ dependencies {
     }
     // A recipe viewer in the dev runs, as in the other mods (ADR-029).
     if (dev_recipe_viewer in ['jei', 'both']) {
-        // -Pjei_runtime_version=<version>: run against another JEI than the API compiled against.
-        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${findProperty('jei_runtime_version') ?: jei_version}"
+        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     }
     if (dev_recipe_viewer in ['emi', 'both']) {
         localRuntime "dev.emi:emi-neoforge:${emi_version}"
