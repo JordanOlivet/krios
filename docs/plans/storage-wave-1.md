@@ -8,7 +8,7 @@ States: `[ ]` todo, `[~]` in progress (says what remains), `[x]` done and verifi
 
 ## P1 — Core: pieces mounted on the conduit (ADR-050)
 
-Done on the branch `feat/core-conduit-pieces` (ADR-055).
+Merged on 2026-12-12 (pull request 35, ADR-055).
 
 - [x] P1.1 The piece contract: a registry of piece types in Core. A type gives its item, its saved data, its screen, its wake on the device scheduler (ADR-027) ~~and its shape~~ (revised 2026-12-08: every piece has the same plate, so Core owns the shape and the item's model gives the look). Shaped against Storage's pieces (ADR-013). An ADR for the contract and the mounted conduit's id.
 - [x] P1.2 The mounted conduit, `krios_core:mounted_conduit`: a second block that replaces a Neural Conduit when its first piece is set and turns back into one when its last piece is taken off. It holds the block entity; each face is one of three states (empty, conduit, piece: 729 states); it joins the network as a node. Breaking it drops a Neural Conduit and its pieces.
@@ -18,7 +18,9 @@ Done on the branch `feat/core-conduit-pieces` (ADR-055).
 
 ## P2 — Core: energy (ADR-053)
 
-- [ ] P2.1 Extraction from `KoiosCoreBlockEntity` (643 lines, in the ratchet baseline), with no change of behaviour, before the generator goes in.
+In progress on the branch `feat/core-energy`.
+
+- [~] P2.1 Extraction from `KoiosCoreBlockEntity` (643 lines, in the ratchet baseline), with no change of behaviour, before the generator goes in. (remains: the extraction itself, on the branch)
 - [ ] P2.2 The core's miniature generator: the KOIOS core becomes an energy port with a reserve that refills from the game time when it is read, so the core still never ticks and costs nothing idle (ADR-027). Starting numbers in `KoiosBalance`, tuned in play.
 - [ ] P2.3 The Flux Resonator, `krios_core:flux_resonator`: it receives FE on NeoForge and TRE on Fabric (Core's Fabric build gains Team Reborn Energy, jar-in-jar, as Industry's has) and pours it into the network's pool through a small reserve. The conversion rate is a server setting of `KriosConfig`, one for one by default.
 - [ ] P2.4 Recipe, draft textures for the new files only (never overwrite a texture), names in English and French, a Codex entry.
