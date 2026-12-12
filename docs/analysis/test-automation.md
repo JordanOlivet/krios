@@ -26,7 +26,7 @@ A release candidate is built, exercised and judged by scripts and by the agent. 
 
 ### L0 — Static checks (built, `tools/check_assets.py`)
 
-Reads the registries' source and the resources of both mods: every block and item has its blockstate, models, loot table, EN and FR names; every `krios_*:` reference in a JSON file names something that exists; EN and FR keys match. Seconds, no game. Belongs in CI on every push.
+Reads the registries' source and the resources of the mods: every block and item has its blockstate, models, loot table, EN and FR names; every `krios_*:` reference in a JSON file names something that exists; EN and FR keys match. Seconds, no game. Belongs in CI on every push.
 
 To add: recipe ingredients and results resolved against registered ids and tags, lang keys referenced from Java (`Component.translatable`) all present, every recipe with its unlock advancement.
 

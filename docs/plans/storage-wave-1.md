@@ -53,5 +53,5 @@ Done on the branch `feat/storage-bootstrap`.
 
 ## Release
 
-- [ ] R1 Before the release: the server tool's `upgrade` target (new ids, new data on the KOIOS core), a play test with Industry for cases 19 and 20, the store page reviewed with the user, the French names confirmed, CurseForge's approval (R-8.1).
+- [ ] R1 Before the release: Core's version raised to 0.4.0 and `krios_core_version` with it in `mods/storage` (its metadata accepts Core 0.3.0 until then, which lacks the piece contract), the server tool's `upgrade` target (new ids, new data on the KOIOS core), a play test with Industry for cases 19 and 20, the store page reviewed with the user, the French names confirmed, CurseForge's approval (R-8.1).
 - [ ] R2 Core 0.4.0 and Storage 0.1.0, released together, on the user's yes.

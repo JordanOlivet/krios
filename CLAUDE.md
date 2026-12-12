@@ -25,7 +25,7 @@ Dev runs load a recipe viewer (ADR-029): `dev_recipe_viewer` in each mod's `grad
 
 Python 3 goes through **uv** (`uv run <script>`; bare `python` may be 2.7).
 
-The check (ADR-045) is `uv run tools/check.py`, from the repository root: Krios has no root Gradle build, so it is a script. Its file size ratchet holds the source files to 600 lines: `ratchet-baseline.txt` lists the files already above, none of them may grow, and no other file may pass the threshold. It also fails when a listed file shrank and its entry was not lowered: run `uv run tools/check.py --update-baseline`, which lowers and removes entries; never raise or add one by hand. There is no layout formatter (ADR-046, which holds the trial that ruled it out): the check holds white space hygiene only, on the source files outside `templates/`: no trailing white space, no tab in an indentation, a final newline. `uv run tools/check.py --fix-whitespace` repairs what it reports. Static analysis (ADR-047): Error Prone runs in every Java compilation of both mods and fails it on its own error rules and seven named ones, listed in each mod's `buildSrc/src/main/groovy/multiloader-common.gradle`; `ruff check` runs on the Python tools with its default rules (`ruff.toml`). A finding is fixed; a `noqa` stays only where the code means what the rule warns of, with its reason on the line.
+The check (ADR-045) is `uv run tools/check.py`, from the repository root: Krios has no root Gradle build, so it is a script. Its file size ratchet holds the source files to 600 lines: `ratchet-baseline.txt` lists the files already above, none of them may grow, and no other file may pass the threshold. It also fails when a listed file shrank and its entry was not lowered: run `uv run tools/check.py --update-baseline`, which lowers and removes entries; never raise or add one by hand. There is no layout formatter (ADR-046, which holds the trial that ruled it out): the check holds white space hygiene only, on the source files outside `templates/`: no trailing white space, no tab in an indentation, a final newline. `uv run tools/check.py --fix-whitespace` repairs what it reports. Static analysis (ADR-047): Error Prone runs in every Java compilation of the mods and fails it on its own error rules and seven named ones, listed in each mod's `buildSrc/src/main/groovy/multiloader-common.gradle`; `ruff check` runs on the Python tools with its default rules (`ruff.toml`). A finding is fixed; a `noqa` stays only where the code means what the rule warns of, with its reason on the line.
 
 Versioning per ADR-009 (SemVer per mod, tags `industry/v0.1.0`).
 
@@ -45,7 +45,7 @@ Details in `tools/acceptance/README.md`, the reasoning in `docs/analysis/test-au
 
 ```powershell
 uv run tools/check_assets.py                                  # static: registries against resources, the three mods
-.\gradlew.bat :common:test                                    # unit tests of one mod (in mods\core or mods\industry; `build` runs them too)
+.\gradlew.bat :common:test                                    # unit tests of one mod (in mods\core, mods\industry or mods\storage; `build` runs them too)
 uv run tools/acceptance/gametest.py [--core] [--mods storage] # GameTests on both loaders' game test servers (Industry with core; --core: core alone; --mods storage: Storage with core)
 uv run tools/acceptance/server_acceptance.py all --build      # servers over RCON: dev, production jars, core alone, upgrade
 uv run tools/acceptance/server_acceptance.py upgrade          # a world saved by a release, loaded by the built jars
