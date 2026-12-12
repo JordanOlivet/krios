@@ -20,7 +20,8 @@
             "io.lakio.krios.storage.KriosStorage"
         ],
         "fabric-gametest": [
-            "io.lakio.krios.storage.gametest.StorageGameTests"
+            "io.lakio.krios.storage.gametest.StorageGameTests",
+            "io.lakio.krios.storage.gametest.InventoryGameTests"
         ]
     },
     "depends": {

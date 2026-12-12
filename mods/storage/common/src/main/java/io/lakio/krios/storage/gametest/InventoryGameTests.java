@@ -1,0 +1,107 @@
+package io.lakio.krios.storage.gametest;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import io.lakio.krios.core.gametest.CoreGameTests;
+import io.lakio.krios.storage.inventory.ItemInventory;
+import io.lakio.krios.storage.platform.StorageServices;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestGenerator;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
+
+/**
+ * The inventories of the world as each loader's item API shows them to a
+ * piece: the rules every transport rests on, on vanilla blocks.
+ */
+public class InventoryGameTests {
+
+    private static final String BATCH = "krios_storage_inventory";
+    private static final BlockPos BLOCK = new BlockPos(3, 1, 3);
+
+    @GameTestGenerator
+    public List<TestFunction> tests() {
+        return List.of(
+                test("a_chest_lists_takes_and_gives", InventoryGameTests::aChestListsTakesAndGives),
+                test("a_furnace_shows_each_side_its_own_slot", InventoryGameTests::aFurnaceShowsEachSideItsOwnSlot),
+                test("a_double_chest_is_one_inventory_from_either_half",
+                        InventoryGameTests::aDoubleChestIsOneInventoryFromEitherHalf));
+    }
+
+    private static TestFunction test(String name, Consumer<GameTestHelper> body) {
+        return new TestFunction(BATCH, name, CoreGameTests.ARENA, 20, 0L, true, body);
+    }
+
+    static ItemInventory inventory(GameTestHelper helper, BlockPos pos, Direction side) {
+        ItemInventory inventory = StorageServices.INVENTORIES.find(helper.getLevel(), helper.absolutePos(pos), side);
+        helper.assertTrue(inventory != null, "the block at " + pos + " shows no inventory from " + side.getName());
+        return inventory;
+    }
+
+    static int count(ItemInventory inventory, Item item) {
+        int total = 0;
+        for (ItemStack stack : inventory.contents()) {
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    /** A chest takes what fits, lists it, and gives it back; a simulated move changes nothing. */
+    private static void aChestListsTakesAndGives(GameTestHelper helper) {
+        helper.setBlock(BLOCK, Blocks.CHEST);
+        ItemInventory chest = inventory(helper, BLOCK, Direction.UP);
+        ItemStack cobble = new ItemStack(Items.COBBLESTONE);
+        helper.assertTrue(chest.slots() == 27, "a chest shows " + chest.slots() + " slots, not 27");
+        helper.assertTrue(chest.insert(cobble, 70, true) == 70, "a simulated insert of 70 was not accepted whole");
+        helper.assertTrue(chest.contents().isEmpty(), "a simulated insert filled the chest");
+        helper.assertTrue(chest.insert(cobble, 70, false) == 70, "70 cobblestone did not go in");
+        helper.assertTrue(count(chest, Items.COBBLESTONE) == 70, "the chest lists " + count(chest, Items.COBBLESTONE) + ", not 70");
+        helper.assertTrue(chest.extract(cobble, 10, true) == 10, "a simulated extract of 10 gave another count");
+        helper.assertTrue(count(chest, Items.COBBLESTONE) == 70, "a simulated extract emptied the chest");
+        helper.assertTrue(chest.extract(cobble, 10, false) == 10, "10 cobblestone did not come out");
+        helper.assertTrue(count(chest, Items.COBBLESTONE) == 60, "the chest lists " + count(chest, Items.COBBLESTONE) + ", not 60");
+        helper.assertTrue(chest.extract(new ItemStack(Items.DIAMOND), 5, false) == 0, "diamonds came out of a chest that has none");
+        helper.assertTrue(chest.extract(cobble, 500, false) == 60, "asking for more than it holds did not give the rest");
+        helper.succeed();
+    }
+
+    /**
+     * What a hopper reaches is what a piece reaches: a furnace takes its
+     * input from above, its fuel from a side, and no input from below.
+     */
+    private static void aFurnaceShowsEachSideItsOwnSlot(GameTestHelper helper) {
+        helper.setBlock(BLOCK, Blocks.FURNACE);
+        ItemStack ore = new ItemStack(Items.RAW_IRON);
+        ItemStack coal = new ItemStack(Items.COAL);
+        helper.assertTrue(inventory(helper, BLOCK, Direction.NORTH).insert(ore, 8, false) == 0, "raw iron went in as fuel");
+        helper.assertTrue(inventory(helper, BLOCK, Direction.NORTH).insert(coal, 8, false) == 8, "coal did not go in from a side");
+        helper.assertTrue(inventory(helper, BLOCK, Direction.UP).insert(ore, 8, false) == 8, "raw iron did not go in from above");
+        helper.assertTrue(inventory(helper, BLOCK, Direction.DOWN).insert(ore, 8, false) == 0, "an item went in from below");
+        helper.succeed();
+    }
+
+    /** The two halves of a double chest show the same 54 slots. */
+    private static void aDoubleChestIsOneInventoryFromEitherHalf(GameTestHelper helper) {
+        helper.setBlock(BLOCK, Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT));
+        helper.setBlock(BLOCK.east(), Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.RIGHT));
+        ItemInventory left = inventory(helper, BLOCK, Direction.UP);
+        ItemInventory right = inventory(helper, BLOCK.east(), Direction.UP);
+        helper.assertTrue(left.slots() == 54 && right.slots() == 54,
+                "the halves show " + left.slots() + " and " + right.slots() + " slots, not 54 each");
+        left.insert(new ItemStack(Items.REDSTONE), 100, false);
+        helper.assertTrue(count(right, Items.REDSTONE) == 100, "what went in one half is not listed from the other");
+        helper.succeed();
+    }
+}
