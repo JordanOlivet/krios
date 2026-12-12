@@ -17,6 +17,7 @@ public class KriosStorage {
             event.register(io.lakio.krios.storage.gametest.StorageGameTests.class);
             event.register(io.lakio.krios.storage.gametest.InventoryGameTests.class);
             event.register(io.lakio.krios.storage.gametest.TransportGameTests.class);
+            event.register(io.lakio.krios.storage.gametest.PieceMenuGameTests.class);
         });
     }
 }
