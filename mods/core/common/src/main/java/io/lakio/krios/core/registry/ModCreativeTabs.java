@@ -38,6 +38,7 @@ public final class ModCreativeTabs {
                         output.accept(ModBlocks.NEURAL_CASING.get());
                         output.accept(ModBlocks.NEURAL_CONDUIT.get());
                         output.accept(ModBlocks.KOIOS_CORE.get());
+                        output.accept(ModBlocks.FLUX_RESONATOR.get());
                         output.accept(ModItems.CALIBRATOR.get());
                         output.accept(ModItems.COMPUTE_CHIP.get());
                     })

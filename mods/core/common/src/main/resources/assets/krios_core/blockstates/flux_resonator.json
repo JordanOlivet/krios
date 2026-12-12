@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "krios_core:block/flux_resonator"
+    }
+  }
+}

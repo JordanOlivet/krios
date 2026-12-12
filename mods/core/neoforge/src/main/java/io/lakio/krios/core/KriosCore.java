@@ -22,6 +22,11 @@ public class KriosCore {
         // Commands ride the game bus, not the mod bus.
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
                 KoiosCommand.register(event.getDispatcher()));
+        // ADR-053: the Flux Resonator lets other mods' FE in, from any face.
+        eventBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) ->
+                event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                        io.lakio.krios.core.registry.ModBlockEntities.FLUX_RESONATOR.get(),
+                        (resonator, side) -> new io.lakio.krios.core.energy.FluxResonatorEnergyStorage(resonator)));
         // ADR-027: the device scheduler rides the level tick, for every Krios mod.
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
@@ -33,6 +38,8 @@ public class KriosCore {
         eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) -> {
             event.register(io.lakio.krios.core.gametest.CoreGameTests.class);
             event.register(io.lakio.krios.core.gametest.ConduitPieceGameTests.class);
+            event.register(io.lakio.krios.core.gametest.CoreEnergyGameTests.class);
+            event.register(io.lakio.krios.core.gametest.FluxResonatorFeGameTests.class);
         });
     }
 }

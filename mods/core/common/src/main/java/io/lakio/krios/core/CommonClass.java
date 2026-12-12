@@ -32,6 +32,7 @@ public class CommonClass {
         CodexEntries.register(20, prefix + "diversity", 1, false);
         CodexEntries.register(800, prefix + "network", 1, true);
         CodexEntries.register(810, prefix + "conduit", 1, false);
+        CodexEntries.register(815, prefix + "energy", 1, false);
         CodexEntries.register(820, prefix + "calibrator", 1, false);
         CodexEntries.register(830, prefix + "critical", 4, false);
     }

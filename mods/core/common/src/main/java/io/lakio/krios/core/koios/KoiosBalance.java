@@ -43,6 +43,21 @@ public final class KoiosBalance {
             12_000, 20_000, 30_000, 42_000};
 
     /**
+     * The core's miniature generator (ADR-053), in E per tick: it powers
+     * the core and a small base's logistics, and is small against a real
+     * generator. A starting number, to tune in play.
+     */
+    public static final int GENERATOR_RATE_PER_TICK = 4;
+    /** The generator's reserve, in E: what it makes in 1000 ticks. */
+    public static final int GENERATOR_RESERVE = 4000;
+    /**
+     * The Flux Resonator's reserve, in E (ADR-053): what waits when the
+     * machines have no room, and the most one push of a cable can bring.
+     * Small on purpose: batteries are Industry's.
+     */
+    public static final int FLUX_RESONATOR_RESERVE = 10_000;
+
+    /**
      * Search radius of the /koios admin command (nearest active core). XP
      * reporting itself goes through the network graph, not a radius.
      */

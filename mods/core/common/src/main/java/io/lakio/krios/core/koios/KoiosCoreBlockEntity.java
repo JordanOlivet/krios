@@ -1,5 +1,8 @@
 package io.lakio.krios.core.koios;
 
+import io.lakio.krios.core.energy.EnergyStats;
+import io.lakio.krios.core.energy.PassiveGenerator;
+import io.lakio.krios.core.network.EnergyPort;
 import io.lakio.krios.core.network.Network;
 import io.lakio.krios.core.network.NetworkManager;
 import io.lakio.krios.core.network.NetworkNode;
@@ -29,7 +32,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, NetworkNode {
+public class KoiosCoreBlockEntity extends BlockEntity
+        implements MenuProvider, NetworkNode, EnergyPort, EnergyStats {
 
     // Block events driving the client-side head animations (vanilla blockEvent
     // channel — no custom packets, no per-tick sync).
@@ -60,6 +64,9 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
      */
     private boolean networkFault;
 
+    /** The miniature generator (ADR-053): its reserve refills with the game time, read when drawn from. */
+    private final PassiveGenerator generator = new PassiveGenerator(
+            KoiosBalance.GENERATOR_RATE_PER_TICK, KoiosBalance.GENERATOR_RESERVE);
     /** Client-side animation clocks, set by triggerEvent. */
     private final KoiosHeadClock headClock = new KoiosHeadClock();
     /** Diversity received via update tag (client); -1 = compute locally. */
@@ -120,6 +127,8 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
     public void setLevel(Level level) {
         super.setLevel(level);
         if (!level.isClientSide) {
+            // Starts the generator's clock: without a first read, a core nothing draws from would make nothing.
+            generator.stored(level.getGameTime());
             NetworkManager.addNode(this);
         }
     }
@@ -163,6 +172,62 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
 
     public boolean isNetworkFault() {
         return networkFault;
+    }
+
+    // --- Miniature generator: a port of the network's pool (ADR-053) ---
+
+    @Override
+    public int extractNetworkEnergy(int max) {
+        if (level == null) {
+            return 0;
+        }
+        int taken = generator.extract(max, level.getGameTime());
+        if (taken > 0) {
+            // Not setChanged: a working network draws every tick, and its comparator scan serves nothing here.
+            NetworkManager.markUnsaved(level, worldPosition);
+        }
+        return taken;
+    }
+
+    @Override
+    public int storedNetworkEnergy() {
+        return level == null ? 0 : generator.stored(level.getGameTime());
+    }
+
+    @Override
+    public int networkEnergyCapacity() {
+        return generator.capacity();
+    }
+
+    @Override
+    public int energyDrawPerTick() {
+        return 0;
+    }
+
+    /** What the generator makes while its reserve has room. */
+    @Override
+    public int energySupplyPerTick() {
+        return storedNetworkEnergy() < generator.capacity() ? generator.ratePerTick() : 0;
+    }
+
+    @Override
+    public int energyConsumedPerTick() {
+        return 0;
+    }
+
+    @Override
+    public boolean energyStarved() {
+        return false;
+    }
+
+    @Override
+    public int energyStored() {
+        return storedNetworkEnergy();
+    }
+
+    @Override
+    public int energyCapacity() {
+        return generator.capacity();
     }
 
     // --- Learning ---
@@ -420,6 +485,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         tag.putInt("DataXp", xp);
         tag.putInt("Tier", tier);
         tag.putInt("CodexSeen", codexSeen);
+        generator.save(tag);
         if (screenSide != null) {
             tag.putInt("ScreenSide", screenSide.get3DDataValue());
         }
@@ -438,6 +504,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
                 tag.contains("Tier") ? tag.getInt("Tier") : 1));
         xp = Math.min(KoiosBalance.xpCap(tier), tag.getInt("DataXp"));
         codexSeen = tag.getInt("CodexSeen");
+        generator.load(tag);
         screenSide = tag.contains("ScreenSide") ? Direction.from3DDataValue(tag.getInt("ScreenSide")) : null;
         if (tag.contains("Div")) {
             clientDiversity = tag.getInt("Div");

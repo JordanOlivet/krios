@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import io.lakio.krios.core.Constants;
 import io.lakio.krios.core.cable.MountedConduitBlock;
 import io.lakio.krios.core.cable.NeuralConduitBlock;
+import io.lakio.krios.core.energy.FluxResonatorBlock;
 import io.lakio.krios.core.koios.KoiosCoreBlock;
 import io.lakio.krios.core.koios.NeuralCasingBlock;
 import io.lakio.krios.core.platform.Services;
@@ -88,6 +89,13 @@ public final class ModBlocks {
                     .strength(0.8F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
+
+    public static final Supplier<Block> FLUX_RESONATOR = registerWithItem("flux_resonator",
+            () -> new FluxResonatorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.METAL)));
 
     /** A conduit carrying pieces (ADR-055): no item, the player sets pieces on a Neural Conduit. */
     public static final Supplier<Block> MOUNTED_CONDUIT = Services.REGISTRAR.register(BuiltInRegistries.BLOCK,
