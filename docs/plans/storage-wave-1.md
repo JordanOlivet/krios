@@ -18,12 +18,12 @@ Merged on 2026-12-12 (pull request 35, ADR-055).
 
 ## P2 — Core: energy (ADR-053)
 
-In progress on the branch `feat/core-energy`.
+Done on the branch `feat/core-energy` (ADR-056).
 
-- [~] P2.1 Extraction from `KoiosCoreBlockEntity` (643 lines, in the ratchet baseline), with no change of behaviour, before the generator goes in. (remains: the extraction itself, on the branch)
-- [ ] P2.2 The core's miniature generator: the KOIOS core becomes an energy port with a reserve that refills from the game time when it is read, so the core still never ticks and costs nothing idle (ADR-027). Starting numbers in `KoiosBalance`, tuned in play.
-- [ ] P2.3 The Flux Resonator, `krios_core:flux_resonator`: it receives FE on NeoForge and TRE on Fabric (Core's Fabric build gains Team Reborn Energy, jar-in-jar, as Industry's has) and pours it into the network's pool through a small reserve. The conversion rate is a server setting of `KriosConfig`, one for one by default.
-- [ ] P2.4 Recipe, draft textures for the new files only (never overwrite a texture), names in English and French, a Codex entry.
+- [x] P2.1 Extraction from `KoiosCoreBlockEntity` (643 lines, in the ratchet baseline), with no change of behaviour, before the generator goes in. (done: 513 lines after two extractions, out of the baseline; 580 with the generator)
+- [x] P2.2 The core's miniature generator: the KOIOS core becomes an energy port with a reserve that refills from the game time when it is read, so the core still never ticks and costs nothing idle (ADR-027). Starting numbers in `KoiosBalance`, tuned in play.
+- [x] P2.3 The Flux Resonator, `krios_core:flux_resonator`: it receives FE on NeoForge and TRE on Fabric (Core's Fabric build gains Team Reborn Energy, jar-in-jar, as Industry's has) and pours it into the network's pool through a small reserve. The conversion rate is a server setting of `KriosConfig`, one for one by default.
+- [x] P2.4 Recipe, draft textures for the new files only (never overwrite a texture), names in English and French, a Codex entry.
 
 ## P3 — Bootstrap of `mods/storage`
 

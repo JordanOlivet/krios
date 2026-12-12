@@ -116,6 +116,7 @@ ADR-053.
 - **The KOIOS core has a miniature generator.** It powers the core itself, and serves in an emergency: a small base runs on it, a larger one needs real generation. With it, Storage works with Core alone.
 - **Core gains the Flux Resonator**, an energy inlet block: it receives the energy of other mods (FE on NeoForge, TRE on Fabric) and pours it into the network's pool, for everything on the network, with no cap. It keeps a small reserve and is no battery: batteries stay Industry's.
 - **The conversion rate is a server setting** of Core, one for one by default.
+- **As built** (ADR-056, 2026-12-12): the generator makes 4 E per tick into a reserve of 4000 E; the Flux Resonator's reserve is 10 000 E; the setting is `energy_conversion`, from 0 (inlet closed) to 10. Starting numbers, tuned in play.
 - Accepted cost: in a modpack, a generator of another mod can replace Industry's reactors. The conversion rate is what a pack maker has to correct it.
 
 ## Diagnosis
