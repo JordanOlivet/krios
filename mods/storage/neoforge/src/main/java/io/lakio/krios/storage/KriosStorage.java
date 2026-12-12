@@ -16,6 +16,7 @@ public class KriosStorage {
         eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) -> {
             event.register(io.lakio.krios.storage.gametest.StorageGameTests.class);
             event.register(io.lakio.krios.storage.gametest.InventoryGameTests.class);
+            event.register(io.lakio.krios.storage.gametest.TransportGameTests.class);
         });
     }
 }
