@@ -164,3 +164,13 @@ Not verified:
 
 - A dev client of `mods/storage` (`tools\run-client.bat neoforge storage`): the server side of both loaders only.
 - The server and client acceptance tools do not know Storage yet: they come with its content (P4, P5) and before the release (R1), as does its release workflow.
+
+Review (an agent without the conversation, on the diff and the rules; its first run was cut by a usage limit and resumed). No blocking bug. It checked the group ids and capabilities against what Industry publishes, the three values of `dev_industry`, the mod metadata, the line endings, the wrapper and the workflow's inputs.
+
+- Fixed: `check_assets.py` read a missing registry class or lang file as empty, for every mod, where it used to stop: a renamed `ModBlocks.java` would have passed with "0 blocks". A missing file is now a finding, except for a mod with no `registry` folder yet, for the mods named as having no block (`BLOCKLESS`, Storage), and for a lang file or a pickaxe tag of a mod with nothing to name or to mine. Seen on a planted absence (Core's `ModBlocks.java` renamed for one run).
+- Fixed: `gametest.py` started the Gradle wrapper directly outside Windows, and `mods/core/gradlew` has no executable bit: `--mods core` would have raised there. It goes through `sh`, as `check.py` does. Not run on Linux here: CI runs it.
+- Fixed: "both mods" in `industry.yml`'s comment, twice in `CLAUDE.md` and once in `docs/analysis/test-automation.md`; a dead default in `settings.gradle`; a JEI option copied from Industry that Storage has no use for.
+- Left: the same words in the project skill `minecraft-machine-addition` (the user has local changes in that file) and in the `README.md`, which lists the released mods.
+- Left: Industry's leftovers that the shared build conventions carry (the Loom mixin block, the Sponge repository): the three mods keep the same `buildSrc`.
+- Left, known: a pull request that touches `tools/**` or `mods/core/**` runs the check in Industry's CI and in Storage's; no CI runs a Storage dev run with Industry loaded (`dev_industry=true`), which is checked by hand.
+- For the next steps: `krios_core_version` in `mods/storage` goes to 0.4.0 with Core's own bump (added to R1); Storage has no client entry point yet (P4's screens bring it).
