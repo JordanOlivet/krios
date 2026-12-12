@@ -27,13 +27,13 @@ Merged on 2026-12-12 (pull request 36, ADR-056).
 
 ## P3 — Bootstrap of `mods/storage`
 
-In progress on the branch `feat/storage-bootstrap`.
+Done on the branch `feat/storage-bootstrap`.
 
-- [~] P3.1 A copy of `templates/multiloader` (the template stays untouched), mod id `krios_storage`, package `io.lakio.krios.storage`, Gradle composite build on `../core`, Error Prone as in the other mods. (remains: all of it, on the branch)
-- [ ] P3.2 The dev runs load Industry at runtime only, with no dependency in code (the user, 2026-12-06): Storage's code and game tests use vanilla blocks.
-- [ ] P3.3 CI: a thin caller `.github/workflows/storage.yml`, with the storage rules of the other callers (ADR-036, CLAUDE.md).
-- [ ] P3.4 The tools learn the third mod: `tools/check.py` (its unit tests), `tools/check_assets.py` (its registries), `tools/acceptance/gametest.py` (its game tests).
-- [ ] P3.5 The icon in the jar (`docs/art/icons/krios_storage-draft-32.png`).
+- [x] P3.1 A copy of `templates/multiloader` (the template stays untouched), mod id `krios_storage`, package `io.lakio.krios.storage`, Gradle composite build on `../core`, Error Prone as in the other mods. (done from `mods/industry`'s build files, which are the template as Krios adapted it: the wrapper is the template's, unchanged)
+- [x] P3.2 The dev runs load Industry at runtime only, with no dependency in code (the user, 2026-12-06): Storage's code and game tests use vanilla blocks.
+- [x] P3.3 CI: a thin caller `.github/workflows/storage.yml`, with the storage rules of the other callers (ADR-036, CLAUDE.md).
+- [x] P3.4 The tools learn the third mod: `tools/check.py` (its unit tests), `tools/check_assets.py` (its registries), `tools/acceptance/gametest.py` (its game tests).
+- [x] P3.5 The icon in the jar (`docs/art/icons/krios_storage-draft-32.png`).
 
 ## P4 — Storage: transport
 

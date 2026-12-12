@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Monorepo for **Krios**, an ecosystem of original Minecraft mods (MC 1.21.1, Java 21, NeoForge + Fabric via the MultiLoader pattern — no Forge, no Architectury). Two mods so far: `mods/core` (Krios: Core, the spine every Krios mod requires — ADR-018/028) and `mods/industry` (Krios: Industry, the machines). Each mod is a standalone Gradle build; there is no root build. Industry includes `../core` as a composite build, so building or running Industry builds and loads core too. License: LGPL-3.0-or-later, code and assets (ADR-011).
+Monorepo for **Krios**, an ecosystem of original Minecraft mods (MC 1.21.1, Java 21, NeoForge + Fabric via the MultiLoader pattern — no Forge, no Architectury). Three mods so far: `mods/core` (Krios: Core, the spine every Krios mod requires — ADR-018/028), `mods/industry` (Krios: Industry, the machines) and `mods/storage` (Krios: Storage & Logistics, a skeleton until its first pieces land: `docs/plans/storage-wave-1.md`). Each mod is a standalone Gradle build; there is no root build. Industry and Storage include `../core` as a composite build, so building or running one builds and loads core too. Storage depends on core alone; its dev runs also load Industry beside it, through a second composite build and never as a dependency (`dev_industry` in its `gradle.properties`, `-Pdev_industry=false` to leave it out, which the check, the game tests and CI do). License: LGPL-3.0-or-later, code and assets (ADR-011).
 
 Read first, in order: `docs/STATUS.md` (where the project stands), `docs/ROADMAP.md` (all the planned work, in order), `docs/adr/README.md` (the index of the ADRs — binding; open the ones the work touches), `docs/mods/01-industry-design.md` (gameplay design), `docs/VISION.md`.
 
@@ -13,7 +13,7 @@ Read first, in order: `docs/STATUS.md` (where the project stands), `docs/ROADMAP
 All Gradle work happens inside a mod directory (`mods/industry` for day-to-day work: its dev runs load core as well; `mods/core` to build or run core alone):
 
 ```powershell
-uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, white space, roadmap, Python analysis, both mods' Java analysis and unit tests (before each commit; CI runs it)
+uv run tools/check.py                    # from repo root, the check: assets, file size ratchet, ADR numbers, white space, roadmap, Python analysis, the three mods' Java analysis and unit tests (before each commit; CI runs it)
 cd mods\industry
 .\gradlew.bat build --no-daemon          # builds common + fabric + neoforge jars
 .\gradlew.bat neoforge:runServer         # dev server (run dir: neoforge\run, eula.txt required)
@@ -35,18 +35,18 @@ CI: thin callers in `.github/workflows/` delegating to reusable workflows in `Jo
 
 | Level | Command | Runs in CI |
 |-------|---------|------------|
-| unit | `.\gradlew.bat :common:test` in `mods\core` or `mods\industry` (JUnit 5, ADR-034; `build` runs them too) | yes |
-| integration | `uv run tools/acceptance/gametest.py [--core]`: GameTests on both loaders' game test servers (ADR-035) | yes, after Industry's build (ADR-036) |
+| unit | `.\gradlew.bat :common:test` in `mods\core`, `mods\industry` or `mods\storage` (JUnit 5, ADR-034; `build` runs them too) | yes |
+| integration | `uv run tools/acceptance/gametest.py [--core] [--mods storage]`: GameTests on both loaders' game test servers (ADR-035) | yes, after Industry's build (ADR-036), and after Storage's for its own |
 | end-to-end | `uv run tools/acceptance/server_acceptance.py all --build` (servers over RCON) and `uv run tools/acceptance/client_acceptance.py` (clients under Rehearsal) | no: they stay local, the client needs a window |
 
-Beside them, a static check: `uv run tools/check_assets.py` (registries against resources, both mods), run in CI.
+Beside them, a static check: `uv run tools/check_assets.py` (registries against resources, the three mods), run in CI.
 
 Details in `tools/acceptance/README.md`, the reasoning in `docs/analysis/test-automation.md` (ADR-030):
 
 ```powershell
-uv run tools/check_assets.py                                  # static: registries against resources, both mods
+uv run tools/check_assets.py                                  # static: registries against resources, the three mods
 .\gradlew.bat :common:test                                    # unit tests of one mod (in mods\core or mods\industry; `build` runs them too)
-uv run tools/acceptance/gametest.py [--core]                  # GameTests on both loaders' game test servers (Industry with core; --core: core alone)
+uv run tools/acceptance/gametest.py [--core] [--mods storage] # GameTests on both loaders' game test servers (Industry with core; --core: core alone; --mods storage: Storage with core)
 uv run tools/acceptance/server_acceptance.py all --build      # servers over RCON: dev, production jars, core alone, upgrade
 uv run tools/acceptance/server_acceptance.py upgrade          # a world saved by a release, loaded by the built jars
 uv run tools/acceptance/client_acceptance.py                  # clients under Rehearsal: screens, world, JEI, EMI
@@ -59,7 +59,7 @@ uv run tools/acceptance/client_acceptance.py neoforge --prod --server local   # 
 - **Terminals in scenarios**: a scenario reads a terminal as data and presses its controls by name (`state`, `krios set panel.faces on`, `#expect state krios.voice …`, ADR-033): every terminal says what it shows in `KriosTerminalScreen.readout()` and names its controls in `controls()`, so a new screen or a new control overrides those two and its scenario step never clicks one of our terminals at a pixel. Add a check or a scenario step with the feature it covers.
 - **Unit tests** (JUnit 5, ADR-034) live in each mod's `common/src/test` and cover the logic that needs no world: `KoiosBalance`, the diversity window, `FaceConfig`, `EnergyBuffer`, `MachineTiers`, Industry's unlock levels against core's ladder; `gradlew build` runs them, so CI does.
 - **GameTests**: a rule that needs registries or a world is a GameTest (ADR-035): a `@GameTestGenerator` class in each mod's `common/.../gametest` (plain vanilla, one rule per `TestFunction`, all in core's empty arena `krios_core:gametest/empty`), registered by NeoForge's `RegisterGameTestsEvent` and Fabric's `fabric-gametest` entrypoint, run by `runGameTestServer` / `runGametest`. A new machine rule gets its GameTest, and every new test is proven able to fail (a planted bug, then the file restored).
-- **CI**: Industry's CI runs the check (`check.py`, which runs `check_assets.py`) and `gametest.py` after its build (ADR-036, ADR-045), so both mods' asset checks and game tests gate every pull request that touches a mod; the server and client acceptance tools stay local; a manual client play test remains the first look at anything new.
+- **CI**: Industry's CI runs the check (`check.py`, which runs `check_assets.py`) and `gametest.py` after its build (ADR-036, ADR-045), and Storage's CI the check and `gametest.py --mods storage` after its own, so the mods' asset checks and game tests gate every pull request that touches a mod; the server and client acceptance tools stay local; a manual client play test remains the first look at anything new.
 
 ## Hot paths
 
@@ -67,7 +67,7 @@ None declared: no benchmark or measurement protocol exists yet (the user, 2026-1
 
 ## Architecture
 
-The two mods, `mods/core` and `mods/industry`.
+The mods with content, `mods/core` and `mods/industry`; `mods/storage` has the same layout and, so far, a bootstrap class, an entry point per loader and one game test.
 
 MultiLoader layout: `common/` (99% of the code, compiled against pure vanilla via NeoForm), `neoforge/` and `fabric/` (thin platform layers). Common cannot touch loader APIs; the bridge is **Java ServiceLoader** services declared in `platform/services/` and implemented per loader (`META-INF/services` files in each loader's resources — file *name* must be the fully qualified interface name).
 
