@@ -173,11 +173,11 @@ The first pass of delivery is cases 1 to 9, 11, 12, 14, 19, 20 and 21, in three 
 
 ## How it works underneath
 
-Not asked of the user; each line is an assumption the plan confirms or corrects.
+Not asked of the user; each line is an assumption the plan confirms or corrects. *As built in the first wave (ADR-057)*: the lines below held, but for the cost of an idle Quantum Transceiver, revised in its line. An item costs 1 E before the server's `energy_cost`; the double chest is told by its position; Storage's adapter is `ItemInventory`.
 
 - The item engine lives in `krios_storage`. Core receives the piece mechanism, the Flux Resonator, the core's generator and the conversion setting, and nothing about items.
 - A piece's configuration is saved with the conduit that carries it.
-- A Quantum Transceiver works on a cadence through the device scheduler (ADR-027), never every tick, and an idle one costs nothing.
+- A Quantum Transceiver works on a cadence through the device scheduler (ADR-027), never every tick, ~~and an idle one costs nothing~~. *Revised 2026-12-12 (ADR-057)*: a visit every 10 ticks while it moves items; one that finds nothing to move looks again every 40 ticks, since no loader tells a piece that a chest of any mod changed; one switched off costs nothing.
 - The network reads the chests when it needs them, with no cache: a chest changes without notice. An open Storage Console refreshes on a cadence.
 - A double chest reached by two Storage Indexers is counted once.
 - A storage in a chunk that is not loaded is out of the network: the graph walk stops at positions that are not loaded, and a device runs only while its chunk ticks.

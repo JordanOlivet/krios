@@ -174,3 +174,47 @@ Review (an agent without the conversation, on the diff and the rules; its first 
 - Left: Industry's leftovers that the shared build conventions carry (the Loom mixin block, the Sponge repository): the three mods keep the same `buildSrc`.
 - Left, known: a pull request that touches `tools/**` or `mods/core/**` runs the check in Industry's CI and in Storage's; no CI runs a Storage dev run with Industry loaded (`dev_industry=true`), which is checked by hand.
 - For the next steps: `krios_core_version` in `mods/storage` goes to 0.4.0 with Core's own bump (added to R1); Storage has no client entry point yet (P4's screens bring it).
+
+## P4 — Storage: transport (2026-12-12)
+
+P3 was merged on 2026-12-12 (pull request 37), by the user. Branch `feat/storage-transport`; how transport is built is ADR-057.
+
+Done:
+
+- The pure rules (`logic/`): `Filter` (lines read by kind or as identical), `StorageOrder` (storing, drawing, what a storage accepts), `TransferBudget` (a visit's items from a rate, the items an energy pays). `StorageBalance` has the numbers.
+- `ItemInventory` and its platform service: NeoForge's item handler, Fabric's Transfer API.
+- Core's piece contract gained what the pieces needed (ADR-057 amends ADR-055): `PieceContext.drawEnergy`, `ConduitPiece.statusLine`, and a network's snapshot renewed when a piece is set or taken off.
+- `NetworkStorage`, the Storage Indexer and the Quantum Transceiver; two items, their models, draft textures (new files), placeholder recipes, a creative tab, names in English and French, a Codex entry.
+- The two screens and their menus, after the mockups; the Calibrator's hint shows a piece's status line.
+- A client scenario for the screens (`tools/acceptance/storage/pieces.cmd`).
+
+Found:
+
+- The game's item stack cannot be built in a unit test (its registries are not there): the rules know an item through `ItemTraits`, and the tests use a plain value.
+- A network's snapshot did not change when a second piece went on a conduit already mounted: the storage's list of Indexers would have been stale. Core renews the snapshot.
+- One E an item, scaled by a server's `energy_cost` below one, rounded to zero: the cost is counted in thousandths of E.
+- A vanilla furnace lets its input slot be taken out from above (only a hopper's direction hides it): an assertion that expected the contrary was wrong and was removed.
+- A real network always has the core's generator behind it, so "no energy" cannot be set up in a world: the tests that need it, or that count a rate, visit a Quantum Transceiver by hand with a context that gives the energy they decide.
+- `an_output_draws_what_its_filter_names` passed as soon as the coal was there, before the cobblestone could follow: with the filter ignored it still passed. It now checks after a fixed time, and was seen failing on that bug.
+- An idle Quantum Transceiver is not free: it looks again every 40 ticks. The design's line said it cost nothing; it is revised there.
+- The client tool names `mods/industry` in a constant and its file is in the ratchet baseline: the scenario was run through a launcher of the session's, which sets that constant to `mods/storage`. Giving the tool a mod is P5.3.
+- The scenario's first run failed on the scenario itself: a click needs the virtual cursor placed first (`cursor slot`), and the aim at the piece was computed from the wrong height (the player stands on the floor, not at the conduits' height).
+
+Tried and ruled out:
+
+- Listing each storage's content to know whether it already holds an item: a simulated extract of one answers the same without building a list.
+- A status sent to the players near at every visit: it is sent when it changes, which a piece that works steadily never does.
+
+Verified:
+
+- Unit tests (`gradlew :common:test -Pdev_industry=false` in `mods/storage`): 17, each seen failing in three rounds of planted bugs.
+- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 45 on NeoForge and 46 on Fabric, Core's 24 and 25 among them (two new in Core: the snapshot renewed, the energy drawn). Storage's own are 21: one of the bootstrap, three of the inventories, ten of transport, seven of the menus. Each was seen failing on a planted bug, on both loaders (Core's two on NeoForge).
+- Clients: the scenario on the NeoForge and the Fabric dev clients of `mods/storage`: 95 commands, 18 expectations, none failed, no error in the log. Screenshots read on both: the pieces drawn on their conduit under the chests, the Transceiver's screen as an input and as an output with and without a filter and switched off, the Indexer's screen with the slot and the kind the input filled, the Calibrator's hint on the piece with its status and its two actions.
+
+Not verified:
+
+- The mark of an identical line on screen: the scenario language has no right click. The menu's game test covers the switch; how the mark reads at the real size is to judge in play (the design says so).
+- Another mod's inventory or pipe (a drawer, a pipe pushing into a served block): vanilla blocks only.
+- Krios machines with a piece (cases 19 and 20): the play test with Industry, before the release (R1).
+- The cost of a visit on a large storage: not measured. A visit lists the served inventory, and an output lists the storage.
+
