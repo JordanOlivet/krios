@@ -116,7 +116,7 @@ ADR-053.
 - **The KOIOS core has a miniature generator.** It powers the core itself, and serves in an emergency: a small base runs on it, a larger one needs real generation. With it, Storage works with Core alone.
 - **Core gains the Flux Resonator**, an energy inlet block: it receives the energy of other mods (FE on NeoForge, TRE on Fabric) and pours it into the network's pool, for everything on the network, with no cap. It keeps a small reserve and is no battery: batteries stay Industry's.
 - **The conversion rate is a server setting** of Core, one for one by default.
-- **As built** (ADR-056, 2026-12-12): the generator makes 4 E per tick into a reserve of 4000 E; the Flux Resonator's reserve is 10 000 E; the setting is `energy_conversion`, from 0 (inlet closed) to 10. Starting numbers, tuned in play.
+- **As built** (ADR-056, 2026-12-12): the generator makes 4 E per tick into a reserve of 4000 E; the Flux Resonator's reserve is 10 000 E; the setting is `energy_conversion`, from 0 (inlet closed) to 1, capped there by the user on 2026-12-12 so that no loop through another mod's cable multiplies energy. Starting numbers, tuned in play.
 - Accepted cost: in a modpack, a generator of another mod can replace Industry's reactors. The conversion rate is what a pack maker has to correct it.
 
 ## Diagnosis
@@ -199,7 +199,7 @@ The naming pass of 2026-12-06, with the user (ADR-054).
 
 ## Open
 
-- The French names of the Storage Indexer, the Storage Console and the Flux Resonator are Claude's proposals: to confirm with the user.
+- The French names of the Storage Indexer, the Storage Console ~~and the Flux Resonator~~ are Claude's proposals: to confirm with the user. *Revised 2026-12-12*: the user validated "Résonateur de flux" ("On le valide").
 - The numbers: the energy cost per item, the output and the reserve of the core's generator, the reserve of the Flux Resonator, the cadence of a Quantum Transceiver.
 - The recipes of the pieces and of the Flux Resonator.
 - The shape of the piece contract in Core, settled against the code of its first consumer (the plan of R-8.2).
