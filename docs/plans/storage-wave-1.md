@@ -18,7 +18,7 @@ Merged on 2026-12-12 (pull request 35, ADR-055).
 
 ## P2 — Core: energy (ADR-053)
 
-Done on the branch `feat/core-energy` (ADR-056).
+Merged on 2026-12-12 (pull request 36, ADR-056).
 
 - [x] P2.1 Extraction from `KoiosCoreBlockEntity` (643 lines, in the ratchet baseline), with no change of behaviour, before the generator goes in. (done: 513 lines after two extractions, out of the baseline; 580 with the generator)
 - [x] P2.2 The core's miniature generator: the KOIOS core becomes an energy port with a reserve that refills from the game time when it is read, so the core still never ticks and costs nothing idle (ADR-027). Starting numbers in `KoiosBalance`, tuned in play.
@@ -27,7 +27,9 @@ Done on the branch `feat/core-energy` (ADR-056).
 
 ## P3 — Bootstrap of `mods/storage`
 
-- [ ] P3.1 A copy of `templates/multiloader` (the template stays untouched), mod id `krios_storage`, package `io.lakio.krios.storage`, Gradle composite build on `../core`, Error Prone as in the other mods.
+In progress on the branch `feat/storage-bootstrap`.
+
+- [~] P3.1 A copy of `templates/multiloader` (the template stays untouched), mod id `krios_storage`, package `io.lakio.krios.storage`, Gradle composite build on `../core`, Error Prone as in the other mods. (remains: all of it, on the branch)
 - [ ] P3.2 The dev runs load Industry at runtime only, with no dependency in code (the user, 2026-12-06): Storage's code and game tests use vanilla blocks.
 - [ ] P3.3 CI: a thin caller `.github/workflows/storage.yml`, with the storage rules of the other callers (ADR-036, CLAUDE.md).
 - [ ] P3.4 The tools learn the third mod: `tools/check.py` (its unit tests), `tools/check_assets.py` (its registries), `tools/acceptance/gametest.py` (its game tests).
