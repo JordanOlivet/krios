@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import io.lakio.krios.core.Constants;
 import io.lakio.krios.core.cable.MountedConduitBlockEntity;
+import io.lakio.krios.core.energy.FluxResonatorBlockEntity;
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.core.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,9 @@ public final class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<MountedConduitBlockEntity>> MOUNTED_CONDUIT = register("mounted_conduit",
             () -> Services.REGISTRAR.createBlockEntityType(MountedConduitBlockEntity::new, ModBlocks.MOUNTED_CONDUIT.get()));
+
+    public static final Supplier<BlockEntityType<FluxResonatorBlockEntity>> FLUX_RESONATOR = register("flux_resonator",
+            () -> Services.REGISTRAR.createBlockEntityType(FluxResonatorBlockEntity::new, ModBlocks.FLUX_RESONATOR.get()));
 
     private ModBlockEntities() {
     }

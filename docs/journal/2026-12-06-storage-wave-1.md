@@ -69,3 +69,66 @@ Review (an agent without the conversation, on the diff and the rules):
 - Fixed with no test that reaches it: the client took an empty-hand click on any piece, even one with no screen (the piece is now asked on both sides); the inert piece's warning was logged at each copy a client received (now the server's, at load); two arrays were copied per frame and per shape lookup.
 - Decided: a conduit placed later against a piece joins the network, as the graph joins by contact, and now draws its arm toward the piece; the piece then serves a conduit, which holds nothing (ADR-055). The first version drew no arm, which hid a link the graph made.
 - Left: `PieceContext.servedPos`, `network` and `alert` have no caller in Core: the contract is shaped for Storage's pieces (ADR-013), whose code calls them in P4. A world test of an inert piece saved and reloaded: the unit tests cover the saved form, and a GameTest cannot unload a mod.
+
+## P2 — Core's energy (2026-12-12)
+
+P1 was merged on 2026-12-12 (pull request 35), after the user's play test and on his word ("dès que la CI est verte, merge et puis continue sur P2"). Branch `feat/core-energy`; how the generator and the Flux Resonator work is ADR-056.
+
+Done:
+
+- Two extractions from `KoiosCoreBlockEntity`, with no change of behaviour: `KoiosShell` and `KoiosHeadClock` (643 to 539 lines), then `KoiosEnergyHealth` (513). The file left the ratchet baseline and is at 580 lines with the generator.
+- The core's miniature generator: `PassiveGenerator`, a reserve settled from the game time when read; the core is an `EnergyPort` and shows in the diagnostic (`EnergyStats`). 4 E per tick, 4000 E, in `KoiosBalance`.
+- The Flux Resonator, `krios_core:flux_resonator`: block, block entity, the FE view (NeoForge) and the Team Reborn Energy view (Fabric), `energy_conversion` in `KriosConfig`, `FluxIntake` (the conversion and its carried fraction), `TickRate` (the measured inflow of the diagnostic). Core's Fabric build ships Team Reborn Energy jar-in-jar.
+- Recipe (four copper ingots, four redstone dusts, a Neural Casing: a placeholder), a draft texture as a new file, names in English and French ("Résonateur de flux", a proposal the user has to confirm, ADR-054), a Codex entry on energy.
+- The client scenarios follow: the Codex's list of entries (`screens.cmd`), the resonator aimed at with the Calibrator (`world.cmd`).
+
+Found:
+
+- With the generator's port and stats the block entity went back over the threshold (604 lines): hence the second extraction, made before the generator, in its own commit.
+- A core that just formed has an empty reserve: counted in the energy health KOIOS shows, it read as a network short of energy, on a value the client refreshes only on an event. The core's own reserve is left out of that reading.
+- A reserve nothing reads would never start its clock: the core reads it once when it enters its level.
+- A resonator whose reserve filled while the machines had no room would have refused for ever, since it poured only when it accepted: it offers its reserve again before each push.
+- Team Reborn Energy moves inside transactions, and a pour into the network cannot be rolled back: the units accepted wait in the view until the commit.
+- Error Prone refuses the overflow planted for a test (`IntLongMath`): that bug cannot be written, and the test that covers large offers was seen failing another way.
+- The third round of planted bugs listed the second round's failures: the build had failed before the tests ran and the old reports were still there. The script now deletes the reports before each run.
+- None of Industry's game tests relied on a network without energy: the core's free energy broke none.
+
+Tried and ruled out:
+
+- A reserve that is not saved, empty at each load: simpler, but a base on the core alone would start every session with nothing.
+- The core's reserve counted in the health reading, as any buffer: see above.
+
+Open, for the user:
+
+- ~~With `energy_conversion` above one, a cable of another mod from a Krios reactor (FE out, one for one) to a Flux Resonator multiplies energy. At the default rate it gains nothing. Either the rate is capped at one, or the way out converts too, or the cost is accepted as a pack maker's setting.~~ Settled by the user, below.
+- ~~A resonator nothing feeds has an empty reserve, which counts as a buffer in the health KOIOS shows: on a network with no machine, KOIOS says energy is low.~~ Settled by the review, below: no reserve energy only passes through counts in that reading.
+
+Verified:
+
+- Unit tests (`gradlew :common:test` in `mods/core`): 71 pass, 17 new (`PassiveGeneratorTest` 7, `FluxIntakeTest` 5, `TickRateTest` 3, two in `KriosConfigTest`: one after the review, one for the rate's cap). Each was seen failing, in four rounds of planted bugs, then the files restored. A sixteenth test could not fail (a rate that reads zero when nothing came) and was folded into another.
+- GameTests (`uv run tools/acceptance/gametest.py --core`): Industry 63 on NeoForge and 64 on Fabric, Core alone 22 and 23; six new on NeoForge and seven on Fabric (five in `CoreEnergyGameTests`, and the loader's own: FE through the capability lookup; Team Reborn Energy through its lookup, a transaction aborted then committed, and, after the review, two faces in one transaction). Each was seen failing in one run per loader with one bug planted per test: on NeoForge each with its own message, on Fabric by name in the list of failed tests.
+- Servers (`uv run tools/acceptance/server_acceptance.py all --build`): the eight targets, 0 failed check: the dev servers, the production jars (Core's Fabric jar with Team Reborn Energy inside, beside Industry's), Core alone, and a world saved by the 0.1.0 release loaded by the built jars (new ids, the core's new saved keys, the new setting).
+- Clients (`client_acceptance.py neoforge`, the `world` and `screens` scenarios): 133 commands and 28 expectations, 397 commands and 111 expectations, none failed. Screenshots read: the Flux Resonator in the world with its draft texture, named by the Calibrator's hint; the diagnostic's production at 20 E per tick (a reactor's 16 and the core's 4); the Codex with its Energy entry between the conduit and the Calibrator.
+- The check (`uv run tools/check.py`) on each commit of the branch.
+
+Not verified:
+
+- A cable of another mod pushing into the resonator in a game (Mekanism, a Tech Reborn cable): the two lookups are tested, no foreign mod is loaded in the tests.
+- The client scenarios on Fabric and on the production jars: the NeoForge dev client only.
+- The generator's numbers in play: they are starting numbers.
+
+Review (an agent without the conversation, on the diff and the rules). It compared the two extractions line by line and found no change of behaviour.
+
+- Fixed, the test seen failing first: on Fabric a view was built per query and kept its own waiting units, so a cable pushing into two faces of a resonator in one transaction had the second face accept what the first had already taken, and the commit destroyed it. One view per resonator now, shared by its faces, and a warning if a commit ever delivers less than it accepted (game test `two_faces_in_one_transaction_share_the_room`, Fabric).
+- Fixed, the test seen failing first: the energy health left out the core's reserve only, so a Flux Resonator's reserve, empty most of the time, diluted the reading and made KOIOS say "energy low" on a network with no machine buffer. `EnergyStats.isMachineBuffer` now says which reserves energy only passes through; the health reads the others (an assertion added to `a_resonator_pours_into_the_networks_machines`).
+- Fixed, the test seen failing by a planted bug: a multiplier or a rate added since a world's config file was written was not written to it (only a mod's missing setting was), so `energy_conversion` stayed out of the file of a 0.3.0 world until the command was used. `KriosConfig.holdsEverySetting` decides, with a unit test. A check first added to the server tool's upgrade target passed on the unfixed jars, since the 0.1.0 world lacks the mods' settings too and was rewritten anyway: it proved nothing and was dropped (the tool's file is in the ratchet baseline and may not grow for it); the unit test is what covers the bug.
+- Fixed with no test: `docs/STATUS.md` quoted 14 files in the ratchet baseline (13); ADR-056 said a rate below one "loses nothing" where the fraction is not saved, and "just formed" where the clock starts at placement; the test machines are unregistered in a `finally`.
+- Left, for the user: a machine fed by the core's trickle alone works one tick in several, and its starved state flips each time, which resyncs the core's screen and makes KOIOS's phrase flicker. The mechanism is older than this branch (a network whose reactors make less than its machines ask for flips the same way); the generator makes it reachable with no reactor at all. A held alert needs a decision on how long KOIOS keeps saying it: proposed for the roadmap.
+- Left at the review, settled since: with `energy_conversion` above one, the loop from a Krios reactor through another mod's cable to a resonator multiplies energy.
+- Left: a simulated push offers the reserve to the machines, and every push sweeps the network's members: the reserve is the resonator's own whatever becomes of the push, and the sweep allocates nothing.
+
+The user's decisions on P2 (2026-12-12), to the three points put to him:
+
+1. The conversion loop: "On plafonne". `energy_conversion` goes from 0 to 1 (`KriosConfig.Key.maxPermille`, a unit test seen failing on a planted bug). The multipliers keep their 0 to 10.
+2. The flickering alert: "Oui rajoute le sujet". R-12 in the roadmap, not scheduled.
+3. The French name of the Flux Resonator: "On le valide". "Résonateur de flux" is settled; the Storage Indexer's and the Storage Console's French names are still to confirm.

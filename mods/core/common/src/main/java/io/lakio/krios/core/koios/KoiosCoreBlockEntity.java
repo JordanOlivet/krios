@@ -1,19 +1,16 @@
 package io.lakio.krios.core.koios;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import io.lakio.krios.core.energy.EnergyReport;
+import io.lakio.krios.core.energy.EnergyStats;
+import io.lakio.krios.core.energy.PassiveGenerator;
+import io.lakio.krios.core.network.EnergyPort;
 import io.lakio.krios.core.network.Network;
 import io.lakio.krios.core.network.NetworkManager;
 import io.lakio.krios.core.network.NetworkNode;
 import io.lakio.krios.core.registry.ModBlockEntities;
-import io.lakio.krios.core.registry.ModBlocks;
 import io.lakio.krios.core.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -35,11 +32,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, NetworkNode {
-
-    // The 26 positions of the full 3x3x3 shell. The core is fully encased so
-    // the shell faces can act as the AI's "screens" (head display).
-    private static final Vec3i[] SHELL_OFFSETS = buildShellOffsets();
+public class KoiosCoreBlockEntity extends BlockEntity
+        implements MenuProvider, NetworkNode, EnergyPort, EnergyStats {
 
     // Block events driving the client-side head animations (vanilla blockEvent
     // channel — no custom packets, no per-tick sync).
@@ -70,17 +64,14 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
      */
     private boolean networkFault;
 
-    // Client-side animation clocks, set by triggerEvent (gameTime values).
-    private long clientBootStart;
-    private long clientPulseStart;
-    private long clientLevelUpStart;
-    private long clientTierUpStart;
-    /** Batch size behind the running pulse (event param, min 1). */
-    private int clientPulseOps = 1;
+    /** The miniature generator (ADR-053): its reserve refills with the game time, read when drawn from. */
+    private final PassiveGenerator generator = new PassiveGenerator(
+            KoiosBalance.GENERATOR_RATE_PER_TICK, KoiosBalance.GENERATOR_RESERVE);
+    /** Client-side animation clocks, set by triggerEvent. */
+    private final KoiosHeadClock headClock = new KoiosHeadClock();
     /** Diversity received via update tag (client); -1 = compute locally. */
     private int clientDiversity = -1;
-    private int clientEnergyPermille = 1000;
-    private boolean clientEnergyDeficit;
+    private final KoiosEnergyHealth energyHealth = new KoiosEnergyHealth(this);
 
     // Sliding diversity window (design: diminishing returns on repetition,
     // recovers as operations vary).
@@ -106,8 +97,8 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
                 case 5 -> window.distinct();
                 case 6 -> window.fill();
                 // 7..8: network energy health (KOIOS alerts).
-                case 7 -> networkEnergyPermille();
-                case 8 -> networkEnergyDeficit() ? 1 : 0;
+                case 7 -> energyHealth.permille();
+                case 8 -> energyHealth.deficit() ? 1 : 0;
                 case 9 -> tier;
                 // 10: codex badge — the visible-entry signature last seen.
                 case 10 -> codexSeen;
@@ -136,6 +127,8 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
     public void setLevel(Level level) {
         super.setLevel(level);
         if (!level.isClientSide) {
+            // Starts the generator's clock, formed or not: without a first read, a core nothing draws from would make nothing.
+            generator.stored(level.getGameTime());
             NetworkManager.addNode(this);
         }
     }
@@ -179,6 +172,67 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
 
     public boolean isNetworkFault() {
         return networkFault;
+    }
+
+    // --- Miniature generator: a port of the network's pool (ADR-053) ---
+
+    @Override
+    public int extractNetworkEnergy(int max) {
+        if (level == null) {
+            return 0;
+        }
+        int taken = generator.extract(max, level.getGameTime());
+        if (taken > 0) {
+            // Not setChanged: a working network draws every tick, and its comparator scan serves nothing here.
+            NetworkManager.markUnsaved(level, worldPosition);
+        }
+        return taken;
+    }
+
+    @Override
+    public int storedNetworkEnergy() {
+        return level == null ? 0 : generator.stored(level.getGameTime());
+    }
+
+    @Override
+    public int networkEnergyCapacity() {
+        return generator.capacity();
+    }
+
+    @Override
+    public int energyDrawPerTick() {
+        return 0;
+    }
+
+    /** What the generator makes while its reserve has room. */
+    @Override
+    public int energySupplyPerTick() {
+        return storedNetworkEnergy() < generator.capacity() ? generator.ratePerTick() : 0;
+    }
+
+    @Override
+    public int energyConsumedPerTick() {
+        return 0;
+    }
+
+    @Override
+    public boolean energyStarved() {
+        return false;
+    }
+
+    @Override
+    public int energyStored() {
+        return storedNetworkEnergy();
+    }
+
+    @Override
+    public int energyCapacity() {
+        return generator.capacity();
+    }
+
+    @Override
+    public boolean isMachineBuffer() {
+        return false;
     }
 
     // --- Learning ---
@@ -322,24 +376,6 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         return clientDiversity >= 0 ? clientDiversity : diversityPermille();
     }
 
-    /** Network energy fill per-mille; 1000 (healthy) while no buffers exist. */
-    private int networkEnergyPermille() {
-        Network network = NetworkManager.networkOf(this);
-        if (network == null) {
-            return 1000;
-        }
-        int capacity = EnergyReport.capacity(network);
-        return capacity == 0 ? 1000 : (int) ((long) EnergyReport.stored(network) * 1000 / capacity);
-    }
-
-    /** Machines are frozen for lack of energy right now (the KOIOS alert). */
-    private boolean networkEnergyDeficit() {
-        Network network = NetworkManager.networkOf(this);
-        return network != null && EnergyReport.starvedCount(network) > 0;
-    }
-
-    private boolean lastSyncedDeficit;
-
     /**
      * Called by machines on starved-state transitions (event-driven, the
      * core never ticks — ADR-012): resync the in-world screen only when the
@@ -349,20 +385,18 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         if (level == null || level.isClientSide) {
             return;
         }
-        boolean deficit = networkEnergyDeficit();
-        if (deficit != lastSyncedDeficit) {
-            lastSyncedDeficit = deficit;
+        if (energyHealth.deficitChanged()) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
 
     /** Renderer-side energy health (synced on the client, live on the server). */
     public int displayEnergyPermille() {
-        return level != null && level.isClientSide ? clientEnergyPermille : networkEnergyPermille();
+        return energyHealth.displayPermille(level != null && level.isClientSide);
     }
 
     public boolean displayEnergyDeficit() {
-        return level != null && level.isClientSide ? clientEnergyDeficit : networkEnergyDeficit();
+        return energyHealth.displayDeficit(level != null && level.isClientSide);
     }
 
     // --- Multiblock ---
@@ -372,7 +406,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         if (level == null || level.isClientSide) {
             return;
         }
-        boolean formed = checkShell();
+        boolean formed = KoiosShell.isComplete(level, worldPosition);
         // Live state, same reason as isFormed(): comparing against a stale
         // cache both skips needed flips and makes the no-op setBlock below
         // unable to ever refresh that cache.
@@ -382,14 +416,13 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
             return;
         }
         level.setBlock(worldPosition, state.setValue(KoiosCoreBlock.FORMED, formed), 3);
-        // The structure becomes one entity: flip all casings with it (their
-        // seamless "formed" texture makes the 3x3x3 read as one big block).
-        updateShell(formed);
+        // The structure becomes one entity: flip all casings with it.
+        KoiosShell.setFormed(level, worldPosition, formed);
         // Controller activity follows FORMED — recompute the component.
         NetworkManager.nodeChanged(this);
         if (formed) {
             if (screenSide == null) {
-                screenSide = pickScreenSideTowardBuilder();
+                screenSide = KoiosShell.screenSideTowardBuilder(level, worldPosition);
             }
             level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.6F, 1.2F);
             level.blockEvent(worldPosition, getBlockState().getBlock(), EVENT_BOOT, 0);
@@ -402,35 +435,8 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
     /** Called by the core block when it is broken while formed. */
     public void releaseShell() {
         if (level != null && !level.isClientSide) {
-            updateShell(false);
+            KoiosShell.setFormed(level, worldPosition, false);
         }
-    }
-
-    private void updateShell(boolean formed) {
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Vec3i offset : SHELL_OFFSETS) {
-            cursor.setWithOffset(worldPosition, offset.getX(), offset.getY(), offset.getZ());
-            BlockState casing = level.getBlockState(cursor);
-            if (casing.is(ModBlocks.NEURAL_CASING.get())
-                    && casing.getValue(NeuralCasingBlock.FORMED) != formed) {
-                level.setBlock(cursor, casing.setValue(NeuralCasingBlock.FORMED, formed), 3);
-            }
-        }
-    }
-
-    /** Default screen: the horizontal face toward whoever just built it. */
-    private Direction pickScreenSideTowardBuilder() {
-        Player nearest = level.getNearestPlayer(
-                worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, 16, false);
-        if (nearest == null) {
-            return Direction.NORTH;
-        }
-        double dx = nearest.getX() - (worldPosition.getX() + 0.5);
-        double dz = nearest.getZ() - (worldPosition.getZ() + 0.5);
-        if (Math.abs(dx) < 0.01 && Math.abs(dz) < 0.01) {
-            return Direction.NORTH;
-        }
-        return Direction.getNearest((float) dx, 0, (float) dz);
     }
 
     @Nullable
@@ -452,31 +458,6 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         }
     }
 
-    private boolean checkShell() {
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Vec3i offset : SHELL_OFFSETS) {
-            cursor.setWithOffset(worldPosition, offset.getX(), offset.getY(), offset.getZ());
-            if (!level.getBlockState(cursor).is(ModBlocks.NEURAL_CASING.get())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static Vec3i[] buildShellOffsets() {
-        List<Vec3i> offsets = new ArrayList<>();
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (x != 0 || y != 0 || z != 0) {
-                        offsets.add(new Vec3i(x, y, z));
-                    }
-                }
-            }
-        }
-        return offsets.toArray(new Vec3i[0]);
-    }
-
     // --- MenuProvider ---
 
     @Override
@@ -494,48 +475,11 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
     @Override
     public boolean triggerEvent(int id, int param) {
         long now = level == null ? 0 : level.getGameTime();
-        switch (id) {
-            case EVENT_PULSE -> {
-                clientPulseStart = now;
-                clientPulseOps = Math.max(1, param);
-                return true;
-            }
-            case EVENT_LEVEL_UP -> {
-                clientLevelUpStart = now;
-                return true;
-            }
-            case EVENT_BOOT -> {
-                clientBootStart = now;
-                return true;
-            }
-            case EVENT_TIER_UP -> {
-                clientTierUpStart = now;
-                return true;
-            }
-            default -> {
-                return super.triggerEvent(id, param);
-            }
-        }
+        return headClock.trigger(id, param, now) || super.triggerEvent(id, param);
     }
 
-    public long getClientBootStart() {
-        return clientBootStart;
-    }
-
-    public int getClientPulseOps() {
-        return clientPulseOps;
-    }
-
-    public long getClientPulseStart() {
-        return clientPulseStart;
-    }
-
-    public long getClientLevelUpStart() {
-        return clientLevelUpStart;
-    }
-
-    public long getClientTierUpStart() {
-        return clientTierUpStart;
+    public KoiosHeadClock headClock() {
+        return headClock;
     }
 
     // --- Persistence and client sync ---
@@ -546,6 +490,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         tag.putInt("DataXp", xp);
         tag.putInt("Tier", tier);
         tag.putInt("CodexSeen", codexSeen);
+        generator.save(tag);
         if (screenSide != null) {
             tag.putInt("ScreenSide", screenSide.get3DDataValue());
         }
@@ -564,14 +509,12 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
                 tag.contains("Tier") ? tag.getInt("Tier") : 1));
         xp = Math.min(KoiosBalance.xpCap(tier), tag.getInt("DataXp"));
         codexSeen = tag.getInt("CodexSeen");
+        generator.load(tag);
         screenSide = tag.contains("ScreenSide") ? Direction.from3DDataValue(tag.getInt("ScreenSide")) : null;
         if (tag.contains("Div")) {
             clientDiversity = tag.getInt("Div");
         }
-        if (tag.contains("EnergyMille")) {
-            clientEnergyPermille = tag.getInt("EnergyMille");
-            clientEnergyDeficit = tag.getBoolean("Deficit");
-        }
+        energyHealth.readUpdate(tag);
         // Client-only in practice: the update tag carries the fault flag; on
         // the server the graph rederives it after load (never persisted).
         networkFault = tag.getBoolean("Fault");
@@ -590,8 +533,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         tag.putInt("DataXp", xp);
         tag.putInt("Tier", tier);
         tag.putInt("Div", diversityPermille());
-        tag.putInt("EnergyMille", networkEnergyPermille());
-        tag.putBoolean("Deficit", networkEnergyDeficit());
+        energyHealth.writeUpdate(tag);
         if (screenSide != null) {
             tag.putInt("ScreenSide", screenSide.get3DDataValue());
         }
