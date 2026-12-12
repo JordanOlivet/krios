@@ -10,12 +10,13 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [x] R-10 Steady client scenarios: a wait on a condition instead of a count of ticks, the Rig filter's scroll checked against its own end
 - [~] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
   - [~] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time (both exist; remains: CurseForge's approval)
-  - [~] R-8.2 Its first slice, released with Core 0.4.0 (plan: plans/storage-wave-1.md) (remains: the code, P1 to P5, and the release)
+  - [~] R-8.2 Its first slice, released with Core 0.4.0 (plan: plans/storage-wave-1.md) (remains: the code, P2 to P5, and the release; P1 is merged, P2 is pull request 36)
 - [ ] R-4 The Rig's first-pass choices: other Krios machines on the zone map, caves counted as rock, the survey by whole sections, glass in the no-drop list
 - [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts, the Atlasium and Hyperion drafts), the three mod icons (Core, Industry, Storage & Logistics), gallery pictures
 - [ ] R-6 The dead code Error Prone reports with its rules off (`UnusedVariable`, `UnusedMethod`, ADR-047)
 - [ ] R-7 Industry tier 2 (design: docs/mods/01-industry-design.md, "Tier model & tier 2")
 - [ ] R-11 A faster verification loop: measure where a change's time goes (builds, game tests, the client suites, the Rehearsal round trip) and cut it
+- [ ] R-12 KOIOS's energy alert holds for a few seconds: a machine starved one tick in several (on the core's generator alone, or on reactors too weak) makes it flicker and resyncs the core's screen each time
 
 ## Released
 
