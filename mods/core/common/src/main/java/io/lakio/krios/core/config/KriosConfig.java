@@ -40,7 +40,9 @@ public final class KriosConfig {
         /** Multiplies every machine's per-operation energy cost. */
         ENERGY_COST("energy_cost"),
         /** Multiplies the base data XP of operations reported to KOIOS. */
-        XP_RATE("xp_rate");
+        XP_RATE("xp_rate"),
+        /** The E a Flux Resonator makes from one unit of another mod's energy, FE or TRE (ADR-053). */
+        ENERGY_CONVERSION("energy_conversion");
 
         private final String id;
 

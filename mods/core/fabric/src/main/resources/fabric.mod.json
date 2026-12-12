@@ -27,7 +27,9 @@
         ],
         "fabric-gametest": [
             "io.lakio.krios.core.gametest.CoreGameTests",
-            "io.lakio.krios.core.gametest.ConduitPieceGameTests"
+            "io.lakio.krios.core.gametest.ConduitPieceGameTests",
+            "io.lakio.krios.core.gametest.CoreEnergyGameTests",
+            "io.lakio.krios.core.gametest.FluxResonatorTreGameTests"
         ],
         "emi": [
             "io.lakio.krios.core.integration.emi.KriosCoreEmiPlugin"
