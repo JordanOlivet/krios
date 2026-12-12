@@ -38,20 +38,31 @@ public final class KriosConfig {
 
     public enum Key {
         /** Multiplies every machine's per-operation energy cost. */
-        ENERGY_COST("energy_cost"),
+        ENERGY_COST("energy_cost", 10_000),
         /** Multiplies the base data XP of operations reported to KOIOS. */
-        XP_RATE("xp_rate"),
-        /** The E a Flux Resonator makes from one unit of another mod's energy, FE or TRE (ADR-053). */
-        ENERGY_CONVERSION("energy_conversion");
+        XP_RATE("xp_rate", 10_000),
+        /**
+         * The E a Flux Resonator makes from one unit of another mod's energy,
+         * FE or TRE (ADR-056). One at most: Krios energy leaves one for one,
+         * so a rate above one would multiply it through another mod's cable.
+         */
+        ENERGY_CONVERSION("energy_conversion", 1000);
 
         private final String id;
+        private final int maxPermille;
 
-        Key(String id) {
+        Key(String id, int maxPermille) {
             this.id = id;
+            this.maxPermille = maxPermille;
         }
 
         public String id() {
             return id;
+        }
+
+        /** The most this key takes, in thousandths. */
+        public int maxPermille() {
+            return maxPermille;
         }
     }
 
@@ -194,7 +205,7 @@ public final class KriosConfig {
     /** Sets, clamps, applies live and persists one key. */
     public static void set(MinecraftServer server, Key key, double value) {
         permille(server, key);
-        values[key.ordinal()] = clamp((int) Math.round(value * 1000.0));
+        values[key.ordinal()] = clamp(key, (int) Math.round(value * 1000.0));
         save(server);
     }
 
@@ -228,7 +239,7 @@ public final class KriosConfig {
                 String raw = props.getProperty(key.id());
                 if (raw != null) {
                     try {
-                        values[key.ordinal()] = clamp(
+                        values[key.ordinal()] = clamp(key,
                                 (int) Math.round(Double.parseDouble(raw.trim()) * 1000.0));
                     } catch (NumberFormatException e) {
                         Constants.LOG.warn("{}: {} is not a number ('{}'), its default is kept", file, key.id(), raw);
@@ -298,8 +309,8 @@ public final class KriosConfig {
         try {
             Files.createDirectories(file.getParent());
             try (OutputStream out = Files.newOutputStream(file)) {
-                props.store(out, "Krios server config: multipliers and rates ("
-                        + MIN_VALUE + "-" + MAX_VALUE + ", 1.0 = default) and the mods' settings "
+                props.store(out, "Krios server config: multipliers (" + MIN_VALUE + "-" + MAX_VALUE
+                        + "), energy_conversion (" + MIN_VALUE + "-1.0), 1.0 = default, and the mods' settings "
                         + "(lists comma separated); editable in game with /krios_core config");
             }
         } catch (IOException e) {
@@ -311,8 +322,9 @@ public final class KriosConfig {
         return server.getWorldPath(LevelResource.ROOT).resolve("serverconfig").resolve(FILE_NAME);
     }
 
-    private static int clamp(int permille) {
-        return Math.max((int) (MIN_VALUE * 1000), Math.min((int) (MAX_VALUE * 1000), permille));
+    /** A key's value within its range: from zero to the key's own most. */
+    static int clamp(Key key, int permille) {
+        return Math.max((int) (MIN_VALUE * 1000), Math.min(key.maxPermille(), permille));
     }
 
     private static int[] defaults() {
