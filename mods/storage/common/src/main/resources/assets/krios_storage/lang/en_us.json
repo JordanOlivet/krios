@@ -1,0 +1,15 @@
+{
+  "itemGroup.krios_storage": "Krios: Storage & Logistics",
+  "item.krios_storage.quantum_transceiver": "Quantum Transceiver",
+  "item.krios_storage.storage_indexer": "Storage Indexer",
+  "gui.krios_storage.transceiver.status.working": "Moving items.",
+  "gui.krios_storage.transceiver.status.idle": "Nothing to move.",
+  "gui.krios_storage.transceiver.status.off": "Switched off.",
+  "gui.krios_storage.transceiver.status.no_core": "No valid network: I need one formed core, and only one.",
+  "gui.krios_storage.transceiver.status.no_energy": "Network dry: I am waiting for energy.",
+  "gui.krios_storage.transceiver.status.no_inventory": "No inventory on this side.",
+  "gui.krios_storage.transceiver.status.filter_empty": "No filter: an output draws nothing.",
+  "gui.krios_storage.transceiver.status.no_storage": "No storage accepts this item.",
+  "gui.krios_storage.transceiver.status.storage_full": "Storage full.",
+  "gui.krios_storage.transceiver.status.target_full": "This block takes no more."
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "RNR",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "krios_core:neural_conduit"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "N": {
+      "item": "krios_core:neurite_ingot"
+    }
+  },
+  "result": {
+    "id": "krios_storage:quantum_transceiver",
+    "count": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "itemGroup.krios_storage": "Krios: Storage & Logistics",
+  "item.krios_storage.quantum_transceiver": "Transcepteur quantique",
+  "item.krios_storage.storage_indexer": "Indexeur de stockage",
+  "gui.krios_storage.transceiver.status.working": "Je déplace des objets.",
+  "gui.krios_storage.transceiver.status.idle": "Rien à déplacer.",
+  "gui.krios_storage.transceiver.status.off": "À l’arrêt.",
+  "gui.krios_storage.transceiver.status.no_core": "Pas de réseau valide : il me faut un cœur formé, et un seul.",
+  "gui.krios_storage.transceiver.status.no_energy": "Réseau à sec : j’attends de l’énergie.",
+  "gui.krios_storage.transceiver.status.no_inventory": "Aucun inventaire de ce côté.",
+  "gui.krios_storage.transceiver.status.filter_empty": "Pas de filtre : une sortie ne tire rien.",
+  "gui.krios_storage.transceiver.status.no_storage": "Aucun stockage n’accepte cet objet.",
+  "gui.krios_storage.transceiver.status.storage_full": "Stockage plein.",
+  "gui.krios_storage.transceiver.status.target_full": "Ce bloc n’accepte plus rien."
+}

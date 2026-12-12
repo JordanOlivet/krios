@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "HNH",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "krios_core:neural_conduit"
+    },
+    "H": {
+      "item": "minecraft:chest"
+    },
+    "N": {
+      "item": "krios_core:neurite_ingot"
+    }
+  },
+  "result": {
+    "id": "krios_storage:storage_indexer",
+    "count": 2
+  }
+}
