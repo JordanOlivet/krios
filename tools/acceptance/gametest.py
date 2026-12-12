@@ -4,12 +4,13 @@
 # ///
 """GameTests of the Krios mods on the game test servers of both loaders (ADR-035).
 
-    uv run tools/acceptance/gametest.py [neoforge] [fabric] [--core]
+    uv run tools/acceptance/gametest.py [neoforge] [fabric] [--core] [--mods storage]
 
 Each run is `gradlew <loader>:runGameTestServer` (NeoForge) or
 `gradlew <loader>:runGametest` (Fabric) in mods/industry, which loads core
 too: every registered test of both mods. --core adds the same runs in
-mods/core, core alone. A run passes when the server exits 0 and its log says
+mods/core, core alone. --mods names the mods to run instead (core, industry,
+storage, comma separated): Storage runs with core and without Industry. A run passes when the server exits 0 and its log says
 "All N required tests passed". Exit code 1 when any run failed.
 """
 from __future__ import annotations
@@ -25,6 +26,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 TASKS = {"neoforge": "runGameTestServer", "fabric": "runGametest"}
 TIMEOUT = 900
+# Storage's dev runs load Industry beside it; its game tests use vanilla blocks and leave it out.
+GRADLE_ARGS = {"storage": ["-Pdev_industry=false"]}
+MODS = ("core", "industry", "storage")
 
 
 def gradle(mod_dir: Path, *args: str) -> list[str]:
@@ -48,7 +52,8 @@ def run(mod: str, loader: str) -> tuple[bool, str]:
     out.parent.mkdir(parents=True, exist_ok=True)
     start = time.time()
     with open(out, "wb") as sink:
-        process = subprocess.Popen(gradle(mod_dir, f"{loader}:{TASKS[loader]}", "--no-daemon", "-q"),
+        process = subprocess.Popen(gradle(mod_dir, f"{loader}:{TASKS[loader]}", *GRADLE_ARGS.get(mod, []),
+                                          "--no-daemon", "-q"),
                                    cwd=mod_dir, stdout=sink, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         try:
             code = process.wait(timeout=TIMEOUT)
@@ -72,6 +77,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="GameTests of the Krios mods (ADR-035).")
     parser.add_argument("loaders", nargs="*", help="neoforge, fabric (both by default)")
     parser.add_argument("--core", action="store_true", help="also run core alone (mods/core)")
+    parser.add_argument("--mods", help="the mods to run instead of Industry, comma separated: core, industry, storage")
     args = parser.parse_args()
     for loader in args.loaders:
         if loader not in TASKS:
@@ -79,7 +85,11 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
     loaders = args.loaders or list(TASKS)
-    mods = ["industry"] + (["core"] if args.core else [])
+    mods = args.mods.split(",") if args.mods else ["industry"]
+    mods += ["core"] if args.core and "core" not in mods else []
+    for mod in mods:
+        if mod not in MODS:
+            parser.error(f"unknown mod '{mod}' ({', '.join(MODS)})")
     failures = 0
     for mod in mods:
         for loader in loaders:

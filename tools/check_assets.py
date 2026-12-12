@@ -21,7 +21,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-MODS = {"krios_core": REPO / "mods" / "core", "krios_industry": REPO / "mods" / "industry"}
+MODS = {"krios_core": REPO / "mods" / "core", "krios_industry": REPO / "mods" / "industry",
+        "krios_storage": REPO / "mods" / "storage"}
 RES = {ns: root / "common" / "src" / "main" / "resources" for ns, root in MODS.items()}
 
 # Ids a recipe, loot table or tag may name that are neither a block nor an
@@ -49,25 +50,34 @@ def exists(ns: str, kind: str, path: str) -> bool:
     return True
 
 
+def source(path: Path) -> str:
+    """A registry class's text; empty for a mod that registers nothing of that kind (Storage has no block)."""
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def json_file(path: Path, absent: dict) -> dict:
+    """A resource file's content; `absent` for a mod that has none yet (no name to give, no block to mine)."""
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else absent
+
+
 def main() -> int:
     registered: dict[str, set[str]] = {}
     for ns, root in MODS.items():
         package = ns.split("_", 1)[1]
         registry = root / "common" / "src" / "main" / "java" / "io" / "lakio" / "krios" / package / "registry"
-        block_source = (registry / "ModBlocks.java").read_text(encoding="utf-8")
+        block_source = source(registry / "ModBlocks.java")
         blocks = sorted(set(re.findall(r'registerWithItem\("([a-z0-9_]+)"', block_source)))
         # A block the player never holds (the mounted conduit, ADR-055): no item, so no item model.
         itemless = set(re.findall(r'BuiltInRegistries\.BLOCK,\s*Constants\.id\("([a-z0-9_]+)"\)', block_source))
         blocks = sorted(set(blocks) | itemless)
-        items = sorted(set(re.findall(r'register\("([a-z0-9_]+)"',
-                                      (registry / "ModItems.java").read_text(encoding="utf-8"))))
+        items = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', source(registry / "ModItems.java"))))
         registered[ns] = set(blocks) | set(items)
         assets = RES[ns] / "assets" / ns
         data = RES[ns] / "data" / ns
-        en = json.loads((assets / "lang" / "en_us.json").read_text(encoding="utf-8"))
-        fr = json.loads((assets / "lang" / "fr_fr.json").read_text(encoding="utf-8"))
+        en = json_file(assets / "lang" / "en_us.json", {})
+        fr = json_file(assets / "lang" / "fr_fr.json", {})
         pickaxe = RES[ns] / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json"
-        mined = {value.split(":")[1] for value in json.loads(pickaxe.read_text(encoding="utf-8"))["values"]}
+        mined = {value.split(":")[1] for value in json_file(pickaxe, {"values": []})["values"]}
         print(f"{ns}: {len(blocks)} blocks, {len(items)} items, {len(en)} EN and {len(fr)} FR lang keys")
         for key in sorted(set(en) ^ set(fr)):
             finding(f"LANG {ns}: '{key}' is in one of en_us/fr_fr only")
