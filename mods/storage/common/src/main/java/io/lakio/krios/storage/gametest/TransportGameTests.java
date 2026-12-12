@@ -202,11 +202,13 @@ public class TransportGameTests {
         chest(helper, THIRD.above(), Items.AIR, 0);
         indexer(helper, SECOND, Direction.DOWN);
         transceiver(helper, THIRD, Direction.UP, true, Items.COAL);
-        helper.succeedWhen(() -> {
+        // After a fixed time, not as soon as the coal is there: the cobblestone would follow it.
+        helper.runAfterDelay(60, () -> {
             helper.assertTrue(held(helper, THIRD.above(), Items.COAL) == 8,
                     "the target holds " + held(helper, THIRD.above(), Items.COAL) + " coal, not 8");
             helper.assertTrue(held(helper, THIRD.above(), Items.COBBLESTONE) == 0, "cobblestone no line names was pushed");
             helper.assertTrue(held(helper, SECOND.below(), Items.COBBLESTONE) == 8, "the cobblestone left the storage");
+            helper.succeed();
         });
     }
 
