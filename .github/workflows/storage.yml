@@ -1,0 +1,30 @@
+name: Storage CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mods/storage/**'
+      - 'mods/core/**'
+      # The check and the game test tool it runs.
+      - 'tools/**'
+      - '.github/workflows/storage.yml'
+  pull_request:
+    paths:
+      - 'mods/storage/**'
+      - 'mods/core/**'
+      # The check and the game test tool it runs.
+      - 'tools/**'
+      - '.github/workflows/storage.yml'
+
+jobs:
+  build:
+    uses: JordanOlivet/ci-workflows/.github/workflows/build-gradle-mod.yml@main
+    with:
+      working-directory: mods/storage
+      artifact-name: krios_storage-jars
+      # Without Industry beside it: the dev runs alone load it (mods/storage/settings.gradle).
+      gradle-tasks: build -Pdev_industry=false
+      # The project's check (ADR-045 to ADR-047; Industry's CI does not start on a change to
+      # mods/storage alone), then the game tests of Storage and of core on both loaders.
+      checks: uv run tools/check.py && uv run tools/acceptance/gametest.py --mods storage

@@ -8,10 +8,10 @@
     uv run tools/check.py --fix-whitespace   # repair what the white space step reports
     uv run tools/check.py --update-baseline  # after a listed file shrank: lower its entry
 
-Eight steps, all run even when one fails, so one run shows everything to fix: the asset
+Nine steps, all run even when one fails, so one run shows everything to fix: the asset
 check, the file size ratchet, the ADR numbers, the white space hygiene, the roadmap, the static
-analysis of the Python tools, and the unit tests of core and of Industry, whose compilation runs the
-static analysis of the Java code. Exit code 1 when a step failed.
+analysis of the Python tools, and the unit tests of core, of Industry and of Storage, whose
+compilation runs the static analysis of the Java code. Exit code 1 when a step failed.
 """
 from __future__ import annotations
 
@@ -57,6 +57,8 @@ STEPS: list[tuple[str, list[str], Path]] = [
     ("Python analysis", [*RUFF, "check", "."], REPO),
     ("Java analysis and unit tests, core", *gradle("core", ":common:test")),
     ("Java analysis and unit tests, industry", *gradle("industry", ":common:test")),
+    # Without Industry beside it (mods/storage/settings.gradle): this step needs Core only.
+    ("Java analysis and unit tests, storage", *gradle("storage", ":common:test", "-Pdev_industry=false")),
 ]
 
 
