@@ -4,8 +4,7 @@ import io.lakio.krios.storage.logic.TransferBudget;
 
 /**
  * Storage and Logistics' balance knobs (ADR-018: a mod's content numbers
- * stay in the mod). Starting numbers, to adjust in play (the user,
- * 2026-12-05: "On part sur l'option 1 et on ajustera au feeling").
+ * stay in the mod). Starting numbers, to adjust in play (ADR-052).
  */
 public final class StorageBalance {
 

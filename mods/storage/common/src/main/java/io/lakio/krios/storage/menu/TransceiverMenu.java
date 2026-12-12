@@ -1,7 +1,7 @@
 package io.lakio.krios.storage.menu;
 
 import io.lakio.krios.core.cable.piece.PieceContext;
-import io.lakio.krios.core.config.KriosConfig;
+import io.lakio.krios.core.koios.KoiosBalance;
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.core.network.Network;
 import io.lakio.krios.storage.StorageBalance;
@@ -51,8 +51,7 @@ public class TransceiverMenu extends PieceMenu {
             case ENABLED -> transceiver.enabled() ? 1 : 0;
             case STATUS -> transceiver.status().ordinal();
             case RATE -> rate();
-            case COST_MILLI -> StorageBalance.ENERGY_PER_ITEM
-                    * KriosConfig.permille(context.level().getServer(), KriosConfig.Key.ENERGY_COST);
+            case COST_MILLI -> KoiosBalance.scaledEnergyCostMilli(context.level(), StorageBalance.ENERGY_PER_ITEM);
             default -> 0;
         };
     }

@@ -119,9 +119,9 @@ public abstract class PieceScreen<T extends PieceMenu> extends KriosTerminalScre
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         super.render(gui, mouseX, mouseY, partialTick);
-        // The identical mark, over the line's item: slots draw at z 100 to 300.
+        // The identical mark: over the line's item and its count (z up to 200), under a stack in hand (232).
         gui.pose().pushPose();
-        gui.pose().translate(0, 0, 400);
+        gui.pose().translate(0, 0, 201);
         for (int line = 0; line < StorageBalance.FILTER_LINES; line++) {
             if (menu.identical(line)) {
                 Slot slot = menu.slots.get(line);

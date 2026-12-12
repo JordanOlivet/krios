@@ -11,14 +11,16 @@ import java.util.WeakHashMap;
 import io.lakio.krios.core.cable.MountedConduitBlockEntity;
 import io.lakio.krios.core.network.Network;
 import io.lakio.krios.core.network.NetworkNode;
+import io.lakio.krios.storage.inventory.ItemInventories;
 import io.lakio.krios.storage.inventory.ItemInventory;
 import io.lakio.krios.storage.logic.StorageOrder;
 import io.lakio.krios.storage.logic.StorageOrder.Rank;
 import io.lakio.krios.storage.piece.IndexerPiece;
 import io.lakio.krios.storage.piece.PieceFilter;
-import io.lakio.krios.storage.platform.StorageServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
@@ -32,7 +34,9 @@ import org.jetbrains.annotations.Nullable;
  * draws from. The list of Indexers is kept as long as the network's
  * snapshot lives (a piece set or taken off renews it); the inventories
  * themselves are read at each move, never kept, since a chest changes
- * without notice. Server thread only.
+ * without notice. It gives the inventories to try, in order: whoever moves
+ * an item goes through them one at a time, so an inventory two Indexers
+ * reach never has its free places counted twice. Server thread only.
  */
 public final class NetworkStorage {
 
@@ -46,18 +50,22 @@ public final class NetworkStorage {
             return conduit.getBlockPos().relative(face);
         }
 
-        /** The inventory it gives, seen from the Indexer's side; null when the block shows none, or is gone. */
+        /** The inventory it gives, seen from the Indexer's side; null when the block shows none, is gone or is not loaded. */
         @Nullable
         ItemInventory inventory() {
             Level level = conduit.getLevel();
             if (level == null || conduit.isRemoved()) {
                 return null;
             }
-            return StorageServices.INVENTORIES.find(level, servedPos(), face.getOpposite());
+            return ItemInventories.find(level, servedPos(), face.getOpposite());
         }
     }
 
     private record Ranked(Rank rank, ItemInventory inventory) {
+    }
+
+    /** What two Indexers share when they reach one inventory: the block, and its side when its sides differ. */
+    private record Reach(BlockPos block, @Nullable Direction side) {
     }
 
     private final List<Shelf> shelves = new ArrayList<>();
@@ -78,24 +86,14 @@ public final class NetworkStorage {
         return BY_NETWORK.computeIfAbsent(network, NetworkStorage::new);
     }
 
-    /** No Storage Indexer on the network: nothing can be stored. */
-    public boolean isEmpty() {
-        return shelves.isEmpty();
-    }
-
-    /** Some Storage Indexer's filter takes the item, full or not. */
-    public boolean anyAccepts(ItemStack model) {
-        for (Shelf shelf : shelves) {
-            PieceFilter filter = shelf.indexer().filter();
-            if (StorageOrder.accepts(filter.isEmpty(), filter.names(model))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Stores up to {@code count} of {@code model}, in the storing order; returns how many went in, or would. */
-    public int store(ItemStack model, int count, boolean simulate) {
+    /**
+     * The inventories to store {@code model} in, the first to try first:
+     * those whose Indexer takes the item, in the storing order. The
+     * inventory at {@code served} is left out: an item never moves from an
+     * inventory onto itself.
+     */
+    public List<ItemInventory> toStore(ItemStack model, Level level, BlockPos served) {
+        BlockPos self = block(level, served);
         List<Ranked> ranked = new ArrayList<>();
         for (Shelf shelf : shelves) {
             PieceFilter filter = shelf.indexer().filter();
@@ -104,67 +102,74 @@ public final class NetworkStorage {
                 continue;
             }
             ItemInventory inventory = shelf.inventory();
-            if (inventory != null) {
+            if (inventory != null && !block(level, shelf.servedPos()).equals(self)) {
                 boolean holds = inventory.extract(model, 1, true) > 0;
                 ranked.add(new Ranked(new Rank(named, shelf.indexer().priority(), holds), inventory));
             }
         }
-        ranked.sort(Comparator.comparing(Ranked::rank, StorageOrder.STORING));
-        int left = count;
-        for (Ranked candidate : ranked) {
-            if (left <= 0) {
-                break;
-            }
-            left -= candidate.inventory().insert(model, left, simulate);
-        }
-        return count - left;
+        return inOrder(ranked, StorageOrder.STORING);
     }
 
-    /** Draws up to {@code count} of what is identical to {@code model}, in the drawing order; returns how many came, or would. */
-    public int draw(ItemStack model, int count, boolean simulate) {
+    /** The inventories that hold {@code model}, in the drawing order; the one at {@code served} is left out. */
+    public List<ItemInventory> toDraw(ItemStack model, Level level, BlockPos served) {
+        BlockPos self = block(level, served);
         List<Ranked> ranked = new ArrayList<>();
         for (Shelf shelf : shelves) {
             ItemInventory inventory = shelf.inventory();
-            if (inventory != null && inventory.extract(model, 1, true) > 0) {
+            if (inventory != null && !block(level, shelf.servedPos()).equals(self)
+                    && inventory.extract(model, 1, true) > 0) {
                 PieceFilter filter = shelf.indexer().filter();
                 ranked.add(new Ranked(new Rank(filter.names(model), shelf.indexer().priority(), true), inventory));
             }
         }
-        ranked.sort(Comparator.comparing(Ranked::rank, StorageOrder.DRAWING));
-        int left = count;
+        return inOrder(ranked, StorageOrder.DRAWING);
+    }
+
+    private static List<ItemInventory> inOrder(List<Ranked> ranked, Comparator<Rank> order) {
+        ranked.sort(Comparator.comparing(Ranked::rank, order));
+        List<ItemInventory> inventories = new ArrayList<>(ranked.size());
         for (Ranked candidate : ranked) {
-            if (left <= 0) {
-                break;
-            }
-            left -= candidate.inventory().extract(model, left, simulate);
+            inventories.add(candidate.inventory());
         }
-        return count - left;
+        return inventories;
     }
 
     /**
      * Everything the storage holds, one stack per slot in use. An inventory
      * two Indexers reach is listed once: the two halves of a double chest,
-     * two faces of one block.
+     * two faces of a block whose sides show the same slots. A block whose
+     * sides differ (a furnace) is listed side by side.
      */
     public List<ItemStack> contents() {
         List<ItemStack> stacks = new ArrayList<>();
-        Set<BlockPos> listed = new HashSet<>();
+        Set<Reach> listed = new HashSet<>();
         for (Shelf shelf : shelves) {
             ItemInventory inventory = shelf.inventory();
-            if (inventory != null && listed.add(identity(shelf.conduit().getLevel(), shelf.servedPos()))) {
+            if (inventory != null && listed.add(reach(shelf.conduit().getLevel(), shelf.servedPos(), shelf.face().getOpposite()))) {
                 stacks.addAll(inventory.contents());
             }
         }
         return stacks;
     }
 
-    /** What names an inventory: its block, or for a double chest the lower of its two halves. */
-    public static BlockPos identity(Level level, BlockPos pos) {
+    /** The block that names an inventory: itself, or for a double chest the lower of its two halves. */
+    private static BlockPos block(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
             BlockPos other = pos.relative(ChestBlock.getConnectedDirection(state));
             return pos.compareTo(other) <= 0 ? pos : other;
         }
         return pos;
+    }
+
+    /**
+     * A vanilla container that is not sided shows every side the same
+     * slots; anything else (a sided container, another mod's block) may
+     * show each side its own, and is told apart by its side.
+     */
+    private static Reach reach(Level level, BlockPos pos, Direction side) {
+        boolean sameOnEverySide = level.getBlockEntity(pos) instanceof Container container
+                && !(container instanceof WorldlyContainer);
+        return new Reach(block(level, pos), sameOnEverySide ? null : side);
     }
 }
