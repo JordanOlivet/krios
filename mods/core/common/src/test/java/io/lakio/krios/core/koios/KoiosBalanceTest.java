@@ -79,4 +79,11 @@ class KoiosBalanceTest {
         assertTrue(KoiosBalance.projectionsActive(threshold, 1));
         assertTrue(KoiosBalance.projectionsActive(cap, 1));
     }
+
+    @Test
+    void aCostInThousandthsKeepsWhatWholeEnergyWouldRoundAway() {
+        assertEquals(1000, KoiosBalance.scaledEnergyCostMilli(null, 1), "1 E at the default energy_cost");
+        assertEquals(3000, KoiosBalance.scaledEnergyCostMilli(null, 3));
+        assertEquals(0, KoiosBalance.scaledEnergyCostMilli(null, 0));
+    }
 }

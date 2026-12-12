@@ -128,6 +128,15 @@ public final class KoiosBalance {
     }
 
     /**
+     * The same cost in thousandths of E, for a cost so small that whole E
+     * would round it to nothing under a server's energy_cost below one (the
+     * cost of an item moved, ADR-057).
+     */
+    public static int scaledEnergyCostMilli(@Nullable Level level, int baseEnergy) {
+        return baseEnergy * KriosConfig.permille(level == null ? null : level.getServer(), KriosConfig.Key.ENERGY_COST);
+    }
+
+    /**
      * Difficulty-scaled data XP for one reported operation (/krios_core
      * config xp_rate), with the diversity factor folded in.
      */
