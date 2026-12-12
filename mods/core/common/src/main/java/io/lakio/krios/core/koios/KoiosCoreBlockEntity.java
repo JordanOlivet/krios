@@ -1,6 +1,5 @@
 package io.lakio.krios.core.koios;
 
-import io.lakio.krios.core.energy.EnergyReport;
 import io.lakio.krios.core.network.Network;
 import io.lakio.krios.core.network.NetworkManager;
 import io.lakio.krios.core.network.NetworkNode;
@@ -65,8 +64,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
     private final KoiosHeadClock headClock = new KoiosHeadClock();
     /** Diversity received via update tag (client); -1 = compute locally. */
     private int clientDiversity = -1;
-    private int clientEnergyPermille = 1000;
-    private boolean clientEnergyDeficit;
+    private final KoiosEnergyHealth energyHealth = new KoiosEnergyHealth(this);
 
     // Sliding diversity window (design: diminishing returns on repetition,
     // recovers as operations vary).
@@ -92,8 +90,8 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
                 case 5 -> window.distinct();
                 case 6 -> window.fill();
                 // 7..8: network energy health (KOIOS alerts).
-                case 7 -> networkEnergyPermille();
-                case 8 -> networkEnergyDeficit() ? 1 : 0;
+                case 7 -> energyHealth.permille();
+                case 8 -> energyHealth.deficit() ? 1 : 0;
                 case 9 -> tier;
                 // 10: codex badge — the visible-entry signature last seen.
                 case 10 -> codexSeen;
@@ -308,24 +306,6 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         return clientDiversity >= 0 ? clientDiversity : diversityPermille();
     }
 
-    /** Network energy fill per-mille; 1000 (healthy) while no buffers exist. */
-    private int networkEnergyPermille() {
-        Network network = NetworkManager.networkOf(this);
-        if (network == null) {
-            return 1000;
-        }
-        int capacity = EnergyReport.capacity(network);
-        return capacity == 0 ? 1000 : (int) ((long) EnergyReport.stored(network) * 1000 / capacity);
-    }
-
-    /** Machines are frozen for lack of energy right now (the KOIOS alert). */
-    private boolean networkEnergyDeficit() {
-        Network network = NetworkManager.networkOf(this);
-        return network != null && EnergyReport.starvedCount(network) > 0;
-    }
-
-    private boolean lastSyncedDeficit;
-
     /**
      * Called by machines on starved-state transitions (event-driven, the
      * core never ticks — ADR-012): resync the in-world screen only when the
@@ -335,20 +315,18 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         if (level == null || level.isClientSide) {
             return;
         }
-        boolean deficit = networkEnergyDeficit();
-        if (deficit != lastSyncedDeficit) {
-            lastSyncedDeficit = deficit;
+        if (energyHealth.deficitChanged()) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
 
     /** Renderer-side energy health (synced on the client, live on the server). */
     public int displayEnergyPermille() {
-        return level != null && level.isClientSide ? clientEnergyPermille : networkEnergyPermille();
+        return energyHealth.displayPermille(level != null && level.isClientSide);
     }
 
     public boolean displayEnergyDeficit() {
-        return level != null && level.isClientSide ? clientEnergyDeficit : networkEnergyDeficit();
+        return energyHealth.displayDeficit(level != null && level.isClientSide);
     }
 
     // --- Multiblock ---
@@ -464,10 +442,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         if (tag.contains("Div")) {
             clientDiversity = tag.getInt("Div");
         }
-        if (tag.contains("EnergyMille")) {
-            clientEnergyPermille = tag.getInt("EnergyMille");
-            clientEnergyDeficit = tag.getBoolean("Deficit");
-        }
+        energyHealth.readUpdate(tag);
         // Client-only in practice: the update tag carries the fault flag; on
         // the server the graph rederives it after load (never persisted).
         networkFault = tag.getBoolean("Fault");
@@ -486,8 +461,7 @@ public class KoiosCoreBlockEntity extends BlockEntity implements MenuProvider, N
         tag.putInt("DataXp", xp);
         tag.putInt("Tier", tier);
         tag.putInt("Div", diversityPermille());
-        tag.putInt("EnergyMille", networkEnergyPermille());
-        tag.putBoolean("Deficit", networkEnergyDeficit());
+        energyHealth.writeUpdate(tag);
         if (screenSide != null) {
             tag.putInt("ScreenSide", screenSide.get3DDataValue());
         }
