@@ -31,7 +31,7 @@ public class KriosCore implements ModInitializer {
                 (dispatcher, registryAccess, environment) -> KoiosCommand.register(dispatcher));
         // ADR-053: the Flux Resonator lets other mods' TRE in, from any face.
         team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity(
-                (resonator, side) -> new io.lakio.krios.core.energy.FluxResonatorEnergyAdapter(resonator),
+                (resonator, side) -> io.lakio.krios.core.energy.FluxResonatorEnergyAdapter.of(resonator),
                 io.lakio.krios.core.registry.ModBlockEntities.FLUX_RESONATOR.get());
         // ADR-027: the device scheduler rides the level tick, for every Krios mod.
         ServerTickEvents.END_WORLD_TICK.register(TickManager::tickLevel);

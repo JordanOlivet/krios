@@ -3,6 +3,7 @@ package io.lakio.krios.core.koios;
 import io.lakio.krios.core.energy.EnergyReport;
 import io.lakio.krios.core.network.Network;
 import io.lakio.krios.core.network.NetworkManager;
+import io.lakio.krios.core.network.NetworkNode;
 import net.minecraft.nbt.CompoundTag;
 
 /**
@@ -12,28 +13,23 @@ import net.minecraft.nbt.CompoundTag;
  */
 final class KoiosEnergyHealth {
 
-    private final KoiosCoreBlockEntity core;
+    private final NetworkNode core;
     private int clientPermille = 1000;
     private boolean clientDeficit;
     private boolean lastSyncedDeficit;
 
-    KoiosEnergyHealth(KoiosCoreBlockEntity core) {
+    KoiosEnergyHealth(NetworkNode core) {
         this.core = core;
     }
 
     /**
      * The fill of the machines' buffers per-mille; 1000 (healthy) while none
-     * exist. The core's own reserve (ADR-053) is left out: the alert is
-     * about the machines, and a core that just formed has an empty reserve.
+     * exist. The core's and the Flux Resonators' reserves are left out
+     * (ADR-056): the alert is about the machines.
      */
     int permille() {
         Network network = NetworkManager.networkOf(core);
-        if (network == null) {
-            return 1000;
-        }
-        int capacity = EnergyReport.capacity(network) - core.energyCapacity();
-        int stored = EnergyReport.stored(network) - core.energyStored();
-        return capacity <= 0 ? 1000 : (int) ((long) stored * 1000 / capacity);
+        return network == null ? 1000 : EnergyReport.machineFillPermille(network);
     }
 
     /** Machines are frozen for lack of energy right now (the KOIOS alert). */

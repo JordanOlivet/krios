@@ -43,6 +43,7 @@ public class FluxResonatorBlockEntity extends BlockEntity implements NetworkNode
             return 0;
         }
         // First what the machines had no room for last time: a full reserve would otherwise refuse for good.
+        // A simulated push does it too: the reserve is the resonator's own, whatever becomes of the push.
         pour();
         int rate = KriosConfig.permille(level.getServer(), KriosConfig.Key.ENERGY_CONVERSION);
         long accepted = intake.acceptable(offered, reserve.getCapacity() - reserve.getStored(), rate);
@@ -65,7 +66,7 @@ public class FluxResonatorBlockEntity extends BlockEntity implements NetworkNode
         }
         int given = network.offerEnergy(reserve.getStored(), this);
         if (given > 0) {
-            reserve.consume(given);
+            reserve.extract(given);
             markUnsaved();
         }
     }
@@ -125,6 +126,11 @@ public class FluxResonatorBlockEntity extends BlockEntity implements NetworkNode
     @Override
     public int energyCapacity() {
         return reserve.getCapacity();
+    }
+
+    @Override
+    public boolean isMachineBuffer() {
+        return false;
     }
 
     // --- Network node ---

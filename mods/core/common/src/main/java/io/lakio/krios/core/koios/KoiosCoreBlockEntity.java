@@ -127,7 +127,7 @@ public class KoiosCoreBlockEntity extends BlockEntity
     public void setLevel(Level level) {
         super.setLevel(level);
         if (!level.isClientSide) {
-            // Starts the generator's clock: without a first read, a core nothing draws from would make nothing.
+            // Starts the generator's clock, formed or not: without a first read, a core nothing draws from would make nothing.
             generator.stored(level.getGameTime());
             NetworkManager.addNode(this);
         }
@@ -228,6 +228,11 @@ public class KoiosCoreBlockEntity extends BlockEntity
     @Override
     public int energyCapacity() {
         return generator.capacity();
+    }
+
+    @Override
+    public boolean isMachineBuffer() {
+        return false;
     }
 
     // --- Learning ---

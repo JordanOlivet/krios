@@ -35,6 +35,23 @@ class KriosConfigTest {
     }
 
     @Test
+    void aFileWrittenBeforeASettingExistedDoesNotHoldEverySetting() {
+        KriosConfig.IntSetting added = KriosConfig.registerInt("test_added_since", 1, 0, 2);
+        java.util.Properties file = new java.util.Properties();
+        for (KriosConfig.Key key : KriosConfig.Key.values()) {
+            file.setProperty(key.id(), "1.0");
+        }
+        KriosConfig.intSettings().forEach(setting -> file.setProperty(setting.id(), "1"));
+        KriosConfig.listSettings().forEach(setting -> file.setProperty(setting.id(), ""));
+        org.junit.jupiter.api.Assertions.assertTrue(KriosConfig.holdsEverySetting(file));
+        file.remove(KriosConfig.Key.ENERGY_CONVERSION.id());
+        org.junit.jupiter.api.Assertions.assertFalse(KriosConfig.holdsEverySetting(file), "a rate added since");
+        file.setProperty(KriosConfig.Key.ENERGY_CONVERSION.id(), "1.0");
+        file.remove(added.id());
+        org.junit.jupiter.api.Assertions.assertFalse(KriosConfig.holdsEverySetting(file), "a mod's setting added since");
+    }
+
+    @Test
     void declaredSettingsAnswerTheirDefaultWithNoServerAndTakeNoIdTwice() {
         KriosConfig.IntSetting size = KriosConfig.registerInt("test_size", 256, 16, 1024);
         KriosConfig.ListSetting mods = KriosConfig.registerList("test_mods");

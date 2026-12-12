@@ -22,4 +22,14 @@ public interface EnergyStats {
     int energyStored();
 
     int energyCapacity();
+
+    /**
+     * False for a reserve energy only passes through (the KOIOS core's
+     * generator, a Flux Resonator): it counts in the diagnostic's totals
+     * and stays out of the energy health KOIOS reads, which is about the
+     * machines' buffers. Such a reserve is often empty with nothing wrong.
+     */
+    default boolean isMachineBuffer() {
+        return true;
+    }
 }

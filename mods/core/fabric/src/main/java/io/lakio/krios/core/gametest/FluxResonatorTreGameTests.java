@@ -3,6 +3,7 @@ package io.lakio.krios.core.gametest;
 import java.util.List;
 
 import io.lakio.krios.core.energy.FluxResonatorBlockEntity;
+import io.lakio.krios.core.koios.KoiosBalance;
 import io.lakio.krios.core.registry.ModBlocks;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -21,8 +22,37 @@ public class FluxResonatorTreGameTests {
 
     @GameTestGenerator
     public List<TestFunction> tests() {
-        return List.of(new TestFunction("krios_core_energy", "tre_pushed_into_a_resonator_arrives", CoreGameTests.ARENA,
-                100, 0L, true, FluxResonatorTreGameTests::trePushedIntoAResonatorArrives));
+        return List.of(
+                new TestFunction("krios_core_energy", "tre_pushed_into_a_resonator_arrives", CoreGameTests.ARENA,
+                        100, 0L, true, FluxResonatorTreGameTests::trePushedIntoAResonatorArrives),
+                new TestFunction("krios_core_energy", "two_faces_in_one_transaction_share_the_room", CoreGameTests.ARENA,
+                        100, 0L, true, FluxResonatorTreGameTests::twoFacesInOneTransactionShareTheRoom));
+    }
+
+    /**
+     * A cable that touches two faces pushes into both in one transaction:
+     * the second face sees what the first took, or the energy it accepted
+     * past the reserve's room would be destroyed at the commit.
+     */
+    private static void twoFacesInOneTransactionShareTheRoom(GameTestHelper helper) {
+        BlockPos pos = CoreEnergyGameTests.RESONATOR;
+        helper.setBlock(pos, ModBlocks.FLUX_RESONATOR.get());
+        if (!(helper.getBlockEntity(pos) instanceof FluxResonatorBlockEntity resonator)) {
+            throw new IllegalStateException("no Flux Resonator at " + pos);
+        }
+        int reserve = KoiosBalance.FLUX_RESONATOR_RESERVE;
+        resonator.receive(reserve - 100, false);
+        EnergyStorage top = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(pos), Direction.UP);
+        EnergyStorage bottom = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(pos), Direction.DOWN);
+        try (Transaction transaction = Transaction.openOuter()) {
+            long first = top.insert(100, transaction);
+            long second = bottom.insert(100, transaction);
+            helper.assertTrue(first == 100, "the first face accepted " + first + " of the 100 that fit");
+            helper.assertTrue(second == 0, "the second face accepted " + second + " units the reserve has no room for");
+            transaction.commit();
+        }
+        helper.assertTrue(resonator.energyStored() == reserve, "the reserve holds " + resonator.energyStored());
+        helper.succeed();
     }
 
     /**

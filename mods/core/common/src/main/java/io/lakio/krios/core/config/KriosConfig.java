@@ -223,6 +223,7 @@ public final class KriosConfig {
                 readable = false;
                 Constants.LOG.warn("Could not read {}: the settings not read take their default, and the file is not rewritten", file, e);
             }
+            complete = holdsEverySetting(props);
             for (Key key : KEYS) {
                 String raw = props.getProperty(key.id());
                 if (raw != null) {
@@ -237,7 +238,6 @@ public final class KriosConfig {
             for (IntSetting setting : INT_SETTINGS) {
                 String raw = props.getProperty(setting.id());
                 if (raw == null) {
-                    complete = false;
                     continue;
                 }
                 try {
@@ -250,18 +250,37 @@ public final class KriosConfig {
             for (ListSetting setting : LIST_SETTINGS) {
                 String raw = props.getProperty(setting.id());
                 if (raw == null) {
-                    complete = false;
                     continue;
                 }
                 listValues.set(setting.index(), parseList(raw));
             }
         }
         owner = new WeakReference<>(server);
-        // A missing file, or one written before a mod declared its settings, gets them. An
+        // A missing file, or one written before a setting existed, gets them. An
         // unreadable one is not replaced by the defaults: its settings would be lost.
         if (readable && (!present || !complete)) {
             save(server);
         }
+    }
+
+    /** False for a file written before one of today's settings existed: it is written again, with every setting. */
+    static boolean holdsEverySetting(Properties props) {
+        for (Key key : KEYS) {
+            if (props.getProperty(key.id()) == null) {
+                return false;
+            }
+        }
+        for (IntSetting setting : INT_SETTINGS) {
+            if (props.getProperty(setting.id()) == null) {
+                return false;
+            }
+        }
+        for (ListSetting setting : LIST_SETTINGS) {
+            if (props.getProperty(setting.id()) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void save(MinecraftServer server) {
@@ -279,7 +298,7 @@ public final class KriosConfig {
         try {
             Files.createDirectories(file.getParent());
             try (OutputStream out = Files.newOutputStream(file)) {
-                props.store(out, "Krios server config: difficulty multipliers ("
+                props.store(out, "Krios server config: multipliers and rates ("
                         + MIN_VALUE + "-" + MAX_VALUE + ", 1.0 = default) and the mods' settings "
                         + "(lists comma separated); editable in game with /krios_core config");
             }
