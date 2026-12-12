@@ -112,8 +112,8 @@ public class KoiosCoreRenderer implements BlockEntityRenderer<KoiosCoreBlockEnti
                 default -> poseStack.mulPose(Axis.YP.rotationDegrees(-side.toYRot()));
             }
             PoseStack.Pose pose = poseStack.last();
-            float bootT = core.getClientBootStart() > 0
-                    ? time - core.getClientBootStart() : Float.MAX_VALUE;
+            float bootT = core.headClock().bootStart() > 0
+                    ? time - core.headClock().bootStart() : Float.MAX_VALUE;
             if (bootT < BOOT_TICKS) {
                 renderBootStatic(pose, vc, bootT);
             } else if (core.isNetworkFault()) {
@@ -255,12 +255,12 @@ public class KoiosCoreRenderer implements BlockEntityRenderer<KoiosCoreBlockEnti
         quad(pose, vc, -1.05F, -0.84F, 0.06F, 1.68F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb, 0.85F);
         quad(pose, vc, 0.99F, -0.84F, 0.06F, 1.68F, Z_FRAME_NODE, 56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, fr, fg, fb, 0.85F);
 
-        float levelUpT = core.getClientLevelUpStart() > 0
-                ? time - core.getClientLevelUpStart() : Float.MAX_VALUE;
-        float pulseT = core.getClientPulseStart() > 0
-                ? time - core.getClientPulseStart() : Float.MAX_VALUE;
-        float tierUpT = core.getClientTierUpStart() > 0
-                ? time - core.getClientTierUpStart() : Float.MAX_VALUE;
+        float levelUpT = core.headClock().levelUpStart() > 0
+                ? time - core.headClock().levelUpStart() : Float.MAX_VALUE;
+        float pulseT = core.headClock().pulseStart() > 0
+                ? time - core.headClock().pulseStart() : Float.MAX_VALUE;
+        float tierUpT = core.headClock().tierUpStart() > 0
+                ? time - core.headClock().tierUpStart() : Float.MAX_VALUE;
         boolean celebrating = levelUpT < LEVEL_UP_TICKS || tierUpT < TIER_UP_TICKS;
 
         // Eyes track the nearest player (horizontal screens only).
@@ -318,7 +318,7 @@ public class KoiosCoreRenderer implements BlockEntityRenderer<KoiosCoreBlockEnti
         // flash so a busy factory reads busier without extra events.
         // Harmonized 0.13 margin to the screen's right and bottom edges in
         // the pulse state; the calm dot shares the same center.
-        if (pulseT < PULSE_TICKS + Math.min(core.getClientPulseOps() - 1, PULSE_MAX_EXTRA_TICKS)) {
+        if (pulseT < PULSE_TICKS + Math.min(core.headClock().pulseOps() - 1, PULSE_MAX_EXTRA_TICKS)) {
             quad(pose, vc, 1.21F, -1.37F, 0.16F, 0.16F, Z_FEATURES,
                     56 / ATLAS, 0, 64 / ATLAS, 8 / ATLAS, 0.62F, 0.94F, 1F, 1F);
         } else {
