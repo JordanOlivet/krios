@@ -100,3 +100,23 @@ loom {
         }
     }
 }
+
+// The dev (named) jar as a variant of its own, as Core's: Storage's dev runs
+// load Industry beside it (the default variants carry the remapped jar,
+// which only Loom's mod configurations can read).
+configurations {
+    devElements {
+        canBeConsumed = true
+        canBeResolved = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+        }
+        outgoing.capability("${group}:${mod_id}-fabric-dev:${version}")
+    }
+}
+artifacts {
+    devElements(tasks.named('jar'))
+}
