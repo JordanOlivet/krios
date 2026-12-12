@@ -13,6 +13,7 @@ import io.lakio.krios.storage.Constants;
 import io.lakio.krios.storage.StorageBalance;
 import io.lakio.krios.storage.inventory.ItemInventory;
 import io.lakio.krios.storage.logic.TransferBudget;
+import io.lakio.krios.storage.menu.TransceiverMenu;
 import io.lakio.krios.storage.network.NetworkStorage;
 import io.lakio.krios.storage.platform.StorageServices;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -81,6 +84,13 @@ public final class TransceiverPiece implements ConduitPiece {
     public void filterChanged(PieceContext context) {
         context.changed();
         context.alert();
+    }
+
+    @Override
+    public MenuProvider menu(PieceContext context) {
+        return new SimpleMenuProvider(
+                (containerId, inventory, player) -> new TransceiverMenu(containerId, inventory, this, context),
+                Component.translatable("item." + Constants.MOD_ID + ".quantum_transceiver"));
     }
 
     @Override
@@ -152,7 +162,7 @@ public final class TransceiverPiece implements ConduitPiece {
     }
 
     /** One stack per different item of {@code stacks}, its count the sum. */
-    static List<ItemStack> kinds(List<ItemStack> stacks) {
+    public static List<ItemStack> kinds(List<ItemStack> stacks) {
         List<ItemStack> kinds = new ArrayList<>();
         for (ItemStack stack : stacks) {
             ItemStack known = null;

@@ -19,10 +19,14 @@
         "main": [
             "io.lakio.krios.storage.KriosStorage"
         ],
+        "client": [
+            "io.lakio.krios.storage.client.KriosStorageClient"
+        ],
         "fabric-gametest": [
             "io.lakio.krios.storage.gametest.StorageGameTests",
             "io.lakio.krios.storage.gametest.InventoryGameTests",
-            "io.lakio.krios.storage.gametest.TransportGameTests"
+            "io.lakio.krios.storage.gametest.TransportGameTests",
+            "io.lakio.krios.storage.gametest.PieceMenuGameTests"
         ]
     },
     "depends": {
