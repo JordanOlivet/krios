@@ -1,0 +1,113 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+            // -Pquickplay=<world folder>: open straight into that singleplayer world.
+            if (project.hasProperty('quickplay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickplay').toString())
+            }
+            // -Prehearsal[=background|minimized|normal]: an automated run under Rehearsal, the
+            // client test mod (tools/acceptance/client_acceptance.py). Its own game directory,
+            // so it never touches the dev client's options and saves, and a fixed window size
+            // for screenshots that compare. The tool puts Rehearsal's jar in that directory's
+            // mods folder (ADR-048): this build knows nothing of where it comes from.
+            if (project.hasProperty('rehearsal')) {
+                gameDirectory = project.file('runs/rehearsal')
+                systemProperty('rehearsal', 'true')
+                // The terminals' readout and named controls, for the scenarios.
+                systemProperty('rehearsal.extensions', 'io.lakio.krios.core.integration.rehearsal.TerminalExtension')
+                def window = project.property('rehearsal').toString()
+                if (window in ['background', 'minimized']) {
+                    systemProperty('rehearsal.window', window)
+                }
+                programArguments.addAll('--width', '1280', '--height', '720')
+            }
+            // -Pquickplayserver=<host:port>: join that server at launch (a client against a
+            // dedicated server: what single player never sends over the wire).
+            if (project.hasProperty('quickplayserver')) {
+                programArguments.addAll('--quickPlayMultiplayer', project.property('quickplayserver').toString())
+            }
+        }
+        data {
+            data()
+
+            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+
+        }
+        // ADR-035: the game test server runs every registered test and exits with the
+        // number of required tests that failed (tools/acceptance/gametest.py reads it).
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('runs/gametest')
+            // The tests of every Krios mod loaded share core's arena (krios_core:gametest/empty):
+            // NeoForge keeps only the tests whose structure is in an enabled namespace.
+            systemProperty('neoforge.enabledGameTestNamespaces', 'krios_core,krios_storage')
+        }
+        server {
+            server()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+dependencies {
+    // Krios: Core, a mod on the classpath in dev and a declared dependency in the jar.
+    implementation("io.lakio.krios.core:krios_core-neoforge:${krios_core_version}") {
+        capabilities {
+            requireCapability 'io.lakio.krios.core:krios_core'
+        }
+    }
+}
+
+// Runtime of this build's own dev runs only: unlike runtimeOnly, a build
+// that includes this one (composite) does not inherit it.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Krios: Industry beside this mod in the dev runs (settings.gradle), never a dependency.
+    if (dev_industry == 'true') {
+        localRuntime("io.lakio.krios:krios_industry-neoforge:${krios_industry_version}") {
+            capabilities {
+                requireCapability 'io.lakio.krios:krios_industry'
+            }
+        }
+    }
+    // A recipe viewer in the dev runs, as in the other mods (ADR-029).
+    if (dev_recipe_viewer in ['jei', 'both']) {
+        // -Pjei_runtime_version=<version>: run against another JEI than the API compiled against.
+        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${findProperty('jei_runtime_version') ?: jei_version}"
+    }
+    if (dev_recipe_viewer in ['emi', 'both']) {
+        localRuntime "dev.emi:emi-neoforge:${emi_version}"
+    }
+}
