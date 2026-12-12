@@ -14,7 +14,7 @@ Merged on 2026-12-12 (pull request 35, ADR-055).
 - [x] P1.2 The mounted conduit, `krios_core:mounted_conduit`: a second block that replaces a Neural Conduit when its first piece is set and turns back into one when its last piece is taken off. It holds the block entity; each face is one of three states (empty, conduit, piece: 729 states); it joins the network as a node. Breaking it drops a Neural Conduit and its pieces.
 - [x] P1.3 Saved data: the pieces by face and by type id. A piece whose mod is absent stays inert in the saved data and comes back when the mod returns.
 - [x] P1.4 Gestures: a piece in hand on the conduit sets it on the face clicked; an empty hand on a piece opens its screen; the Calibrator, before its diagnostic and blueprint actions, switches a piece's mode (right click) and takes it off (sneak right click). A piece taken off comes back factory-new.
-- [~] P1.5 Rendering: a block entity renderer draws each piece on its face, on both loaders. Its cost is not measured. (remains: Fabric and a real piece's model, with Storage's first piece in P4; seen on NeoForge with a temporary piece, the user, 2026-12-12)
+- [x] P1.5 Rendering: a block entity renderer draws each piece on its face, on both loaders. Its cost is not measured. (seen on NeoForge with a temporary piece by the user, 2026-12-12, then on both loaders with the Quantum Transceiver's own model in P4's client scenario)
 
 ## P2 — Core: energy (ADR-053)
 
@@ -37,21 +37,21 @@ Merged on 2026-12-12 (pull request 37).
 
 ## P4 — Storage: transport
 
-In progress on the branch `feat/storage-transport`.
+Done on the branch `feat/storage-transport` (ADR-057).
 
-- [~] P4.1 The pure engine, with no world: the two filter modes, the storing order, the drawing order, the rate per tier (8, 64, 512 items per second, no limit), the energy cost of an item. Unit tests. (remains: all of it, on the branch)
-- [ ] P4.2 An inventory adapter per loader that lists a content as well as inserting and extracting (NeoForge item handler, Fabric Transfer API). Industry's `IItemAccess` does not move.
-- [ ] P4.3 The storage index of a network: its Storage Indexers, rebuilt when the network changes.
-- [ ] P4.4 The Quantum Transceiver: input and output, ON/OFF, nine filter lines, the cadence on the device scheduler, the energy cost through the network's pool.
-- [ ] P4.5 The Storage Indexer: priority, nine filter lines, a double chest counted once.
-- [ ] P4.6 Their screens (mockups of 2026-12-06), the status line as KOIOS's voice, the Calibrator hint, `readout()` and `controls()`.
-- [ ] P4.7 Game tests: chest to chest through the storage, sorting, a face closed by hand respected, an output with no filter does nothing, a network with no energy moves nothing, taking out by hand stays free.
+- [x] P4.1 The pure engine, with no world: the two filter modes, the storing order, the drawing order, the rate per tier (8, 64, 512 items per second, no limit), the energy cost of an item. Unit tests.
+- [x] P4.2 An inventory adapter per loader that lists a content as well as inserting and extracting (NeoForge item handler, Fabric Transfer API). Industry's `IItemAccess` does not move.
+- [x] P4.3 The storage index of a network: its Storage Indexers, rebuilt when the network changes.
+- [x] P4.4 The Quantum Transceiver: input and output, ON/OFF, nine filter lines, the cadence on the device scheduler, the energy cost through the network's pool.
+- [x] P4.5 The Storage Indexer: priority, nine filter lines, a double chest counted once.
+- [x] P4.6 Their screens (mockups of 2026-12-06), the status line as KOIOS's voice, the Calibrator hint, `readout()` and `controls()`. (the mark of an identical line was not seen in a capture: no scenario command clicks the right button; its reading at the real size is the user's to judge in play, as the design says)
+- [x] P4.7 Game tests: chest to chest through the storage, sorting, a face closed by hand respected, an output with no filter does nothing, a network with no energy moves nothing, ~~taking out by hand stays free~~ (moved to P5: nothing is taken by hand before the Storage Console). The face closed by hand is tested in its vanilla form, a furnace's sides; with a Krios machine it is the play test of cases 19 and 20 (R1).
 
 ## P5 — Storage: the Storage Console
 
 - [ ] P5.1 Krios's first custom packets, in Storage only and for the Console only (the user, 2026-12-06): the storage's content to the client, taking and putting to the server, on both loaders. An ADR.
 - [ ] P5.2 The Storage Console as a piece: grid, search, sort, the network's energy gauge, deposit paid in energy, taking out free.
-- [ ] P5.3 A client scenario under Rehearsal, its screenshots read.
+- [ ] P5.3 A client scenario under Rehearsal, its screenshots read. The client tool takes the mod to run (it names `mods/industry` in a constant, and its file is in the ratchet baseline: an extraction first); `tools/acceptance/storage/pieces.cmd`, run by hand in P4, joins it. Taking out by hand stays free: its test comes here.
 
 ## Release
 
