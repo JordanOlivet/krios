@@ -103,7 +103,10 @@ public class ConduitPieceGameTests {
                 test("a_click_on_a_piece_asks_for_its_screen", ConduitPieceGameTests::aClickOnAPieceAsksForItsScreen),
                 test("a_piece_works_on_the_scheduler", ConduitPieceGameTests::aPieceWorksOnTheScheduler),
                 test("a_taken_face_refuses_a_second_piece", ConduitPieceGameTests::aTakenFaceRefusesASecondPiece),
-                test("a_mounted_conduit_is_no_machine", ConduitPieceGameTests::aMountedConduitIsNoMachine));
+                test("a_mounted_conduit_is_no_machine", ConduitPieceGameTests::aMountedConduitIsNoMachine),
+                test("a_piece_set_or_taken_off_renews_the_network", ConduitPieceGameTests::aPieceSetOrTakenOffRenewsTheNetwork),
+                test("a_piece_draws_energy_from_a_valid_network_only",
+                        ConduitPieceGameTests::aPieceDrawsEnergyFromAValidNetworkOnly));
     }
 
     private static TestFunction test(String name, java.util.function.Consumer<GameTestHelper> body) {
@@ -262,6 +265,53 @@ public class ConduitPieceGameTests {
                 helper.absolutePos(CONDUIT));
         helper.assertTrue(menu.machineCount() == 0, "the diagnostic counts " + menu.machineCount() + " machines, not 0");
         helper.succeed();
+    }
+
+    /**
+     * A second piece on a conduit already mounted, and a piece taken off,
+     * each give the network a new snapshot: what a mod derived from the old
+     * one (its storages) is not read again.
+     */
+    private static void aPieceSetOrTakenOffRenewsTheNetwork(GameTestHelper helper) {
+        helper.setBlock(CONDUIT, ModBlocks.NEURAL_CONDUIT.get());
+        mount(helper, Direction.NORTH);
+        BlockPos absolute = helper.absolutePos(CONDUIT);
+        Network first = NetworkManager.networkAt(helper.getLevel(), absolute);
+        mount(helper, Direction.UP);
+        Network second = NetworkManager.networkAt(helper.getLevel(), absolute);
+        helper.assertTrue(first != null && second != null && first != second, "a second piece left the network's snapshot in place");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        click(helper, player, new ItemStack(ModItems.CALIBRATOR.get()), Direction.UP);
+        Network third = NetworkManager.networkAt(helper.getLevel(), absolute);
+        helper.assertTrue(third != null && third != second, "a piece taken off left the network's snapshot in place");
+        helper.succeed();
+    }
+
+    /** A piece draws from the pool of a network with a formed core, and nothing from a conduit alone. */
+    private static void aPieceDrawsEnergyFromAValidNetworkOnly(GameTestHelper helper) {
+        BlockPos alone = new BlockPos(6, 1, 6);
+        BlockPos onNetwork = new BlockPos(4, 2, 2);
+        CoreGameTests.buildShell(helper);
+        helper.setBlock(onNetwork, ModBlocks.NEURAL_CONDUIT.get());
+        helper.setBlock(alone, ModBlocks.NEURAL_CONDUIT.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (BlockPos pos : List.of(onNetwork, alone)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COMPARATOR));
+            BlockPos absolute = helper.absolutePos(pos);
+            helper.useBlock(pos, player, new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 2 / 16.0, 0), Direction.UP, absolute, false));
+        }
+        helper.runAfterDelay(20, () -> {
+            if (!(helper.getBlockEntity(onNetwork) instanceof MountedConduitBlockEntity fed)
+                    || !(helper.getBlockEntity(alone) instanceof MountedConduitBlockEntity orphan)) {
+                throw new IllegalStateException("the two conduits are not mounted");
+            }
+            int drawn = fed.context(Direction.UP).drawEnergy(10);
+            helper.assertTrue(drawn == 10, "the piece drew " + drawn + " E of the 10 asked on a valid network");
+            int none = orphan.context(Direction.UP).drawEnergy(10);
+            helper.assertTrue(none == 0, "the piece drew " + none + " E with no core");
+            helper.succeed();
+        });
     }
 
     /** A piece that ticks is visited by the device scheduler, on its own cadence. */

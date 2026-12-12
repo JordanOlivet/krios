@@ -81,6 +81,7 @@ public class MountedConduitBlockEntity extends BlockEntity implements NetworkNod
         pieces.set(face, type, type.create());
         refreshDevices();
         changed();
+        piecesChanged();
     }
 
     /** Takes the piece of a known kind off that face; returns its kind, or null when there was none. */
@@ -93,7 +94,19 @@ public class MountedConduitBlockEntity extends BlockEntity implements NetworkNod
         pieces.clear(face);
         refreshDevices();
         changed();
+        piecesChanged();
         return type;
+    }
+
+    /**
+     * A network is a snapshot, and a mod keeps what it derives from one (the
+     * storages of a network) as long as the snapshot lives: a piece set or
+     * taken off renews it, as a controller that forms does.
+     */
+    private void piecesChanged() {
+        if (level != null && !level.isClientSide) {
+            NetworkManager.nodeChanged(this);
+        }
     }
 
     private void changed() {
@@ -232,6 +245,12 @@ public class MountedConduitBlockEntity extends BlockEntity implements NetworkNod
         @Override
         public Network network() {
             return NetworkManager.networkOf(MountedConduitBlockEntity.this);
+        }
+
+        @Override
+        public int drawEnergy(int amount) {
+            Network network = network();
+            return network == null ? 0 : network.requestEnergy(amount, MountedConduitBlockEntity.this);
         }
 
         @Override
