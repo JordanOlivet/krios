@@ -529,13 +529,13 @@ krios set codex on
 wait until krios.codex.open true
 wait until krios.codexUnread false
 wait until krios.codex.page koios
-wait until krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,quantum_mining_rig,network,conduit,calibrator
+wait until krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,quantum_mining_rig,network,conduit,energy,calibrator
 wait until krios.codex.locked modules,critical
 state
 #expect state krios.codex.open true
 #expect state krios.codexUnread false
 #expect state krios.codex.page koios
-#expect state krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,quantum_mining_rig,network,conduit,calibrator
+#expect state krios.codex.entries koios,progression,diversity,thermal_reactor,magma_reactor,photon_array,fractal_grinder,plasma_forge,chrono_farmer,cyclic_forester,quantum_lure,breeding_pod,harvest_pod,phase_death_field,bio_synthesizer,quantum_mining_rig,network,conduit,energy,calibrator
 #expect state krios.codex.locked modules,critical
 screenshot 15-codex
 krios press codex.entry.progression

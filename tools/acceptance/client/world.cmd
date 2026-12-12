@@ -25,6 +25,7 @@ command fill 4 200 3 20 200 3 krios_core:neural_conduit
 command setblock 8 200 2 krios_industry:thermal_reactor
 command setblock 12 200 2 krios_industry:fractal_grinder
 command setblock 16 200 2 krios_industry:chrono_farmer
+command setblock 20 200 2 krios_core:flux_resonator
 command item replace block 8 200 2 container.0 with minecraft:coal_block 16
 command item replace block 12 200 2 container.0 with minecraft:cobblestone 32
 # The four ores, and a vanilla ore next to them: it must stay dark at night.
@@ -121,6 +122,15 @@ wait until krios.hint.lines Zone 9 × 9 × 1 / Right Button: network diagnostic 
 state
 #expect state krios.hint.subject Chrono Farmer
 #expect state krios.hint.lines Zone 9 × 9 × 1 / Right Button: network diagnostic / Left Shift + Right Button: blueprint here
+
+# The Flux Resonator (ADR-056): one more network block, with its name.
+tp 20.5 200 0.2 0 30
+wait until krios.hint.subject Flux Resonator
+state
+#expect state krios.hint.target network_block
+#expect state krios.hint.subject Flux Resonator
+#expect state krios.hint.lines Right Button: network diagnostic / Left Shift + Right Button: blueprint here
+screenshot 03c2-flux-resonator hud
 
 # The sky: the general gestures, and the zones the Calibrator shows.
 tp 16.5 200 0.2 0 -80
