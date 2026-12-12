@@ -34,7 +34,8 @@ MODS = ("core", "industry", "storage")
 def gradle(mod_dir: Path, *args: str) -> list[str]:
     if os.name == "nt":
         return ["cmd", "/c", str(mod_dir / "gradlew.bat"), *args]
-    return [str(mod_dir / "gradlew"), *args]
+    # Through sh: the wrapper's executable bit is not set in every mod (mods/core's is not).
+    return ["sh", str(mod_dir / "gradlew"), *args]
 
 
 def kill_tree(process: subprocess.Popen) -> None:

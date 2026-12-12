@@ -41,7 +41,7 @@ jobs:
     with:
       working-directory: mods/industry
       artifact-name: krios_industry-jars
-      # The project's check (ADR-045 to ADR-047: both mods' assets, the file sizes, the ADR numbers, the
-      # white space hygiene, the roadmap, the Python analysis, both mods' Java analysis and unit tests), then both mods'
-      # game tests on both loaders, since Industry loads core.
+      # The project's check (ADR-045 to ADR-047: the mods' assets, the file sizes, the ADR numbers, the
+      # white space hygiene, the roadmap, the Python analysis, the mods' Java analysis and unit tests), then the
+      # game tests of Industry and of core on both loaders, since Industry loads core. Storage's are its own CI's.
       checks: uv run tools/check.py && uv run tools/acceptance/gametest.py
