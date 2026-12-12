@@ -185,7 +185,7 @@ use <x> <y> <z> [face]          right-click a block, within 5 blocks
 wait screen                     until a screen is open; replies with its title, menu and items
 cursor in <x> <y> | cursor slot <n> | cursor <x> <y>     a virtual mouse cursor
 cursor point <control>          the virtual cursor on a terminal's control, by its name
-click [shift], key <name>, slot <n>     input through the game's own path
+click [left|right|middle] [shift] [ctrl] [alt], key <name>, slot <n> [left|right|shift|middle|drop]     input through the game's own path
 drag <dx> <dy>                  a press at the virtual cursor, a move by dx, dy GUI pixels, a release
 screenshot <name> [hud]
 state                           the game's state, and under "krios" what the open terminal shows
