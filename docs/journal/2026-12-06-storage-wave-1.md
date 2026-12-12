@@ -207,8 +207,8 @@ Tried and ruled out:
 
 Verified:
 
-- Unit tests (`gradlew :common:test -Pdev_industry=false` in `mods/storage`): 17, each seen failing in three rounds of planted bugs.
-- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 45 on NeoForge and 46 on Fabric, Core's 24 and 25 among them (two new in Core: the snapshot renewed, the energy drawn). Storage's own are 21: one of the bootstrap, three of the inventories, ten of transport, seven of the menus. Each was seen failing on a planted bug, on both loaders (Core's two on NeoForge).
+- Unit tests (`gradlew :common:test -Pdev_industry=false` in `mods/storage`): 19, each seen failing on planted bugs (17 in three rounds, the two the review brought in a fourth). One more in Core (`KoiosBalanceTest`, the cost in thousandths), seen failing too.
+- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 50 on NeoForge and 51 on Fabric, Core's 24 and 25 among them (two new in Core: the snapshot renewed, the energy drawn). Storage's own are 26: one of the bootstrap, three of the inventories, fifteen of transport (five after the review), seven of the menus. Each was seen failing on a planted bug, on both loaders (Core's two on NeoForge).
 - Clients: the scenario on the NeoForge and the Fabric dev clients of `mods/storage`: 95 commands, 18 expectations, none failed, no error in the log. Screenshots read on both: the pieces drawn on their conduit under the chests, the Transceiver's screen as an input and as an output with and without a filter and switched off, the Indexer's screen with the slot and the kind the input filled, the Calibrator's hint on the piece with its status and its two actions.
 
 Not verified:
@@ -217,4 +217,15 @@ Not verified:
 - Another mod's inventory or pipe (a drawer, a pipe pushing into a served block): vanilla blocks only.
 - Krios machines with a piece (cases 19 and 20): the play test with Industry, before the release (R1).
 - The cost of a visit on a large storage: not measured. A visit lists the served inventory, and an output lists the storage.
+
+Review (an agent without the conversation, on the diff and the rules; read only). It found no fault in the menus' clicks, the cache's keys, Core's snapshot renewal, the adapters' simulations or the lifecycle of the device.
+
+- Fixed, the test seen failing first: two Storage Indexers on one inventory (the halves of a double chest) each promised its free places, so an input drew twice what fit; from a source that takes nothing back (a furnace's result, from below) the rest fell at the conduit, at every visit. A move now goes one storage at a time (`two_indexers_on_one_inventory_never_overfill_it`: the furnace held 16 ingots, not 18).
+- Fixed, the test seen failing first: an input on a chest that was also the network's storage moved its items onto itself, said "Moving items." and paid for each. The served inventory is left out of the storages (`an_inventory_never_moves_onto_itself`: it drew 4 E).
+- Fixed, the test seen failing first: the storage listed one inventory per position, so a furnace given from above and from below showed one side's slots only; an output could never see its result. A block whose sides may differ is listed side by side (`each_side_of_a_sided_block_is_listed`).
+- Fixed, no test reaches it: a Storage Indexer facing a chunk that is not loaded loaded it at every move (`ItemInventories.find` reads a loaded chunk only; a game test's chunks are all loaded).
+- Fixed, with unit tests: the energy to draw overflowed an int for a huge move at the last tier and left the piece on "no energy" (`TransferBudget.energyToDraw`, in long).
+- Fixed: Storage read the server's `energy_cost` itself, where the rule is that a cost goes through `KoiosBalance` (`scaledEnergyCostMilli`, in Core); Fabric's insert filled the first slot where NeoForge's tops up the stacks already there (`StorageUtil.insertStacking`); the French "sans limite" passed the rail and two voice lines wrapped to three lines over the inventory's label (shorter texts; not seen on a capture in French, estimated from the glyph widths); the identical mark drew over a stack in hand; a status that flipped between working and idle sent the conduit to the players near at each flip.
+- Tests added that the review asked for, each seen failing on a planted bug: the priority orders storing and drawing in a world; a Quantum Transceiver comes back from its saved form; a visit draws the energy of what it moved.
+- Left: the roadmap's line on `main` still says P4 remains; it is `main`'s to say, at the merge. A test of `giveBack` (what does not fit goes back, then falls): no vanilla inventory refuses what it just said it took, so nothing reaches it; the test of two Indexers on one inventory is what made it run before the fix.
 
