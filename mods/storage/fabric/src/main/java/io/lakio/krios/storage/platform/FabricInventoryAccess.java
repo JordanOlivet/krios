@@ -7,7 +7,9 @@ import io.lakio.krios.storage.inventory.ItemInventory;
 import io.lakio.krios.storage.platform.services.IInventoryAccess;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -44,7 +46,11 @@ public class FabricInventoryAccess implements IInventoryAccess {
                 return 0;
             }
             try (Transaction transaction = Transaction.openOuter()) {
-                long moved = storage.insert(ItemVariant.of(model), count, transaction);
+                // Where the storage has slots, the stacks already there are topped up before an empty slot is
+                // taken, as NeoForge's insert does; a storage with none decides alone.
+                long moved = storage instanceof SlottedStorage<ItemVariant> slotted
+                        ? StorageUtil.insertStacking(slotted.getSlots(), ItemVariant.of(model), count, transaction)
+                        : storage.insert(ItemVariant.of(model), count, transaction);
                 if (!simulate) {
                     transaction.commit();
                 }

@@ -3,6 +3,8 @@ package io.lakio.krios.storage.logic;
 /**
  * How many items one visit of a Quantum Transceiver may move: the rate the
  * core's tier gives (ADR-052) and the energy the network gave (ADR-053).
+ * A cost and an energy held are in one unit, whichever the caller counts
+ * in; the piece counts in thousandths of E.
  */
 public final class TransferBudget {
 
@@ -26,16 +28,30 @@ public final class TransferBudget {
         return Math.max(1, (int) ((long) itemsPerSecond * cadenceTicks / TICKS_PER_SECOND));
     }
 
-    /** The items {@code energy} pays for, {@code wanted} at most; all of them when an item costs nothing. */
-    public static int affordable(int wanted, int energy, int costPerItem) {
+    /** The items {@code held} pays for, {@code wanted} at most; all of them when an item costs nothing. */
+    public static int affordable(int wanted, long held, int costPerItem) {
         if (costPerItem <= 0) {
             return wanted;
         }
-        return Math.min(wanted, energy / costPerItem);
+        return (int) Math.min(wanted, held / costPerItem);
     }
 
-    /** The energy {@code items} cost, capped where an int ends (a rate with no limit asks for the most). */
-    public static int cost(int items, int costPerItem) {
-        return (int) Math.min(Integer.MAX_VALUE, (long) items * costPerItem);
+    /** What {@code items} cost: a long, since a rate with no limit times a cost passes an int. */
+    public static long cost(int items, int costPerItem) {
+        return (long) items * costPerItem;
+    }
+
+    /**
+     * The whole units of energy to draw so that {@code wanted} items are
+     * paid, {@code perUnit} of the cost's unit in one unit of energy (1000
+     * for a cost in thousandths), with {@code held} already there. Rounded
+     * up, never negative, and no more than an int holds.
+     */
+    public static int energyToDraw(int wanted, int costPerItem, long held, int perUnit) {
+        long missing = cost(wanted, costPerItem) - held;
+        if (missing <= 0) {
+            return 0;
+        }
+        return (int) Math.min(Integer.MAX_VALUE, (missing + perUnit - 1) / perUnit);
     }
 }

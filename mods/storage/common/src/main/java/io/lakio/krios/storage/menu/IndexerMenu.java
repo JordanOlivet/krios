@@ -3,10 +3,10 @@ package io.lakio.krios.storage.menu;
 import java.util.List;
 
 import io.lakio.krios.core.cable.piece.PieceContext;
+import io.lakio.krios.storage.inventory.ItemInventories;
 import io.lakio.krios.storage.inventory.ItemInventory;
 import io.lakio.krios.storage.piece.IndexerPiece;
 import io.lakio.krios.storage.piece.TransceiverPiece;
-import io.lakio.krios.storage.platform.StorageServices;
 import io.lakio.krios.storage.registry.ModMenus;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -65,8 +65,7 @@ public class IndexerMenu extends PieceMenu {
             return;
         }
         readAt = now;
-        ItemInventory inventory = StorageServices.INVENTORIES.find(context.level(), context.servedPos(),
-                context.face().getOpposite());
+        ItemInventory inventory = ItemInventories.find(context.level(), context.servedPos(), context.face().getOpposite());
         if (inventory == null) {
             slots = 0;
             slotsUsed = 0;
@@ -76,7 +75,7 @@ public class IndexerMenu extends PieceMenu {
         List<ItemStack> contents = inventory.contents();
         slots = Math.min(Short.MAX_VALUE, inventory.slots());
         slotsUsed = Math.min(Short.MAX_VALUE, contents.size());
-        kinds = Math.min(Short.MAX_VALUE, TransceiverPiece.kinds(contents).size());
+        kinds = Math.min(Short.MAX_VALUE, TransceiverPiece.kinds(contents, stack -> true).size());
     }
 
     @Override
