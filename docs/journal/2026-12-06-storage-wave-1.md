@@ -56,10 +56,12 @@ Verified:
 - GameTests (`uv run tools/acceptance/gametest.py --core`): Industry 57 and Core alone 16, on NeoForge and Fabric; the nine rules of `ConduitPieceGameTests` among them. Each was seen failing in one NeoForge run with seven bugs planted at once (the stack kept, the refusal toward a conduit dropped, no plain conduit back, no drop of the piece, no mode switch, no screen asked, no device held), each with its own message.
 - The check (`uv run tools/check.py`) on each commit of the branch.
 
+- A play test by the user (2026-12-12, NeoForge dev client), with a piece declared for it on the comparator, in `CommonClass`, never committed and removed after: the piece set on the face toward a chest, drawn there turned toward it, over an arm, the stack losing one; the Calibrator's hint naming the mode and the take-off, the sneak click giving the comparator back and the plain conduit; breaking dropping a Neural Conduit and the comparator. "1 ok, 2 ok, 3 ok". The log shows the Calibrator's plain click switching the mode, before and after a reload of the world.
+
 Not verified:
 
-- The rendering of a piece: Core declares no piece, so nothing is drawn until Storage's first one (P4); its cost per frame is not measured.
-- The hint's two piece lines on screen: no client scenario, for the same reason.
+- The rendering on Fabric, and with a real piece's model (Storage's, in P4); its cost per frame is not measured.
+- The hint's two piece lines in a client scenario: no piece exists in Core to aim at.
 
 Review (an agent without the conversation, on the diff and the rules):
 
