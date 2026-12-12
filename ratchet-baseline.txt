@@ -11,6 +11,5 @@
 755 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/forge/PlasmaForgeBlockEntity.java
 740 mods/core/common/src/main/java/io/lakio/krios/core/client/screen/HologramFacePanel.java
 674 mods/industry/common/src/main/java/io/lakio/krios/industry/machine/reactor/ThermalReactorBlockEntity.java
-643 mods/core/common/src/main/java/io/lakio/krios/core/koios/KoiosCoreBlockEntity.java
 625 mods/industry/common/src/main/java/io/lakio/krios/industry/gametest/MiningRigGameTests.java
 622 tools/acceptance/client_acceptance.py
