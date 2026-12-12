@@ -30,6 +30,12 @@ public interface PieceContext {
     @Nullable
     Network network();
 
+    /**
+     * Draws up to {@code amount} of energy from the network's pool (ADR-053)
+     * and returns what came; nothing on a network that is not valid.
+     */
+    int drawEnergy(int amount);
+
     /** The piece's settings changed: save them and show them to the players near. */
     void changed();
 

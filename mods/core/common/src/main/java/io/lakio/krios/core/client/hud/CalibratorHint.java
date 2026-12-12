@@ -218,6 +218,7 @@ public final class CalibratorHint {
         MountedConduitBlockEntity conduit = (MountedConduitBlockEntity) level.getBlockEntity(pos);
         ConduitPiece piece = conduit.piece(face);
         List<Component> lines = new ArrayList<>();
+        addDetail(lines, piece.statusLine());
         lines.add(piece.switchesMode() ? pieceMode() : diagnostic());
         lines.add(pieceTakeOff());
         return new Content(CalibratorTarget.CONDUIT_PIECE,

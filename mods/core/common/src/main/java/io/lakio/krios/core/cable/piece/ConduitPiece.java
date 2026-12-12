@@ -3,6 +3,7 @@ package io.lakio.krios.core.cable.piece;
 import io.lakio.krios.core.tick.DeviceHandle;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,6 +29,16 @@ public interface ConduitPiece {
      */
     @Nullable
     default MenuProvider menu(PieceContext context) {
+        return null;
+    }
+
+    /**
+     * What the piece says of itself in one line (why it does nothing, what
+     * it does): the Calibrator's hint shows it when it aims at the piece.
+     * Read on the client, from the copy the conduit sends; null for nothing.
+     */
+    @Nullable
+    default Component statusLine() {
         return null;
     }
 
