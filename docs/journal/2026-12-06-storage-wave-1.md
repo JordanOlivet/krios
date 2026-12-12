@@ -132,3 +132,35 @@ The user's decisions on P2 (2026-12-12), to the three points put to him:
 1. The conversion loop: "On plafonne". `energy_conversion` goes from 0 to 1 (`KriosConfig.Key.maxPermille`, a unit test seen failing on a planted bug). The multipliers keep their 0 to 10.
 2. The flickering alert: "Oui rajoute le sujet". R-12 in the roadmap, not scheduled.
 3. The French name of the Flux Resonator: "On le valide". "Résonateur de flux" is settled; the Storage Indexer's and the Storage Console's French names are still to confirm.
+
+## P3 — Bootstrap of `mods/storage` (2026-12-12)
+
+P2 was merged on 2026-12-12 (pull request 36), by the user. Branch `feat/storage-bootstrap`.
+
+Done:
+
+- `mods/storage`: mod id `krios_storage`, package `io.lakio.krios.storage`, version 0.1.0, a composite build on `../core`, the build conventions of the other mods (Error Prone, the unit test wiring, the game test and Rehearsal runs). Its code is a bootstrap class, an entry point per loader and one game test; no mixin, no platform service of its own (it registers through core's), no recipe viewer integration yet.
+- Industry beside it in the dev runs, never a dependency: a second composite build on `../industry`, a `localRuntime` dependency per loader, both behind `dev_industry` (`gradle.properties`, true by default). Industry's Fabric build gained the dev (named) jar variant Core's has, which Storage's Fabric runs load.
+- CI: `.github/workflows/storage.yml`, the reusable build with `-Pdev_industry=false`, then the check and Storage's game tests. The storage rules (cache read-only off `main`, artifacts kept 7 days) are the reusable workflow's.
+- The tools: `check.py` runs Storage's unit tests and Java analysis (a ninth step); `check_assets.py` reads a third mod, and one with no block, no item and no lang file yet; `gametest.py --mods storage` runs Storage with core.
+- The icon draft (`docs/art/icons/krios_storage-draft-32.png`) is in the jar as `krios_storage.png`.
+
+Found:
+
+- `templates/multiloader` is the upstream template, untouched; `mods/industry`'s build files are that template as Krios adapted it (the composite build, Error Prone, the runs). Storage's are derived from Industry's by a script, so the adaptations come along; the Gradle wrapper is byte for byte the template's.
+- Core's Fabric entry point reads Team Reborn Energy since P2, and Core's dev jar carries no dependency: a Fabric dev run of a mod on Core needs it on its own classpath (`modLocalRuntime` in Storage; Industry has it as its own dependency).
+- A build that includes `../industry`, which itself includes `../core`, resolves: Gradle takes the two inclusions of Core as one build.
+- NeoForge keeps the game tests whose structure is in an enabled namespace, and every Krios test uses core's arena: a Storage run with Industry loaded runs Industry's tests too.
+- Javadoc refuses a bare `&` in a comment ("Storage & Logistics"): the build failed on it once.
+
+Verified:
+
+- `gradlew build -Pdev_industry=false` in `mods/storage`: both jars.
+- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 23 on NeoForge and 24 on Fabric (core's and Storage's own, `storage_loads_beside_core`, seen failing on Fabric with a wrong mod id planted in `Constants`).
+- A dev run with Industry: the game test server of `mods/storage` with `dev_industry` at its default, on each loader: the three mods log their start, 64 tests pass on NeoForge and 65 on Fabric.
+- The asset check lists three mods; the check has nine steps.
+
+Not verified:
+
+- A dev client of `mods/storage` (`tools\run-client.bat neoforge storage`): the server side of both loaders only.
+- The server and client acceptance tools do not know Storage yet: they come with its content (P4, P5) and before the release (R1), as does its release workflow.

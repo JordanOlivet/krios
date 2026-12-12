@@ -4,11 +4,12 @@ Two tools exercise the mods the way a release is used, with nobody at the keyboa
 
 # GameTests
 
-`gametest.py` runs the mods' GameTests (ADR-035) on the game test server of each loader: `gradlew neoforge:runGameTestServer` and `gradlew fabric:runGametest` in `mods/industry`, which loads core too, so both mods' tests run. `--core` adds the same runs in `mods/core`, core alone.
+`gametest.py` runs the mods' GameTests (ADR-035) on the game test server of each loader: `gradlew neoforge:runGameTestServer` and `gradlew fabric:runGametest` in `mods/industry`, which loads core too, so both mods' tests run. `--core` adds the same runs in `mods/core`, core alone. `--mods` names the mods to run instead (`core`, `industry`, `storage`, comma separated): Storage runs with core and without Industry, which its dev runs alone load.
 
 ```
 uv run tools/acceptance/gametest.py                 # both loaders
 uv run tools/acceptance/gametest.py neoforge --core
+uv run tools/acceptance/gametest.py --mods storage  # Storage's, with core
 ```
 
 A run passes when the server exits 0 and its log says "All N required tests passed"; a failure names the tests. About a minute a run. The servers live in `<loader>/runs/gametest` of each mod (ignored by git); Fabric also writes a JUnit report there (`junit.xml`).
