@@ -263,12 +263,26 @@ Found:
 Verified:
 
 - Unit tests of `mods/storage`: 24, 5 new (`ConsoleQueryTest`), each seen failing on a planted bug.
-- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 57 on NeoForge and 58 on Fabric, 7 new (`ConsoleGameTests`: what the console reads, taking out free with no energy, putting in paid and refused with none, a shift click, half a stack and a stack to the inventory, no storage said, both packets through their bytes). Each was seen failing on a planted bug, on both loaders.
-- Clients (`uv run tools/acceptance/client_acceptance.py <loader> --mod storage`): the suite of two scenarios on the NeoForge and the Fabric dev clients: `pieces` 106 commands and 19 expectations, `console` 81 commands and 15 expectations, none failed, no error in the log. Screenshots read: the Console's grid with its counts under the items, the rail and the energy gauge; the search showing one item; the storage after a deposit; the tooltip of an entry with its count.
+- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 62 on NeoForge and 63 on Fabric after the review, 12 new; first 7 (`ConsoleGameTests`: what the console reads, taking out free with no energy, putting in paid and refused with none, a shift click, half a stack and a stack to the inventory, no storage said, both packets through their bytes). Each was seen failing on a planted bug, on both loaders.
+- Clients (`uv run tools/acceptance/client_acceptance.py <loader> --mod storage`): the suite of two scenarios on the NeoForge and the Fabric dev clients: `pieces` 106 commands and 19 expectations, `console` 82 commands and 15 expectations (after the review), none failed, no error in the log. Screenshots read: the Console's grid with its counts under the items, the rail and the energy gauge; the search showing one item; the storage after a deposit; the tooltip of an entry with its count.
 
 Not verified:
 
 - A dedicated server with a client: the packets ran in single player only (the client tool's `--server` stays Industry's). The game tests encode and decode both packets, but no two processes exchanged them.
 - A storage large enough to make the contents packet heavy: not measured.
 - The production jars with Storage: the server and client tools do not know Storage yet (R1, before the release).
+
+Review of P5 (2026-12-13), by an agent without the session, on the diff and the rules. It found no duplication of items, the handlers on the game's thread on both loaders, the refactors equivalent, and Fabric's client half out of a dedicated server's reach. Fixed:
+
+- A click carried the item: one with large data (a box full of books) made it larger than the game's limit for a packet to the server, which disconnects the player. A click now names the revision and the index of the entry in the list the server sent; a click on a list since replaced takes nothing. A game test.
+- The whole list in one packet could pass the game's limit for a packet to the player, and disconnect everyone who opens a console. A budget of 512 KiB; past it the least held are cut, and the voice line says so. Not tested: no game test fills a storage that far.
+- The list was sent again at each refresh, the energy in it changing nearly every tick; and merging the stacks compared each pair. The energy goes as data values, the list only when it changed, and the merge groups by hash.
+- In creative, a stack taken to a full inventory was destroyed (`Inventory.add` empties a stack it cannot place there in creative). The menu's own move instead, the rest back to the storage. A game test.
+- Nothing limited the clicks, each one reading the storage: one a tick, the rest dropped. A spectator could act: refused, as a vanilla slot click is (no game test: the game's mock players cannot be spectators). An unknown action fell back silently on "take a stack": dropped and logged. Game tests for the clicks from the wire.
+- The search field kept the focus until the screen closed, so the inventory and hotbar keys did nothing: it keeps it only while clicked. The client scenario failed on it first (its backspaces went to the game), and now clicks the field again.
+- The hover was drawn under the item; `PROD` was defined twice in the client tool; two docs were stale (Storage's services, the ratchet's count).
+
+Seen failing: the five new game tests on planted bugs (the click's container and revision checks, the creative move, the payment, the hand already holding a stack), on both loaders. On the way, the planted-bug script, which restores with `git checkout`, wiped the review's fixes not committed yet; they were written again from the session, and the script now refuses a tree with uncommitted changes.
+
+Left, with the reason: a deposit's room is summed over the storages, so an inventory given by two Storage Indexers is counted twice and the purse draws more than the move needs; what it does not spend stays in it for the next move (lost only when the piece unloads, at most one stack's cost). The count under an item is drawn at z 300, above the slots and under a stack in hand (z 382 with its item).
 
