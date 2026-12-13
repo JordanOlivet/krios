@@ -14,7 +14,8 @@ errors. Exit code 1 when a command failed, the game crashed, was disconnected
 or timed out.
 
 Two clients:
-- the dev client of mods/industry (core is loaded with it), by default;
+- the dev client of mods/industry (core is loaded with it), by default, or of
+  mods/storage with --mod storage (core and Industry are loaded with it);
 - --prod: the built jars on the loader pinned in versions.toml, launched by
   portablemc from build/acceptance/client-prod/ (its own game and launcher
   folders), with the pinned recipe viewers.
@@ -48,6 +49,7 @@ from rehearsal import rehearsal_jar
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
+# The dev client a run starts: Industry's by default, Storage's with --mod storage (main() sets it).
 MOD = REPO / "mods" / "industry"
 OUT = REPO / "build" / "acceptance" / "client"
 PROD = REPO / "build" / "acceptance" / "client-prod"
@@ -72,6 +74,8 @@ SUITE = [
     ("viewers-jei.cmd", "jei"),
     ("viewers-emi.cmd", "emi"),
 ]
+# Storage's suite, in storage/, run with --mod storage: its own dev client.
+STORAGE_SUITE = [("pieces.cmd", "jei"), ("console.cmd", "jei")]
 
 
 def viewer_jars(versions: dict, loader: str, viewer: str) -> list[Path]:
@@ -251,6 +255,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("loader", nargs="?", default="neoforge", choices=["neoforge", "fabric"])
     parser.add_argument("--scenario", help="one command file; without it, the whole suite of client/")
+    parser.add_argument("--mod", default="industry", choices=["industry", "storage"],
+                        help="whose dev client runs (Storage's runs its own suite, from storage/)")
     parser.add_argument("--viewer", default="jei", choices=["jei", "emi", "both", "none"],
                         help="the recipe viewer the client loads with --scenario")
     parser.add_argument("--prod", action="store_true",
@@ -267,6 +273,10 @@ def main() -> int:
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
+    if args.mod != "industry" and (args.prod or args.server):
+        parser.error("--mod storage runs a dev client alone: no --prod, no --server")
+    global MOD
+    MOD = REPO / "mods" / args.mod
 
     with open(HERE / "versions.toml", "rb") as f:
         versions = tomllib.load(f)
@@ -277,11 +287,11 @@ def main() -> int:
         install_prod(args.loader, versions, java)
     harness = rehearsal_jar(versions, args.loader, args.rehearsal_dir)
 
-    here = HERE / "client"
+    here = HERE / ("client" if args.mod == "industry" else args.mod)
     if args.scenario:
         runs = [(Path(args.scenario), args.viewer)]
     else:
-        suite = SERVER_SUITE if args.server else SUITE
+        suite = SERVER_SUITE if args.server else STORAGE_SUITE if args.mod == "storage" else SUITE
         runs = [(here / file, viewer) for file, viewer in suite]
     if args.server == "local" and len({viewer for _, viewer in runs}) > 1:
         sys.exit("--server local starts one server for one viewer: give --scenario and --viewer")
