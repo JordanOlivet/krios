@@ -1,6 +1,7 @@
 package io.lakio.krios.storage.client;
 
 import io.lakio.krios.storage.Constants;
+import io.lakio.krios.storage.client.screen.ConsoleScreen;
 import io.lakio.krios.storage.client.screen.IndexerScreen;
 import io.lakio.krios.storage.client.screen.TransceiverScreen;
 import io.lakio.krios.storage.registry.ModMenus;
@@ -19,5 +20,6 @@ public final class KriosStorageClient {
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.QUANTUM_TRANSCEIVER.get(), TransceiverScreen::new);
         event.register(ModMenus.STORAGE_INDEXER.get(), IndexerScreen::new);
+        event.register(ModMenus.STORAGE_CONSOLE.get(), ConsoleScreen::new);
     }
 }

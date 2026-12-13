@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.QUANTUM_TRANSCEIVER.get());
                         output.accept(ModItems.STORAGE_INDEXER.get());
+                        output.accept(ModItems.STORAGE_CONSOLE.get());
                     })
                     .build());
 

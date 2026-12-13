@@ -16,6 +16,9 @@ public final class StorageBalance {
     /** Ticks before a Quantum Transceiver that found nothing to move looks again. */
     public static final int TRANSCEIVER_IDLE_TICKS = 40;
 
+    /** Ticks between two readings of the storage while a Storage Console is open; a click reads it at once. */
+    public static final int CONSOLE_REFRESH_TICKS = 10;
+
     /** Energy one item costs to move, before the server's energy_cost (ADR-053). */
     public static final int ENERGY_PER_ITEM = 1;
 

@@ -14,6 +14,9 @@ public final class StoragePieces {
     public static final PieceType STORAGE_INDEXER = ConduitPieces.register(new PieceType(
             Constants.id("storage_indexer"), ModItems.STORAGE_INDEXER, IndexerPiece::new));
 
+    public static final PieceType STORAGE_CONSOLE = ConduitPieces.register(new PieceType(
+            Constants.id("storage_console"), ModItems.STORAGE_CONSOLE, ConsolePiece::new));
+
     private StoragePieces() {
     }
 

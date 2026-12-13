@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import io.lakio.krios.core.platform.Services;
 import io.lakio.krios.storage.Constants;
+import io.lakio.krios.storage.menu.ConsoleMenu;
 import io.lakio.krios.storage.menu.IndexerMenu;
 import io.lakio.krios.storage.menu.TransceiverMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,9 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<IndexerMenu>> STORAGE_INDEXER = register("storage_indexer",
             () -> Services.REGISTRAR.createMenuType(IndexerMenu::new));
+
+    public static final Supplier<MenuType<ConsoleMenu>> STORAGE_CONSOLE = register("storage_console",
+            () -> Services.REGISTRAR.createMenuType(ConsoleMenu::new));
 
     private ModMenus() {
     }

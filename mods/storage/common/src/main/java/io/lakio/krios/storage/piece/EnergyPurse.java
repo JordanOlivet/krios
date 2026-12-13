@@ -9,7 +9,7 @@ import io.lakio.krios.storage.logic.TransferBudget;
  * E still costs, and keeps what it drew and did not spend for the next
  * move. Not saved: at most one move's cost.
  */
-final class EnergyPurse {
+public final class EnergyPurse {
 
     /** Thousandths of E in one E. */
     static final int MILLI = 1000;
@@ -17,7 +17,7 @@ final class EnergyPurse {
     private long heldMilli;
 
     /** Draws what {@code wanted} items cost and are not paid yet; returns the items now paid for. */
-    int pay(PieceContext context, int wanted, int costMilli) {
+    public int pay(PieceContext context, int wanted, int costMilli) {
         int toDraw = TransferBudget.energyToDraw(wanted, costMilli, heldMilli, MILLI);
         if (toDraw > 0) {
             heldMilli += (long) context.drawEnergy(toDraw) * MILLI;
@@ -26,7 +26,7 @@ final class EnergyPurse {
     }
 
     /** {@code items} of those paid for moved: their cost leaves the purse. */
-    void spend(int items, int costMilli) {
+    public void spend(int items, int costMilli) {
         heldMilli -= TransferBudget.cost(items, costMilli);
     }
 }

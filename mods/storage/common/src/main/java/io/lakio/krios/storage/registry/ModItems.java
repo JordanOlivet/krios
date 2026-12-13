@@ -16,6 +16,9 @@ public final class ModItems {
     public static final Supplier<Item> STORAGE_INDEXER = register("storage_indexer",
             () -> new Item(new Item.Properties()));
 
+    public static final Supplier<Item> STORAGE_CONSOLE = register("storage_console",
+            () -> new Item(new Item.Properties()));
+
     private ModItems() {
     }
 
