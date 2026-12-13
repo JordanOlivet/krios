@@ -213,7 +213,7 @@ Verified:
 
 Not verified:
 
-- The mark of an identical line on screen: the scenario language has no right click. The menu's game test covers the switch; how the mark reads at the real size is to judge in play (the design says so).
+- ~~The mark of an identical line on screen: the scenario language has no right click.~~ Verified since, below.
 - Another mod's inventory or pipe (a drawer, a pipe pushing into a served block): vanilla blocks only.
 - Krios machines with a piece (cases 19 and 20): the play test with Industry, before the release (R1).
 - The cost of a visit on a large storage: not measured. A visit lists the served inventory, and an output lists the storage.
@@ -228,4 +228,10 @@ Review (an agent without the conversation, on the diff and the rules; read only)
 - Fixed: Storage read the server's `energy_cost` itself, where the rule is that a cost goes through `KoiosBalance` (`scaledEnergyCostMilli`, in Core); Fabric's insert filled the first slot where NeoForge's tops up the stacks already there (`StorageUtil.insertStacking`); the French "sans limite" passed the rail and two voice lines wrapped to three lines over the inventory's label (shorter texts; not seen on a capture in French, estimated from the glyph widths); the identical mark drew over a stack in hand; a status that flipped between working and idle sent the conduit to the players near at each flip.
 - Tests added that the review asked for, each seen failing on a planted bug: the priority orders storing and drawing in a world; a Quantum Transceiver comes back from its saved form; a visit draws the energy of what it moved.
 - Left: the roadmap's line on `main` still says P4 remains; it is `main`'s to say, at the merge. A test of `giveBack` (what does not fit goes back, then falls): no vanilla inventory refuses what it just said it took, so nothing reaches it; the test of two Indexers on one inventory is what made it run before the fix.
+
+The mark of an identical line (2026-12-13). Rehearsal has had a right click in a screen all along (`click right`): only its documentation lacked it (the user, after asking Rehearsal's session). The scenario now switches a line to "identical" and back, and captures it between, the cursor moved off the line so its tooltip covers nothing.
+
+- The capture showed the mark broken: a dark box that ate the slot's border, and a "=" that did not read. Two causes. The box sat partly outside the slot. And the review's fix had drawn it at z 201 to stay under a stack in hand, where a slot draws its item at z 100 + 150 and a block's depth reaches about 260: the item covered it. The first draw, at z 400, was above the item but also above a stack in hand (at 232 + 150).
+- Fixed: the mark is two bars in the slot's lower right corner, inside its border, at z 300, between the item and a stack in hand. Seen on both loaders, enlarged: the cyan border and a "=" that reads.
+- Rehearsal 0.4.0 is out, with a "use entity" verb. The scenarios keep 0.2.0 (`tools/acceptance/versions.toml`): none needs the new verb, and a scenario raises the version in the pull request that needs it (ADR-048).
 
