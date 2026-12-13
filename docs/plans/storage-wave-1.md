@@ -49,11 +49,11 @@ Merged on 2026-12-13 (pull request 38, ADR-057).
 
 ## P5 — Storage: the Storage Console
 
-In progress on the branch `feat/storage-console`.
+Done on the branch `feat/storage-console` (ADR-058).
 
-- [~] P5.1 Krios's first custom packets, in Storage only and for the Console only (the user, 2026-12-06): the storage's content to the client, taking and putting to the server, on both loaders. An ADR. (remains: all of it, on the branch)
-- [ ] P5.2 The Storage Console as a piece: grid, search, sort, the network's energy gauge, deposit paid in energy, taking out free.
-- [ ] P5.3 A client scenario under Rehearsal, its screenshots read. The client tool takes the mod to run (it names `mods/industry` in a constant, and its file is in the ratchet baseline: an extraction first); `tools/acceptance/storage/pieces.cmd`, run by hand in P4, joins it. Taking out by hand stays free: its test comes here.
+- [x] P5.1 Krios's first custom packets, in Storage only and for the Console only (the user, 2026-12-06): the storage's content to the client, taking and putting to the server, on both loaders. An ADR.
+- [x] P5.2 The Storage Console as a piece: grid, search, sort, the network's energy gauge, deposit paid in energy, taking out free.
+- [x] P5.3 A client scenario under Rehearsal, its screenshots read. The client tool takes the mod to run (`--mod storage`, after an extraction: its file left the ratchet baseline); `tools/acceptance/storage/pieces.cmd` joins it, beside `console.cmd`. Taking out by hand stays free: a game test (`taking_out_is_free_even_with_no_energy`).
 
 ## Release
 

@@ -237,3 +237,38 @@ The mark of an identical line (2026-12-13). Rehearsal has had a right click in a
 
 P4 was merged on 2026-12-13 (pull request 38), by the user. On the cadence of an idle Quantum Transceiver (a look every 40 ticks, where the design's assumption said an idle one cost nothing), the user, once the assumption was told apart from his own decisions: "ok pour les 40 ticks".
 
+## P5 — Storage: the Storage Console (2026-12-13)
+
+P4 was merged on 2026-12-13 (pull request 38), by the user. Branch `feat/storage-console`; the packets are ADR-058.
+
+Done:
+
+- An extraction first, with no change of behaviour: `EnergyPurse` (what a piece pays the network, in thousandths of E, and keeps) and `Stacks.kinds` leave the Quantum Transceiver; the Console pays and lists the same way.
+- `ConsoleQuery`, the pure part: the search (every word in the name or the id, any case), the two orders (the most held first, or A to Z) and the compact count under an item (1.2k, 18k, 1.5M, rounded down). Unit tests.
+- `NetworkStorage.listing`: the content with its slots in use and in all.
+- The Storage Console as a piece (`krios_storage:storage_console`), its menu and its screen after the mockup: the search field, the sort button, five rows of nine with a scroll bar (the wheel, a drag of the thumb, a press on the track), the kinds, items and fill, the network's energy, KOIOS's voice line, the player's inventory.
+- Krios's first custom packets (ADR-058), on both loaders, through `IStorageNetworking`.
+- Taking out is free (a stack, half a stack, a stack to the inventory); putting in is paid and waits for energy (the stack in hand, one of it, a shift click from the inventory).
+- A draft texture (a new file), a placeholder recipe, names in English and French, a line in the Codex's entry on logistics.
+- The client tool: an extraction first (`client_prod.py`, the production client's launcher), then `--mod storage`, which runs Storage's dev client and its suite in `tools/acceptance/storage/`. A scenario for the Console.
+
+Found:
+
+- Rehearsal has `type`, `scroll` and right clicks in a screen (`click right`, `slot <n> right`) in its own README: the search could be tested in a scenario.
+- A container screen closes on the inventory key: while the search field has the focus every key but Escape goes to the field.
+- Fabric API's client networking names the game's client classes: its half of the Console's packets is a class of its own, which a dedicated server never loads.
+- No energy cannot be set up with a real network, which always has the core's generator: the game tests drain the pool in the same tick as the deposit, before the generator refills it.
+- A tooltip left by the last press covered the first entries on a capture: the scenario moves the cursor off the grid before it.
+
+Verified:
+
+- Unit tests of `mods/storage`: 24, 5 new (`ConsoleQueryTest`), each seen failing on a planted bug.
+- Game tests (`uv run tools/acceptance/gametest.py --mods storage`): 57 on NeoForge and 58 on Fabric, 7 new (`ConsoleGameTests`: what the console reads, taking out free with no energy, putting in paid and refused with none, a shift click, half a stack and a stack to the inventory, no storage said, both packets through their bytes). Each was seen failing on a planted bug, on both loaders.
+- Clients (`uv run tools/acceptance/client_acceptance.py <loader> --mod storage`): the suite of two scenarios on the NeoForge and the Fabric dev clients: `pieces` 106 commands and 19 expectations, `console` 81 commands and 15 expectations, none failed, no error in the log. Screenshots read: the Console's grid with its counts under the items, the rail and the energy gauge; the search showing one item; the storage after a deposit; the tooltip of an entry with its count.
+
+Not verified:
+
+- A dedicated server with a client: the packets ran in single player only (the client tool's `--server` stays Industry's). The game tests encode and decode both packets, but no two processes exchanged them.
+- A storage large enough to make the contents packet heavy: not measured.
+- The production jars with Storage: the server and client tools do not know Storage yet (R1, before the release).
+
