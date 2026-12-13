@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "GNG",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "krios_core:neural_conduit"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "N": {
+      "item": "krios_core:neurite_ingot"
+    }
+  },
+  "result": {
+    "id": "krios_storage:storage_console",
+    "count": 1
+  }
+}

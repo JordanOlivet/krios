@@ -141,15 +141,34 @@ public final class NetworkStorage {
      * sides differ (a furnace) is listed side by side.
      */
     public List<ItemStack> contents() {
+        return listing().stacks();
+    }
+
+    /** What the storage holds, with its slots in use and in all: the Storage Console's view of it. */
+    public record Listing(List<ItemStack> stacks, int slotsUsed, int slots) {
+    }
+
+    /** {@link #contents()}, with the slots of the inventories listed. */
+    public Listing listing() {
         List<ItemStack> stacks = new ArrayList<>();
         Set<Reach> listed = new HashSet<>();
+        long used = 0;
+        long slots = 0;
         for (Shelf shelf : shelves) {
             ItemInventory inventory = shelf.inventory();
             if (inventory != null && listed.add(reach(shelf.conduit().getLevel(), shelf.servedPos(), shelf.face().getOpposite()))) {
-                stacks.addAll(inventory.contents());
+                List<ItemStack> held = inventory.contents();
+                stacks.addAll(held);
+                used += held.size();
+                slots += inventory.slots();
             }
         }
-        return stacks;
+        return new Listing(stacks, (int) Math.min(Integer.MAX_VALUE, used), (int) Math.min(Integer.MAX_VALUE, slots));
+    }
+
+    /** No Storage Indexer on the network: nothing can be stored. */
+    public boolean isEmpty() {
+        return shelves.isEmpty();
     }
 
     /** The block that names an inventory: itself, or for a double chest the lower of its two halves. */

@@ -36,6 +36,18 @@
   "gui.krios_storage.indexer.status.catch_all": "Sans filtre : je prends ce qu’aucun autre ne nomme.",
   "gui.krios_storage.indexer.status.dedicated": "Stockage dédié : je range ici en premier.",
   "gui.krios_storage.codex.logistics.title": "Logistique",
-  "gui.krios_storage.codex.logistics.body": "Les pièces posées sur un Conduit neural déplacent les objets pour moi. Un Indexeur de stockage me confie l’inventaire qu’il regarde, comme stockage. Un Transcepteur quantique réglé en entrée vide le bloc qu’il regarde dans ce stockage ; réglé en sortie, il prend dans le stockage ce que son filtre nomme et le pousse dans le bloc. Une sortie sans filtre ne fait rien. Chaque objet déplacé coûte de l’énergie, et mon tier fixe le débit.",
-  "gui.krios_storage.codex.logistics.adv": "Clic droit sur une ligne de filtre pour passer de tous les objets de ce type à seulement ce qui est identique au modèle. Avec le Calibrator, un clic sur un Transcepteur quantique bascule entre entrée et sortie ; un clic accroupi retire n’importe quelle pièce."
+  "gui.krios_storage.codex.logistics.body": "Les pièces posées sur un Conduit neural déplacent les objets pour moi. Un Indexeur de stockage me confie l’inventaire qu’il regarde, comme stockage. Un Transcepteur quantique réglé en entrée vide le bloc qu’il regarde dans ce stockage ; réglé en sortie, il prend dans le stockage ce que son filtre nomme et le pousse dans le bloc. Une sortie sans filtre ne fait rien. Chaque objet déplacé coûte de l’énergie, et mon tier fixe le débit. Une Console de stockage montre tout le stockage : y prendre est gratuit, y déposer coûte de l’énergie.",
+  "gui.krios_storage.codex.logistics.adv": "Clic droit sur une ligne de filtre pour passer de tous les objets de ce type à seulement ce qui est identique au modèle. Avec le Calibrator, un clic sur un Transcepteur quantique bascule entre entrée et sortie ; un clic accroupi retire n’importe quelle pièce.",
+  "item.krios_storage.storage_console": "Console de stockage",
+  "gui.krios_storage.console.search": "Rechercher...",
+  "gui.krios_storage.console.items": "OBJETS",
+  "gui.krios_storage.console.full": "PLEIN",
+  "gui.krios_storage.console.sort.count": "Qté",
+  "gui.krios_storage.console.sort.name": "A-Z",
+  "gui.krios_storage.console.held": "%s en stock",
+  "gui.krios_storage.console.status.ready": "Tout est rangé.",
+  "gui.krios_storage.console.status.no_core": "Réseau invalide : il me faut un cœur formé.",
+  "gui.krios_storage.console.status.no_storage": "Aucun stockage : pose un Indexeur.",
+  "gui.krios_storage.console.status.no_energy": "Réseau à sec : prends, sans déposer.",
+  "gui.krios_storage.console.status.full": "Stockage plein."
 }

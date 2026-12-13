@@ -26,7 +26,8 @@
             "io.lakio.krios.storage.gametest.StorageGameTests",
             "io.lakio.krios.storage.gametest.InventoryGameTests",
             "io.lakio.krios.storage.gametest.TransportGameTests",
-            "io.lakio.krios.storage.gametest.PieceMenuGameTests"
+            "io.lakio.krios.storage.gametest.PieceMenuGameTests",
+            "io.lakio.krios.storage.gametest.ConsoleGameTests"
         ]
     },
     "depends": {

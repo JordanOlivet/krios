@@ -36,6 +36,18 @@
   "gui.krios_storage.indexer.status.catch_all": "No filter: I take what no other storage names.",
   "gui.krios_storage.indexer.status.dedicated": "Dedicated storage: I store here first.",
   "gui.krios_storage.codex.logistics.title": "Logistics",
-  "gui.krios_storage.codex.logistics.body": "Pieces set on a Neural Conduit move items for me. A Storage Indexer gives me the inventory it faces, as storage. A Quantum Transceiver set as an input empties the block it faces into that storage; set as an output, it takes from the storage what its filter names and pushes it into the block. An output with no filter does nothing. Every item moved costs energy, and my tier sets the rate.",
-  "gui.krios_storage.codex.logistics.adv": "Right-click a filter line to switch it between every item of that kind and only what is identical to its model. With the Calibrator, a click on a Quantum Transceiver switches input and output; a sneak click takes any piece off."
+  "gui.krios_storage.codex.logistics.body": "Pieces set on a Neural Conduit move items for me. A Storage Indexer gives me the inventory it faces, as storage. A Quantum Transceiver set as an input empties the block it faces into that storage; set as an output, it takes from the storage what its filter names and pushes it into the block. An output with no filter does nothing. Every item moved costs energy, and my tier sets the rate. A Storage Console shows the whole storage: take from it for free, put into it for energy.",
+  "gui.krios_storage.codex.logistics.adv": "Right-click a filter line to switch it between every item of that kind and only what is identical to its model. With the Calibrator, a click on a Quantum Transceiver switches input and output; a sneak click takes any piece off.",
+  "item.krios_storage.storage_console": "Storage Console",
+  "gui.krios_storage.console.search": "Search...",
+  "gui.krios_storage.console.items": "ITEMS",
+  "gui.krios_storage.console.full": "FULL",
+  "gui.krios_storage.console.sort.count": "Count",
+  "gui.krios_storage.console.sort.name": "A-Z",
+  "gui.krios_storage.console.held": "%s in storage",
+  "gui.krios_storage.console.status.ready": "Everything is put away.",
+  "gui.krios_storage.console.status.no_core": "No valid network: I need one formed core.",
+  "gui.krios_storage.console.status.no_storage": "No storage: set a Storage Indexer.",
+  "gui.krios_storage.console.status.no_energy": "Network dry: take, but not put.",
+  "gui.krios_storage.console.status.full": "Storage full."
 }
