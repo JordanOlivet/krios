@@ -44,7 +44,7 @@ from pathlib import Path
 
 import server_acceptance as sa
 from client_options import write_options
-from client_prod import client_java, game_version, install_prod, portablemc
+from client_prod import PROD, client_java, game_version, install_prod, portablemc
 from rehearsal import rehearsal_jar
 
 REPO = Path(__file__).resolve().parents[2]
@@ -52,7 +52,6 @@ HERE = Path(__file__).resolve().parent
 # The dev client a run starts: Industry's by default, Storage's with --mod storage (main() sets it).
 MOD = REPO / "mods" / "industry"
 OUT = REPO / "build" / "acceptance" / "client"
-PROD = REPO / "build" / "acceptance" / "client-prod"
 WINDOWS = os.name == "nt"
 # The player of every client the tool starts: NeoForge's dev name, set on the Fabric dev
 # client and on the production one, so a server can make it an operator before it joins.
