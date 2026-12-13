@@ -83,6 +83,21 @@ wait ticks 3
 cursor off
 screenshot 04-transceiver-output-filter
 
+# The right button switches the line to "identical": a cyan border and the "=" mark. Again, and it is back.
+cursor point filter.0
+click right
+wait until krios.filter cobblestone=
+state
+#expect state krios.filter cobblestone=
+# Off the line before the capture: its tooltip would cover the mark's legend.
+cursor 5 5
+wait ticks 2
+screenshot 04b-transceiver-filter-identical
+cursor point filter.0
+click right
+wait until krios.filter cobblestone
+cursor off
+
 # OFF, then back to an input switched on.
 krios press enabled
 wait until krios.enabled false
