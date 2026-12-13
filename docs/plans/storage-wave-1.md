@@ -44,7 +44,7 @@ Done on the branch `feat/storage-transport` (ADR-057).
 - [x] P4.3 The storage index of a network: its Storage Indexers, rebuilt when the network changes.
 - [x] P4.4 The Quantum Transceiver: input and output, ON/OFF, nine filter lines, the cadence on the device scheduler, the energy cost through the network's pool.
 - [x] P4.5 The Storage Indexer: priority, nine filter lines, a double chest counted once.
-- [x] P4.6 Their screens (mockups of 2026-12-06), the status line as KOIOS's voice, the Calibrator hint, `readout()` and `controls()`. (the mark of an identical line was not seen in a capture: no scenario command clicks the right button; its reading at the real size is the user's to judge in play, as the design says)
+- [x] P4.6 Their screens (mockups of 2026-12-06), the status line as KOIOS's voice, the Calibrator hint, `readout()` and `controls()`. (the mark of an identical line seen in a capture on both loaders, after a right click in the scenario; how it reads at the real size stays the user's to judge in play, as the design says)
 - [x] P4.7 Game tests: chest to chest through the storage, sorting, a face closed by hand respected, an output with no filter does nothing, a network with no energy moves nothing, ~~taking out by hand stays free~~ (moved to P5: nothing is taken by hand before the Storage Console). The face closed by hand is tested in its vanilla form, a furnace's sides; with a Krios machine it is the play test of cases 19 and 20 (R1).
 
 ## P5 — Storage: the Storage Console
