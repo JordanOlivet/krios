@@ -235,3 +235,5 @@ The mark of an identical line (2026-12-13). Rehearsal has had a right click in a
 - Fixed: the mark is two bars in the slot's lower right corner, inside its border, at z 300, between the item and a stack in hand. Seen on both loaders, enlarged: the cyan border and a "=" that reads.
 - Rehearsal 0.4.0 is out, with a "use entity" verb. The scenarios keep 0.2.0 (`tools/acceptance/versions.toml`): none needs the new verb, and a scenario raises the version in the pull request that needs it (ADR-048).
 
+P4 was merged on 2026-12-13 (pull request 38), by the user. On the cadence of an idle Quantum Transceiver (a look every 40 ticks, where the design's assumption said an idle one cost nothing), the user, once the assumption was told apart from his own decisions: "ok pour les 40 ticks".
+

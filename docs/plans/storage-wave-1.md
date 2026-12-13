@@ -37,7 +37,7 @@ Merged on 2026-12-12 (pull request 37).
 
 ## P4 — Storage: transport
 
-Done on the branch `feat/storage-transport` (ADR-057).
+Merged on 2026-12-13 (pull request 38, ADR-057).
 
 - [x] P4.1 The pure engine, with no world: the two filter modes, the storing order, the drawing order, the rate per tier (8, 64, 512 items per second, no limit), the energy cost of an item. Unit tests.
 - [x] P4.2 An inventory adapter per loader that lists a content as well as inserting and extracting (NeoForge item handler, Fabric Transfer API). Industry's `IItemAccess` does not move.
