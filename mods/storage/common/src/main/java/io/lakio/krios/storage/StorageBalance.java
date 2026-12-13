@@ -18,6 +18,12 @@ public final class StorageBalance {
 
     /** Ticks between two readings of the storage while a Storage Console is open; a click reads it at once. */
     public static final int CONSOLE_REFRESH_TICKS = 10;
+    /**
+     * The most bytes a Storage Console's contents take on the wire, under
+     * the game's limit for one packet to a player (1 MiB), with room for
+     * the rest of the packet: past it the least held are cut (ADR-058).
+     */
+    public static final int CONSOLE_PACKET_BUDGET_BYTES = 512 * 1024;
 
     /** Energy one item costs to move, before the server's energy_cost (ADR-053). */
     public static final int ENERGY_PER_ITEM = 1;

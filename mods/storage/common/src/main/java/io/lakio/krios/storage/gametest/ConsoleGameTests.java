@@ -23,6 +23,7 @@ import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +56,12 @@ public class ConsoleGameTests {
                 test("a_shift_click_puts_a_stack_of_the_inventory_in", ConsoleGameTests::aShiftClickPutsAStackOfTheInventoryIn),
                 test("half_a_stack_and_a_stack_to_the_inventory", ConsoleGameTests::halfAStackAndAStackToTheInventory),
                 test("the_console_with_no_storage_says_so", ConsoleGameTests::theConsoleWithNoStorageSaysSo),
-                test("the_packets_cross_the_wire_unchanged", ConsoleGameTests::thePacketsCrossTheWireUnchanged));
+                test("the_packets_cross_the_wire_unchanged", ConsoleGameTests::thePacketsCrossTheWireUnchanged),
+                test("a_click_is_taken_from_its_own_console_only", ConsoleGameTests::aClickIsTakenFromItsOwnConsoleOnly),
+                test("a_click_on_a_list_no_longer_shown_takes_nothing", ConsoleGameTests::aClickOnAListNoLongerShownTakesNothing),
+                test("a_full_inventory_loses_no_item_in_creative", ConsoleGameTests::aFullInventoryLosesNoItemInCreative),
+                test("a_shift_click_with_no_energy_keeps_the_stack", ConsoleGameTests::aShiftClickWithNoEnergyKeepsTheStack),
+                test("a_hand_holding_a_stack_takes_nothing", ConsoleGameTests::aHandHoldingAStackTakesNothing));
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
@@ -101,6 +107,28 @@ public class ConsoleGameTests {
         return menu;
     }
 
+    /** Reads the storage as the server does before it sends, and gives the entry of that item's index in it. */
+    private static int entry(ConsoleMenu menu, ItemStack item) {
+        menu.refresh();
+        List<ConsoleContents.Entry> entries = menu.contents().entries();
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).item().is(item.getItem())) {
+                return i;
+            }
+        }
+        throw new IllegalStateException("the console lists no " + item);
+    }
+
+    private static void take(ConsoleMenu menu, ItemStack item, ConsoleAction action) {
+        int index = entry(menu, item);
+        menu.click(menu.contents().revision(), index, action);
+    }
+
+    private static void put(ConsoleMenu menu, ConsoleAction action) {
+        menu.refresh();
+        menu.click(menu.contents().revision(), -1, action);
+    }
+
     private static void fill(GameTestHelper helper, ItemStack stack, int count) {
         InventoryGameTests.inventory(helper, CHEST, Direction.UP).insert(stack, count, false);
     }
@@ -134,7 +162,6 @@ public class ConsoleGameTests {
             helper.assertTrue(cobble == 100, "the console counts " + cobble + " cobblestone, not 100");
             helper.assertTrue(contents.slotsUsed() == 3 && contents.slots() == 27,
                     "the console reads " + contents.slotsUsed() + "/" + contents.slots() + " slots, not 3/27");
-            helper.assertTrue(contents.energy() > 0 && contents.energyCapacity() > 0, "the console reads no energy");
             helper.assertTrue(contents.status() == ConsoleStatus.READY, "the console says " + contents.status());
             helper.succeed();
         });
@@ -149,7 +176,7 @@ public class ConsoleGameTests {
             ConsoleMenu menu = menu(helper, player);
             drain(helper);
             helper.assertTrue(menu.read().status() == ConsoleStatus.NO_ENERGY, "a dry network reads " + menu.read().status());
-            menu.click(new ItemStack(Items.COBBLESTONE), ConsoleAction.TAKE_STACK);
+            take(menu, new ItemStack(Items.COBBLESTONE), ConsoleAction.TAKE_STACK);
             helper.assertTrue(menu.getCarried().is(Items.COBBLESTONE) && menu.getCarried().getCount() == 64,
                     "the hand holds " + menu.getCarried());
             helper.assertTrue(held(helper, new ItemStack(Items.COBBLESTONE)) == 36, "the storage holds "
@@ -167,14 +194,14 @@ public class ConsoleGameTests {
             Network network = NetworkManager.networkAt(helper.getLevel(), helper.absolutePos(CONSOLE));
             int before = network.energyStored();
             menu.setCarried(new ItemStack(Items.COAL, 10));
-            menu.click(ItemStack.EMPTY, ConsoleAction.PUT_ALL);
+            put(menu, ConsoleAction.PUT_ALL);
             helper.assertTrue(menu.getCarried().isEmpty(), "the hand still holds " + menu.getCarried());
             helper.assertTrue(held(helper, new ItemStack(Items.COAL)) == 10, "the storage did not take the 10 coal");
             int paid = before - network.energyStored();
             helper.assertTrue(paid == 10 * StorageBalance.ENERGY_PER_ITEM, "putting 10 items in drew " + paid + " E");
             drain(helper);
             menu.setCarried(new ItemStack(Items.COAL, 5));
-            menu.click(ItemStack.EMPTY, ConsoleAction.PUT_ONE);
+            put(menu, ConsoleAction.PUT_ONE);
             helper.assertTrue(menu.getCarried().getCount() == 5, "a dry network took an item: the hand holds " + menu.getCarried());
             helper.assertTrue(held(helper, new ItemStack(Items.COAL)) == 10, "a dry network took an item into the storage");
             helper.succeed();
@@ -203,10 +230,10 @@ public class ConsoleGameTests {
         helper.runAfterDelay(2, () -> {
             Player player = player(helper);
             ConsoleMenu menu = menu(helper, player);
-            menu.click(new ItemStack(Items.IRON_INGOT), ConsoleAction.TAKE_HALF);
+            take(menu, new ItemStack(Items.IRON_INGOT), ConsoleAction.TAKE_HALF);
             helper.assertTrue(menu.getCarried().getCount() == 32, "half a stack is " + menu.getCarried().getCount() + ", not 32");
             menu.setCarried(ItemStack.EMPTY);
-            menu.click(new ItemStack(Items.IRON_INGOT), ConsoleAction.TAKE_TO_INVENTORY);
+            take(menu, new ItemStack(Items.IRON_INGOT), ConsoleAction.TAKE_TO_INVENTORY);
             helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 64,
                     "the inventory holds " + player.getInventory().countItem(Items.IRON_INGOT) + " ingots, not 64");
             helper.assertTrue(held(helper, new ItemStack(Items.IRON_INGOT)) == 4, "the storage holds "
@@ -222,8 +249,115 @@ public class ConsoleGameTests {
             ConsoleMenu menu = menu(helper, player(helper));
             helper.assertTrue(menu.read().status() == ConsoleStatus.NO_STORAGE, "the console says " + menu.read().status());
             menu.setCarried(new ItemStack(Items.COAL, 3));
-            menu.click(ItemStack.EMPTY, ConsoleAction.PUT_ALL);
+            put(menu, ConsoleAction.PUT_ALL);
             helper.assertTrue(menu.getCarried().getCount() == 3, "the hand holds " + menu.getCarried());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A click from the wire is taken from the player who has that very
+     * console open and stands near it, with an action the mod knows, and
+     * one a tick: anything else takes nothing. (A spectator is refused too;
+     * the game's mock players cannot be one.)
+     */
+    private static void aClickIsTakenFromItsOwnConsoleOnly(GameTestHelper helper) {
+        buildNetwork(helper, true);
+        fill(helper, new ItemStack(Items.COBBLESTONE), 100);
+        helper.runAfterDelay(2, () -> {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            try {
+                Vec3 near = Vec3.atCenterOf(helper.absolutePos(CONSOLE));
+                player.setPos(near.x, near.y, near.z);
+                ConsoleMenu menu = menu(helper, player);
+                int index = entry(menu, new ItemStack(Items.COBBLESTONE));
+                int revision = menu.contents().revision();
+                int take = ConsoleAction.TAKE_STACK.ordinal();
+                ConsoleMenu.clicked(player, new ConsoleClick(menu.containerId + 1, revision, index, take));
+                ConsoleMenu.clicked(player, new ConsoleClick(menu.containerId, revision, index, 99));
+                player.setPos(near.x + 20, near.y, near.z);
+                ConsoleMenu.clicked(player, new ConsoleClick(menu.containerId, revision, index, take));
+                helper.assertTrue(menu.getCarried().isEmpty(), "a refused click took " + menu.getCarried());
+                player.setPos(near.x, near.y, near.z);
+                ConsoleMenu.clicked(player, new ConsoleClick(menu.containerId, revision, index, take));
+                helper.assertTrue(menu.getCarried().getCount() == 64, "the right click took " + menu.getCarried());
+                menu.setCarried(ItemStack.EMPTY);
+                ConsoleMenu.clicked(player, new ConsoleClick(menu.containerId, revision, index, take));
+                helper.assertTrue(menu.getCarried().isEmpty(), "a second click in the same tick took " + menu.getCarried());
+            } finally {
+                // The mock's connection negotiated no channel: the menu must not send when the player ticks.
+                player.containerMenu = player.inventoryMenu;
+                player.discard();
+            }
+            helper.succeed();
+        });
+    }
+
+    /** A click names an entry of the list the player saw: once the server sent another, that click takes nothing. */
+    private static void aClickOnAListNoLongerShownTakesNothing(GameTestHelper helper) {
+        buildNetwork(helper, true);
+        fill(helper, new ItemStack(Items.COBBLESTONE), 100);
+        helper.runAfterDelay(2, () -> {
+            ConsoleMenu menu = menu(helper, player(helper));
+            int index = entry(menu, new ItemStack(Items.COBBLESTONE));
+            int seen = menu.contents().revision();
+            fill(helper, new ItemStack(Items.COAL), 300);
+            menu.refresh();
+            helper.assertTrue(menu.contents().revision() != seen, "the server sent no new list");
+            menu.click(seen, index, ConsoleAction.TAKE_STACK);
+            helper.assertTrue(menu.getCarried().isEmpty(), "a click on an old list took " + menu.getCarried());
+            menu.click(menu.contents().revision(), 99, ConsoleAction.TAKE_STACK);
+            helper.assertTrue(menu.getCarried().isEmpty(), "a click past the list took " + menu.getCarried());
+            helper.succeed();
+        });
+    }
+
+    /** In creative, a stack taken to a full inventory goes back to the storage: no item is lost. */
+    private static void aFullInventoryLosesNoItemInCreative(GameTestHelper helper) {
+        buildNetwork(helper, true);
+        fill(helper, new ItemStack(Items.IRON_INGOT), 100);
+        helper.runAfterDelay(2, () -> {
+            Player player = helper.makeMockPlayer(GameType.CREATIVE);
+            player.getAbilities().instabuild = true;
+            Vec3 near = Vec3.atCenterOf(helper.absolutePos(CONSOLE));
+            player.setPos(near.x, near.y, near.z);
+            for (int slot = 0; slot < 36; slot++) {
+                player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
+            }
+            ConsoleMenu menu = menu(helper, player);
+            take(menu, new ItemStack(Items.IRON_INGOT), ConsoleAction.TAKE_TO_INVENTORY);
+            helper.assertTrue(held(helper, new ItemStack(Items.IRON_INGOT)) == 100, "the storage holds "
+                    + held(helper, new ItemStack(Items.IRON_INGOT)) + " ingots, not 100");
+            helper.assertItemEntityNotPresent(Items.IRON_INGOT, CONSOLE, 4.0);
+            helper.succeed();
+        });
+    }
+
+    /** With the pool empty a shift click leaves the stack where it is. */
+    private static void aShiftClickWithNoEnergyKeepsTheStack(GameTestHelper helper) {
+        buildNetwork(helper, true);
+        helper.runAfterDelay(2, () -> {
+            Player player = player(helper);
+            player.getInventory().setItem(0, new ItemStack(Items.REDSTONE, 20));
+            ConsoleMenu menu = menu(helper, player);
+            drain(helper);
+            menu.quickMoveStack(player, 27);
+            helper.assertTrue(player.getInventory().getItem(0).getCount() == 20, "the slot holds " + player.getInventory().getItem(0));
+            helper.assertTrue(held(helper, new ItemStack(Items.REDSTONE)) == 0, "a dry network took redstone");
+            helper.succeed();
+        });
+    }
+
+    /** A take while a stack is in hand takes nothing: the hand is not swapped nor merged. */
+    private static void aHandHoldingAStackTakesNothing(GameTestHelper helper) {
+        buildNetwork(helper, true);
+        fill(helper, new ItemStack(Items.COBBLESTONE), 100);
+        helper.runAfterDelay(2, () -> {
+            ConsoleMenu menu = menu(helper, player(helper));
+            menu.setCarried(new ItemStack(Items.COAL, 3));
+            take(menu, new ItemStack(Items.COBBLESTONE), ConsoleAction.TAKE_STACK);
+            helper.assertTrue(menu.getCarried().is(Items.COAL) && menu.getCarried().getCount() == 3, "the hand holds " + menu.getCarried());
+            helper.assertTrue(held(helper, new ItemStack(Items.COBBLESTONE)) == 100, "the storage gave cobblestone");
             helper.succeed();
         });
     }
@@ -232,24 +366,19 @@ public class ConsoleGameTests {
     private static void thePacketsCrossTheWireUnchanged(GameTestHelper helper) {
         ItemStack named = new ItemStack(Items.DIAMOND_PICKAXE);
         named.setDamageValue(12);
-        ConsoleContents sent = new ConsoleContents(7, List.of(new ConsoleContents.Entry(named, 1),
-                new ConsoleContents.Entry(new ItemStack(Items.COBBLESTONE), 4100)), 3, 54, 2500, 4000, ConsoleStatus.FULL);
+        ConsoleContents sent = new ConsoleContents(7, 42, List.of(new ConsoleContents.Entry(named, 1),
+                new ConsoleContents.Entry(new ItemStack(Items.COBBLESTONE), 4100)), 3, 54, ConsoleStatus.FULL);
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         ConsoleContents.STREAM_CODEC.encode(buffer, sent);
         ConsoleContents read = ConsoleContents.STREAM_CODEC.decode(buffer);
-        helper.assertTrue(read.containerId() == 7 && read.slotsUsed() == 3 && read.slots() == 54 && read.energy() == 2500
-                && read.energyCapacity() == 4000 && read.status() == ConsoleStatus.FULL, "the contents' numbers changed: " + read);
+        helper.assertTrue(read.containerId() == 7 && read.revision() == 42 && read.slotsUsed() == 3 && read.slots() == 54
+                && read.status() == ConsoleStatus.FULL, "the contents' numbers changed: " + read);
         helper.assertTrue(read.entries().size() == 2 && read.entries().get(1).count() == 4100
                 && ItemStack.isSameItemSameComponents(read.entries().get(0).item(), named), "the entries changed: " + read.entries());
 
-        ConsoleClick click = new ConsoleClick(7, named, ConsoleAction.TAKE_HALF);
+        ConsoleClick click = new ConsoleClick(7, 42, 1, ConsoleAction.TAKE_HALF);
         ConsoleClick.STREAM_CODEC.encode(buffer, click);
-        ConsoleClick back = ConsoleClick.STREAM_CODEC.decode(buffer);
-        helper.assertTrue(back.containerId() == 7 && back.action() == ConsoleAction.TAKE_HALF
-                && ItemStack.isSameItemSameComponents(back.model(), named), "the click changed: " + back);
-        ConsoleClick put = new ConsoleClick(7, ItemStack.EMPTY, ConsoleAction.PUT_ALL);
-        ConsoleClick.STREAM_CODEC.encode(buffer, put);
-        helper.assertTrue(ConsoleClick.STREAM_CODEC.decode(buffer).model().isEmpty(), "an empty model came back set");
+        helper.assertTrue(ConsoleClick.STREAM_CODEC.decode(buffer).equals(click), "the click changed");
         helper.succeed();
     }
 }
