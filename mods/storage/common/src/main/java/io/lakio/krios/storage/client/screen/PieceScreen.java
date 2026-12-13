@@ -119,16 +119,19 @@ public abstract class PieceScreen<T extends PieceMenu> extends KriosTerminalScre
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         super.render(gui, mouseX, mouseY, partialTick);
-        // The identical mark: over the line's item and its count (z up to 200), under a stack in hand (232).
+        // The identical mark: over the line's item (a slot draws it at z 100 + 150, a block's depth reaching
+        // about 260), under a stack in hand (232 + 150). A line's model is one item: no count to cover.
         gui.pose().pushPose();
-        gui.pose().translate(0, 0, 201);
+        gui.pose().translate(0, 0, 300);
         for (int line = 0; line < StorageBalance.FILTER_LINES; line++) {
             if (menu.identical(line)) {
                 Slot slot = menu.slots.get(line);
-                int x = leftPos + slot.x + 10;
+                // In the slot's lower right corner, inside its cyan border: two bars, crisper than the font's glyph.
+                int x = leftPos + slot.x + 9;
                 int y = topPos + slot.y + 9;
-                gui.fill(x, y, x + 7, y + 8, 0xFF10141B);
-                gui.drawString(font, "=", x + 1, y, 0xFF000000 | COLOR_ACCENT, false);
+                gui.fill(x, y, x + 7, y + 7, 0xFF10141B);
+                gui.fill(x + 1, y + 2, x + 6, y + 3, 0xFF000000 | COLOR_ACCENT);
+                gui.fill(x + 1, y + 4, x + 6, y + 5, 0xFF000000 | COLOR_ACCENT);
             }
         }
         gui.pose().popPose();
