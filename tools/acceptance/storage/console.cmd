@@ -92,6 +92,8 @@ screen
 cursor off
 krios press grid.0
 wait until krios.items 117
+# A click in the grid took the focus from the search: the keys go to the game again, so the field is clicked first.
+krios press search
 key backspace
 key backspace
 key backspace
