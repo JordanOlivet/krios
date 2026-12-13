@@ -49,5 +49,6 @@
   "gui.krios_storage.console.status.no_core": "Réseau invalide : il me faut un cœur formé.",
   "gui.krios_storage.console.status.no_storage": "Aucun stockage : pose un Indexeur.",
   "gui.krios_storage.console.status.no_energy": "Réseau à sec : prends, sans déposer.",
-  "gui.krios_storage.console.status.full": "Stockage plein."
+  "gui.krios_storage.console.status.full": "Stockage plein.",
+  "gui.krios_storage.console.status.too_many": "Trop de types : les moins nombreux sont masqués."
 }

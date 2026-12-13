@@ -49,5 +49,6 @@
   "gui.krios_storage.console.status.no_core": "No valid network: I need one formed core.",
   "gui.krios_storage.console.status.no_storage": "No storage: set a Storage Indexer.",
   "gui.krios_storage.console.status.no_energy": "Network dry: take, but not put.",
-  "gui.krios_storage.console.status.full": "Storage full."
+  "gui.krios_storage.console.status.full": "Storage full.",
+  "gui.krios_storage.console.status.too_many": "Too many kinds: the least held are not shown."
 }

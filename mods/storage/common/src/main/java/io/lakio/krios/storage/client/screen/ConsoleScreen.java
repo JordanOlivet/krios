@@ -23,7 +23,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -147,7 +146,11 @@ public class ConsoleScreen extends KriosTerminalScreen<ConsoleMenu> {
                     drawEntry(gui, entries.get(index), x + 1, y + 1);
                 }
                 if (index == hovered) {
+                    // Over the item (at z 150), as vanilla's slot highlight is.
+                    gui.pose().pushPose();
+                    gui.pose().translate(0, 0, 200);
                     gui.fill(x + 1, y + 1, x + 17, y + 17, 0x80FFFFFF);
+                    gui.pose().popPose();
                 }
             }
         }
@@ -205,9 +208,8 @@ public class ConsoleScreen extends KriosTerminalScreen<ConsoleMenu> {
     }
 
     private int energyPercent() {
-        ConsoleContents contents = menu.contents();
-        return contents.energyCapacity() <= 0 ? 0
-                : (int) Math.min(100, (long) contents.energy() * 100 / contents.energyCapacity());
+        int capacity = menu.energyCapacity();
+        return capacity <= 0 ? 0 : (int) Math.min(100, (long) menu.energy() * 100 / capacity);
     }
 
     private int fillPercent() {
@@ -286,6 +288,8 @@ public class ConsoleScreen extends KriosTerminalScreen<ConsoleMenu> {
         if (isBooting()) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
+        // The search keeps the focus only while clicked: elsewhere, the keys go back to the game.
+        searchBox.setFocused(searchBox.isMouseOver(mouseX, mouseY));
         if (isCloseCrossHit(mouseX, mouseY)) {
             onClose();
             return true;
@@ -312,8 +316,9 @@ public class ConsoleScreen extends KriosTerminalScreen<ConsoleMenu> {
     /** A click in the grid: the server decides, and the grid follows the contents it sends back. */
     private void clickCell(int index, int button) {
         boolean right = button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+        ConsoleContents contents = menu.contents();
         if (!menu.getCarried().isEmpty()) {
-            send(ItemStack.EMPTY, right ? ConsoleAction.PUT_ONE : ConsoleAction.PUT_ALL);
+            send(contents, -1, right ? ConsoleAction.PUT_ONE : ConsoleAction.PUT_ALL);
             return;
         }
         List<Entry> entries = view();
@@ -322,11 +327,12 @@ public class ConsoleScreen extends KriosTerminalScreen<ConsoleMenu> {
         }
         ConsoleAction action = hasShiftDown() ? ConsoleAction.TAKE_TO_INVENTORY
                 : right ? ConsoleAction.TAKE_HALF : ConsoleAction.TAKE_STACK;
-        send(entries.get(index).item(), action);
+        // The entry's place in the list the server sent: the server finds the item there, none crosses the wire.
+        send(contents, contents.entries().indexOf(entries.get(index)), action);
     }
 
-    private void send(ItemStack model, ConsoleAction action) {
-        StorageServices.NETWORKING.sendToServer(new ConsoleClick(menu.containerId, model, action));
+    private void send(ConsoleContents contents, int index, ConsoleAction action) {
+        StorageServices.NETWORKING.sendToServer(new ConsoleClick(menu.containerId, contents.revision(), index, action));
     }
 
     private void scrollTo(double mouseY) {

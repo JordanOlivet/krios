@@ -1,6 +1,7 @@
 package io.lakio.krios.storage.menu;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import io.lakio.krios.core.cable.MountedConduitBlockEntity;
@@ -8,6 +9,7 @@ import io.lakio.krios.core.cable.piece.PieceContext;
 import io.lakio.krios.core.koios.KoiosBalance;
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.core.network.Network;
+import io.lakio.krios.storage.Constants;
 import io.lakio.krios.storage.StorageBalance;
 import io.lakio.krios.storage.console.ConsoleAction;
 import io.lakio.krios.storage.console.ConsoleClick;
@@ -19,7 +21,9 @@ import io.lakio.krios.storage.network.NetworkStorage;
 import io.lakio.krios.storage.piece.ConsolePiece;
 import io.lakio.krios.storage.platform.StorageServices;
 import io.lakio.krios.storage.registry.ModMenus;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -32,10 +36,12 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Storage Console's screen, server and client (ADR-058): the player's
- * inventory as slots, and the storage of the network as a list the server
- * sends (`ConsoleContents`) when the screen opens and when it changes.
- * A click in the grid comes back as a `ConsoleClick`. Taking out is free;
- * putting in is paid to the network's pool, item by item (ADR-053).
+ * inventory as slots, the network's level and energy as data values, and
+ * the storage as a list the server sends (`ConsoleContents`) when the
+ * screen opens and when it changes. A click in the grid comes back as a
+ * `ConsoleClick`, which names an entry of a list the server sent. Taking
+ * out is free; putting in is paid to the network's pool, item by item
+ * (ADR-053).
  */
 public class ConsoleMenu extends AbstractContainerMenu {
 
@@ -44,8 +50,13 @@ public class ConsoleMenu extends AbstractContainerMenu {
     private static final int HOTBAR_Y = 211;
     private static final int PLAYER_SLOTS = 36;
 
-    /** The network's level of KOIOS, as every terminal reads it (ContainerData: no packet of ours for it). */
+    // The data values: a level, and two ints sent as halves (ContainerData syncs 16 bits).
     private static final int NETWORK_STATUS = 0;
+    private static final int ENERGY_LOW = 1;
+    private static final int ENERGY_HIGH = 2;
+    private static final int CAPACITY_LOW = 3;
+    private static final int CAPACITY_HIGH = 4;
+    private static final int DATA_COUNT = 5;
 
     private final ContainerData data;
     @Nullable
@@ -57,6 +68,8 @@ public class ConsoleMenu extends AbstractContainerMenu {
     private ConsoleContents contents;
     private int ticksToRefresh;
     private boolean changed = true;
+    /** The game time of the last click taken: one a tick, the rest dropped (each one reads the storage). */
+    private long lastClick = -1;
 
     /** Client constructor. */
     public ConsoleMenu(int containerId, Inventory playerInventory) {
@@ -70,10 +83,18 @@ public class ConsoleMenu extends AbstractContainerMenu {
         this.context = context;
         this.player = playerInventory.player;
         this.contents = ConsoleContents.empty(containerId);
-        this.data = context == null ? new SimpleContainerData(1) : new ContainerData() {
+        this.data = context == null ? new SimpleContainerData(DATA_COUNT) : new ContainerData() {
             @Override
             public int get(int index) {
-                return networkLevel(context.network());
+                Network network = context.network();
+                return switch (index) {
+                    case NETWORK_STATUS -> networkLevel(network);
+                    case ENERGY_LOW -> energy(network) & 0xFFFF;
+                    case ENERGY_HIGH -> energy(network) >>> 16;
+                    case CAPACITY_LOW -> capacity(network) & 0xFFFF;
+                    case CAPACITY_HIGH -> capacity(network) >>> 16;
+                    default -> 0;
+                };
             }
 
             @Override
@@ -83,7 +104,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 1;
+                return DATA_COUNT;
             }
         };
         for (int row = 0; row < 3; ++row) {
@@ -107,11 +128,27 @@ public class ConsoleMenu extends AbstractContainerMenu {
         return network.controller() instanceof KoiosCoreBlockEntity core ? core.getKoiosLevel() : 0;
     }
 
+    private static int energy(@Nullable Network network) {
+        return network == null || !network.isValid() ? 0 : Math.max(0, network.energyStored());
+    }
+
+    private static int capacity(@Nullable Network network) {
+        return network == null || !network.isValid() ? 0 : Math.max(0, network.energyCapacity());
+    }
+
     // --- The client's side ---
 
     /** As every terminal reads it: negative for a fault, zero offline, else the level of KOIOS. */
     public int networkStatus() {
         return data.get(NETWORK_STATUS);
+    }
+
+    public int energy() {
+        return data.get(ENERGY_HIGH) << 16 | data.get(ENERGY_LOW) & 0xFFFF;
+    }
+
+    public int energyCapacity() {
+        return data.get(CAPACITY_HIGH) << 16 | data.get(CAPACITY_LOW) & 0xFFFF;
     }
 
     public ConsoleContents contents() {
@@ -127,11 +164,12 @@ public class ConsoleMenu extends AbstractContainerMenu {
 
     // --- The server's side ---
 
-    /** What the storage holds now, as the screen shows it. Server side. */
+    /** What the storage holds now, as the screen shows it, the most held first. Server side. */
     public ConsoleContents read() {
         Network network = context.network();
+        int revision = contents.revision() + 1;
         if (network == null || !network.isValid()) {
-            return new ConsoleContents(containerId, List.of(), 0, 0, 0, 0, ConsoleStatus.NO_CORE);
+            return new ConsoleContents(containerId, revision, List.of(), 0, 0, ConsoleStatus.NO_CORE);
         }
         NetworkStorage storage = NetworkStorage.of(network);
         NetworkStorage.Listing listing = storage.listing();
@@ -139,24 +177,47 @@ public class ConsoleMenu extends AbstractContainerMenu {
         for (ItemStack kind : Stacks.kinds(listing.stacks(), stack -> true)) {
             entries.add(new ConsoleContents.Entry(kind.copyWithCount(1), kind.getCount()));
         }
-        int energy = network.energyStored();
+        entries.sort(Comparator.comparingInt(ConsoleContents.Entry::count).reversed());
+        boolean cut = keepWithinBudget(entries);
         ConsoleStatus status = storage.isEmpty() ? ConsoleStatus.NO_STORAGE
-                : energy <= 0 ? ConsoleStatus.NO_ENERGY
+                : energy(network) <= 0 ? ConsoleStatus.NO_ENERGY
                 : listing.slots() > 0 && listing.slotsUsed() >= listing.slots() ? ConsoleStatus.FULL
+                : cut ? ConsoleStatus.TOO_MANY
                 : ConsoleStatus.READY;
-        return new ConsoleContents(containerId, entries, listing.slotsUsed(), listing.slots(), energy,
-                network.energyCapacity(), status);
+        return new ConsoleContents(containerId, revision, entries, listing.slotsUsed(), listing.slots(), status);
     }
 
     /**
-     * Sends the contents when the screen opens, then on a cadence when they
-     * changed, and at once after a click: a chest changes without notice,
-     * so the storage is read again rather than watched.
+     * Cuts the least held entries past the packet's budget: an item's data
+     * can be large (a box full of books), and a packet past the game's
+     * limit would disconnect the player. Returns whether it cut.
+     */
+    private boolean keepWithinBudget(List<ConsoleContents.Entry> entries) {
+        RegistryFriendlyByteBuf scratch = new RegistryFriendlyByteBuf(Unpooled.buffer(), context.level().registryAccess());
+        try {
+            for (int i = 0; i < entries.size(); i++) {
+                ConsoleContents.Entry.STREAM_CODEC.encode(scratch, entries.get(i));
+                if (scratch.writerIndex() > StorageBalance.CONSOLE_PACKET_BUDGET_BYTES) {
+                    entries.subList(i, entries.size()).clear();
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            scratch.release();
+        }
+    }
+
+    /**
+     * Sends the contents when the screen opens, then on a cadence when the
+     * entries, the slots or the status changed, and at once after a click:
+     * a chest changes without notice, so the storage is read again rather
+     * than watched. The energy goes as data values, at every change.
      */
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (context == null || !(player instanceof ServerPlayer server)) {
+        if (context == null) {
             return;
         }
         if (!changed && --ticksToRefresh > 0) {
@@ -164,16 +225,23 @@ public class ConsoleMenu extends AbstractContainerMenu {
         }
         ticksToRefresh = StorageBalance.CONSOLE_REFRESH_TICKS;
         changed = false;
-        ConsoleContents now = read();
-        if (!same(now, contents)) {
-            contents = now;
-            StorageServices.NETWORKING.sendToPlayer(server, now);
+        if (refresh() && player instanceof ServerPlayer server) {
+            StorageServices.NETWORKING.sendToPlayer(server, contents);
         }
+    }
+
+    /** Reads the storage and keeps it as what the player sees; true when it differs from the last. Server side. */
+    public boolean refresh() {
+        ConsoleContents now = read();
+        if (same(now, contents)) {
+            return false;
+        }
+        contents = now;
+        return true;
     }
 
     private static boolean same(ConsoleContents first, ConsoleContents second) {
         if (first.slotsUsed() != second.slotsUsed() || first.slots() != second.slots()
-                || first.energy() != second.energy() || first.energyCapacity() != second.energyCapacity()
                 || first.status() != second.status() || first.entries().size() != second.entries().size()) {
             return false;
         }
@@ -187,16 +255,36 @@ public class ConsoleMenu extends AbstractContainerMenu {
         return true;
     }
 
-    /** A click of the player who has this console open. Server side. */
+    /**
+     * A click of a player, from the wire: taken only from the player who
+     * has this very console open and stands near it, not a spectator, one a
+     * tick, with an action the mod knows. Server side.
+     */
     public static void clicked(ServerPlayer player, ConsoleClick click) {
-        if (player.containerMenu instanceof ConsoleMenu menu && menu.containerId == click.containerId()
-                && menu.stillValid(player)) {
-            menu.click(click.model(), click.action());
+        if (player.isSpectator() || !(player.containerMenu instanceof ConsoleMenu menu)
+                || menu.containerId != click.containerId() || !menu.stillValid(player)) {
+            return;
         }
+        ConsoleAction action = ConsoleAction.byIndex(click.action());
+        if (action == null) {
+            Constants.LOG.warn("{} sent a Storage Console click with an action no version of the mod sends ({})",
+                    player.getGameProfile().getName(), click.action());
+            return;
+        }
+        long now = player.level().getGameTime();
+        if (now == menu.lastClick) {
+            return;
+        }
+        menu.lastClick = now;
+        menu.click(click.revision(), click.index(), action);
     }
 
-    /** Takes from or puts into the storage what {@code action} asks. Server side. */
-    public void click(ItemStack model, ConsoleAction action) {
+    /**
+     * Takes from or puts into the storage what {@code action} asks, for
+     * the entry {@code index} of the list sent at {@code revision}; a click
+     * on a list the player no longer sees takes nothing. Server side.
+     */
+    public void click(int revision, int index, ConsoleAction action) {
         Network network = context.network();
         if (network == null || !network.isValid()) {
             return;
@@ -209,20 +297,20 @@ public class ConsoleMenu extends AbstractContainerMenu {
                 carried.shrink(stored);
                 setCarried(carried);
             }
-        } else if (!model.isEmpty() && (carried.isEmpty() || action == ConsoleAction.TAKE_TO_INVENTORY)) {
-            take(storage, model.copyWithCount(1), action);
+        } else if (revision == contents.revision() && index >= 0 && index < contents.entries().size()
+                && (carried.isEmpty() || action == ConsoleAction.TAKE_TO_INVENTORY)) {
+            take(storage, contents.entries().get(index).item().copyWithCount(1), action);
         }
         changed = true;
     }
 
     /** Taking out is free (ADR-053): into the hand, or into the inventory what fits. */
     private void take(NetworkStorage storage, ItemStack model, ConsoleAction action) {
-        BlockPos self = context.pos();
         int stack = model.getMaxStackSize();
         int wanted = stack;
         if (action == ConsoleAction.TAKE_HALF) {
             int held = 0;
-            for (ItemInventory shelf : storage.toDraw(model, context.level(), self)) {
+            for (ItemInventory shelf : storage.toDraw(model, context.level(), context.pos())) {
                 held += shelf.extract(model, stack - held, true);
                 if (held >= stack) {
                     break;
@@ -236,10 +324,10 @@ public class ConsoleMenu extends AbstractContainerMenu {
         }
         ItemStack taken = model.copyWithCount(drawn);
         if (action == ConsoleAction.TAKE_TO_INVENTORY) {
-            player.getInventory().add(taken);
+            // The menu's own move, not Inventory.add, which in creative empties a stack it cannot place.
+            moveItemStackTo(taken, 0, PLAYER_SLOTS, true);
             if (!taken.isEmpty()) {
-                int back = storeFree(storage, taken, taken.getCount());
-                taken.shrink(back);
+                taken.shrink(storeFree(storage, taken, taken.getCount()));
                 if (!taken.isEmpty()) {
                     player.drop(taken, false);
                 }
@@ -274,7 +362,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
             return 0;
         }
         int costMilli = KoiosBalance.scaledEnergyCostMilli(context.level(), StorageBalance.ENERGY_PER_ITEM);
-        int paid = piece.purse().pay(context, room, costMilli);
+        int paid = piece.purse().pay(context, Math.min(room, count), costMilli);
         int stored = insert(shelves, stack, paid);
         piece.purse().spend(stored, costMilli);
         return stored;
@@ -299,7 +387,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
     /** A shift click on a stack of the inventory puts it into the storage, paid. */
     @Override
     public ItemStack quickMoveStack(Player clicker, int index) {
-        if (context == null || index < 0 || index >= PLAYER_SLOTS) {
+        if (context == null || clicker.isSpectator() || index < 0 || index >= PLAYER_SLOTS) {
             return ItemStack.EMPTY;
         }
         Network network = context.network();

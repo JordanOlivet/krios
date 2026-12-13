@@ -1,5 +1,7 @@
 package io.lakio.krios.storage.console;
 
+import org.jetbrains.annotations.Nullable;
+
 /** What a click in a Storage Console's grid asks. */
 public enum ConsoleAction {
     /** Left click, empty hand: a stack of the item into the hand. */
@@ -15,9 +17,10 @@ public enum ConsoleAction {
 
     private static final ConsoleAction[] VALUES = values();
 
-    /** Any index the wire may bring; an unknown one asks for nothing harmful: a stack taken. */
+    /** The action the wire names, or null for an index no version of the mod sends. */
+    @Nullable
     public static ConsoleAction byIndex(int index) {
-        return index >= 0 && index < VALUES.length ? VALUES[index] : TAKE_STACK;
+        return index >= 0 && index < VALUES.length ? VALUES[index] : null;
     }
 
     public boolean puts() {

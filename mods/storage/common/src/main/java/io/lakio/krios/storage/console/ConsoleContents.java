@@ -12,17 +12,19 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * What an open Storage Console shows, from the server to its player
- * (ADR-058): the storage's content as one entry per item, its slots, the
- * network's energy and what KOIOS says of it. Sent when the screen opens,
- * then when it changes.
+ * (ADR-058): the storage's content as one entry per item, its slots and
+ * what KOIOS says of it. Sent when the screen opens, then when it changes;
+ * each sending has a revision, which a click names so the server knows
+ * which list the player saw. The network's energy is no part of it: it
+ * changes every tick, and goes as data values.
  */
-public record ConsoleContents(int containerId, List<Entry> entries, int slotsUsed, int slots, int energy,
-        int energyCapacity, ConsoleStatus status) implements CustomPacketPayload {
+public record ConsoleContents(int containerId, int revision, List<Entry> entries, int slotsUsed, int slots,
+        ConsoleStatus status) implements CustomPacketPayload {
 
     /** One item the storage holds, and how many: the item is one, so its count is not a stack's. */
     public record Entry(ItemStack item, int count) {
 
-        static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
+        public static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
                 ItemStack.STREAM_CODEC, Entry::item, ByteBufCodecs.VAR_INT, Entry::count, Entry::new);
     }
 
@@ -31,30 +33,30 @@ public record ConsoleContents(int containerId, List<Entry> entries, int slotsUse
     public static final StreamCodec<RegistryFriendlyByteBuf, ConsoleContents> STREAM_CODEC = StreamCodec.of(
             (buffer, contents) -> {
                 buffer.writeVarInt(contents.containerId);
+                buffer.writeVarInt(contents.revision);
                 buffer.writeVarInt(contents.entries.size());
                 for (Entry entry : contents.entries) {
                     Entry.STREAM_CODEC.encode(buffer, entry);
                 }
                 buffer.writeVarInt(contents.slotsUsed);
                 buffer.writeVarInt(contents.slots);
-                buffer.writeVarInt(contents.energy);
-                buffer.writeVarInt(contents.energyCapacity);
                 buffer.writeVarInt(contents.status.ordinal());
             },
             buffer -> {
                 int containerId = buffer.readVarInt();
+                int revision = buffer.readVarInt();
                 int size = buffer.readVarInt();
-                List<Entry> entries = new ArrayList<>(Math.min(size, 4096));
+                List<Entry> entries = new ArrayList<>(Math.max(0, Math.min(size, 4096)));
                 for (int i = 0; i < size; i++) {
                     entries.add(Entry.STREAM_CODEC.decode(buffer));
                 }
-                return new ConsoleContents(containerId, entries, buffer.readVarInt(), buffer.readVarInt(),
-                        buffer.readVarInt(), buffer.readVarInt(), ConsoleStatus.byIndex(buffer.readVarInt()));
+                return new ConsoleContents(containerId, revision, entries, buffer.readVarInt(), buffer.readVarInt(),
+                        ConsoleStatus.byIndex(buffer.readVarInt()));
             });
 
     /** Nothing yet: what the client shows until the first contents arrive. */
     public static ConsoleContents empty(int containerId) {
-        return new ConsoleContents(containerId, List.of(), 0, 0, 0, 0, ConsoleStatus.READY);
+        return new ConsoleContents(containerId, -1, List.of(), 0, 0, ConsoleStatus.READY);
     }
 
     @Override
