@@ -66,6 +66,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [055](055-the-piece-contract-and-the-mounted-conduit.md) | The piece contract and the mounted conduit | 2026-12-08 | active, amended by 057 |
 | [056](056-cores-energy-a-generator-read-from-the-clock-an-inlet-that-never-ticks.md) | Core's energy: a generator read from the clock, an inlet that never ticks | 2026-12-12 | active |
 | [057](057-how-transport-is-built.md) | How transport is built: the network's storage, the two pieces, their screens | 2026-12-12 | active |
+| [058](058-storages-packets-the-storage-console-only.md) | Storage's packets: the Storage Console's, and no other | 2026-12-13 | active |
 
 ## Resolved outside ADRs
 
