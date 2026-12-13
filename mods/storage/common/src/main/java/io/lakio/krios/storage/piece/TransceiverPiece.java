@@ -1,8 +1,6 @@
 package io.lakio.krios.storage.piece;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 
 import io.lakio.krios.core.cable.piece.ConduitPiece;
 import io.lakio.krios.core.cable.piece.PieceContext;
@@ -14,6 +12,7 @@ import io.lakio.krios.storage.Constants;
 import io.lakio.krios.storage.StorageBalance;
 import io.lakio.krios.storage.inventory.ItemInventories;
 import io.lakio.krios.storage.inventory.ItemInventory;
+import io.lakio.krios.storage.inventory.Stacks;
 import io.lakio.krios.storage.logic.TransferBudget;
 import io.lakio.krios.storage.menu.TransceiverMenu;
 import io.lakio.krios.storage.network.NetworkStorage;
@@ -37,15 +36,11 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class TransceiverPiece implements ConduitPiece {
 
-    /** Thousandths of E in one E: the cost of an item is counted in thousandths, so a server's energy_cost below one still costs. */
-    private static final int MILLI = 1000;
-
     private final PieceFilter filter = new PieceFilter();
     private boolean output;
     private boolean enabled = true;
     private TransceiverStatus status = TransceiverStatus.IDLE;
-    /** Energy drawn and not spent yet, in thousandths of E. Not saved: at most one visit's cost. */
-    private long energyMilli;
+    private final EnergyPurse purse = new EnergyPurse();
 
     public PieceFilter filter() {
         return filter;
@@ -170,29 +165,6 @@ public final class TransceiverPiece implements ConduitPiece {
         return status == TransceiverStatus.WORKING || status == TransceiverStatus.IDLE;
     }
 
-    /** One stack per different item of {@code stacks} that {@code wanted} takes, its count the sum. */
-    public static List<ItemStack> kinds(List<ItemStack> stacks, Predicate<ItemStack> wanted) {
-        List<ItemStack> kinds = new ArrayList<>();
-        for (ItemStack stack : stacks) {
-            if (!wanted.test(stack)) {
-                continue;
-            }
-            ItemStack known = null;
-            for (ItemStack kind : kinds) {
-                if (ItemStack.isSameItemSameComponents(kind, stack)) {
-                    known = kind;
-                    break;
-                }
-            }
-            if (known == null) {
-                kinds.add(stack.copy());
-            } else {
-                known.setCount((int) Math.min(Integer.MAX_VALUE, (long) known.getCount() + stack.getCount()));
-            }
-        }
-        return kinds;
-    }
-
     /**
      * The state of one visit: what is left of the rate, what moved, and why
      * the rest did not. A move goes one storage at a time: what a storage
@@ -219,7 +191,7 @@ public final class TransceiverPiece implements ConduitPiece {
 
         /** An input: from the served inventory into the network's storage. */
         void draw() {
-            for (ItemStack kind : kinds(served.contents(), stack -> filter.isEmpty() || filter.names(stack))) {
+            for (ItemStack kind : Stacks.kinds(served.contents(), stack -> filter.isEmpty() || filter.names(stack))) {
                 if (left <= 0) {
                     return;
                 }
@@ -271,7 +243,7 @@ public final class TransceiverPiece implements ConduitPiece {
                 reason = TransceiverStatus.FILTER_EMPTY;
                 return;
             }
-            for (ItemStack kind : kinds(storage.contents(), filter::names)) {
+            for (ItemStack kind : Stacks.kinds(storage.contents(), filter::names)) {
                 if (left <= 0) {
                     return;
                 }
@@ -321,17 +293,12 @@ public final class TransceiverPiece implements ConduitPiece {
             return room;
         }
 
-        /** Draws from the network what {@code wanted} items cost and are not paid yet; returns the items paid for. */
         private int pay(int wanted) {
-            int toDraw = TransferBudget.energyToDraw(wanted, costMilli, energyMilli, MILLI);
-            if (toDraw > 0) {
-                energyMilli += (long) context.drawEnergy(toDraw) * MILLI;
-            }
-            return TransferBudget.affordable(wanted, energyMilli, costMilli);
+            return purse.pay(context, wanted, costMilli);
         }
 
         private void done(int items) {
-            energyMilli -= TransferBudget.cost(items, costMilli);
+            purse.spend(items, costMilli);
             moved += items;
             left -= items;
         }
