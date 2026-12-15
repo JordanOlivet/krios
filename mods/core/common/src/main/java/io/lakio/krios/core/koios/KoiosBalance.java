@@ -51,6 +51,11 @@ public final class KoiosBalance {
     /** The generator's reserve, in E: what it makes in 1000 ticks. */
     public static final int GENERATOR_RESERVE = 4000;
     /**
+     * What machines leave in that reserve for the pieces on the conduit
+     * (ADR-059), in E. A starting number, to tune in play.
+     */
+    public static final int GENERATOR_KEPT_FOR_PIECES = 400;
+    /**
      * The Flux Resonator's reserve, in E (ADR-053): what waits when the
      * machines have no room, and the most one push of a cable can bring.
      * Small on purpose: batteries are Industry's.

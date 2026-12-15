@@ -189,6 +189,13 @@ public class KoiosCoreBlockEntity extends BlockEntity
         return taken;
     }
 
+    /** A machine leaves the pieces their share: it would take every E the generator makes, and they would wait (ADR-059). */
+    @Override
+    public int extractNetworkEnergy(int max, NetworkNode requester) {
+        int open = storedNetworkEnergy() - (requester.isMachine() ? KoiosBalance.GENERATOR_KEPT_FOR_PIECES : 0);
+        return extractNetworkEnergy(Math.min(max, open));
+    }
+
     @Override
     public int storedNetworkEnergy() {
         return level == null ? 0 : generator.stored(level.getGameTime());

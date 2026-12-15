@@ -64,9 +64,10 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [053](053-logistics-costs-energy.md) | Logistics costs energy; the core has a miniature generator and Core lets the energy of other mods in | 2026-12-05 | active |
 | [054](054-the-names-of-storage-and-logistics-first-pieces.md) | The names of Storage & Logistics' first pieces | 2026-12-06 | active |
 | [055](055-the-piece-contract-and-the-mounted-conduit.md) | The piece contract and the mounted conduit | 2026-12-08 | active, amended by 057 |
-| [056](056-cores-energy-a-generator-read-from-the-clock-an-inlet-that-never-ticks.md) | Core's energy: a generator read from the clock, an inlet that never ticks | 2026-12-12 | active |
+| [056](056-cores-energy-a-generator-read-from-the-clock-an-inlet-that-never-ticks.md) | Core's energy: a generator read from the clock, an inlet that never ticks | 2026-12-12 | active, amended by 059 |
 | [057](057-how-transport-is-built.md) | How transport is built: the network's storage, the two pieces, their screens | 2026-12-12 | active |
 | [058](058-storages-packets-the-storage-console-only.md) | Storage's packets: the Storage Console's, and no other | 2026-12-13 | active |
+| [059](059-the-cores-generator-keeps-a-share-for-the-pieces.md) | The core's generator keeps a share for the pieces on the conduit (amends 056) | 2026-12-15 | active |
 
 ## Resolved outside ADRs
 
