@@ -5,12 +5,15 @@ import java.util.function.Consumer;
 
 import io.lakio.krios.core.gametest.CoreGameTests;
 import io.lakio.krios.storage.inventory.ItemInventory;
+import io.lakio.krios.storage.inventory.VanillaContainers;
 import io.lakio.krios.storage.platform.StorageServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,7 +36,9 @@ public class InventoryGameTests {
                 test("a_chest_lists_takes_and_gives", InventoryGameTests::aChestListsTakesAndGives),
                 test("a_furnace_shows_each_side_its_own_slot", InventoryGameTests::aFurnaceShowsEachSideItsOwnSlot),
                 test("a_double_chest_is_one_inventory_from_either_half",
-                        InventoryGameTests::aDoubleChestIsOneInventoryFromEitherHalf));
+                        InventoryGameTests::aDoubleChestIsOneInventoryFromEitherHalf),
+                test("the_container_of_a_block_is_the_one_a_hopper_finds",
+                        InventoryGameTests::theContainerOfABlockIsTheOneAHopperFinds));
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
@@ -90,12 +95,41 @@ public class InventoryGameTests {
         helper.succeed();
     }
 
-    /** The two halves of a double chest show the same 54 slots. */
-    private static void aDoubleChestIsOneInventoryFromEitherHalf(GameTestHelper helper) {
+    /** A double chest over {@link #BLOCK} and the block to its east. */
+    private static void setDoubleChest(GameTestHelper helper) {
         helper.setBlock(BLOCK, Blocks.CHEST.defaultBlockState()
                 .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT));
         helper.setBlock(BLOCK.east(), Blocks.CHEST.defaultBlockState()
                 .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.RIGHT));
+    }
+
+    /**
+     * The lookup NeoForge falls back on for a block of a mod that registers
+     * no item handler; no vanilla block goes through it there, so it is
+     * tested by itself. A double chest comes whole, a block that holds no
+     * block entity (a composter) has its container, a furnace has sides.
+     */
+    private static void theContainerOfABlockIsTheOneAHopperFinds(GameTestHelper helper) {
+        setDoubleChest(helper);
+        for (BlockPos half : List.of(BLOCK, BLOCK.east())) {
+            Container chest = VanillaContainers.at(helper.getLevel(), helper.absolutePos(half));
+            helper.assertTrue(chest != null && chest.getContainerSize() == 54, "a half of a double chest gives " + chest);
+        }
+        BlockPos other = BLOCK.south(2);
+        helper.setBlock(other, Blocks.COMPOSTER);
+        helper.assertTrue(VanillaContainers.at(helper.getLevel(), helper.absolutePos(other)) instanceof WorldlyContainer,
+                "a composter has no container");
+        helper.setBlock(other, Blocks.FURNACE);
+        helper.assertTrue(VanillaContainers.at(helper.getLevel(), helper.absolutePos(other)) instanceof WorldlyContainer,
+                "a furnace has no container with sides");
+        helper.setBlock(other, Blocks.STONE);
+        helper.assertTrue(VanillaContainers.at(helper.getLevel(), helper.absolutePos(other)) == null, "stone has a container");
+        helper.succeed();
+    }
+
+    /** The two halves of a double chest show the same 54 slots. */
+    private static void aDoubleChestIsOneInventoryFromEitherHalf(GameTestHelper helper) {
+        setDoubleChest(helper);
         ItemInventory left = inventory(helper, BLOCK, Direction.UP);
         ItemInventory right = inventory(helper, BLOCK.east(), Direction.UP);
         helper.assertTrue(left.slots() == 54 && right.slots() == 54,
