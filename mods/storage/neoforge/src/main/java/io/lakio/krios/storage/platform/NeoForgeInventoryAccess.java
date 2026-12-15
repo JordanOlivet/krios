@@ -4,22 +4,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.lakio.krios.storage.inventory.ItemInventory;
+import io.lakio.krios.storage.inventory.VanillaContainers;
 import io.lakio.krios.storage.platform.services.IInventoryAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import org.jetbrains.annotations.Nullable;
 
-/** Inventories through NeoForge's item handler capability. */
+/** Inventories through NeoForge's item handler capability, or the vanilla container of a block that has none. */
 public class NeoForgeInventoryAccess implements IInventoryAccess {
 
     @Override
     public ItemInventory find(Level level, BlockPos pos, Direction side) {
         IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        if (handler == null) {
+            handler = containerHandler(VanillaContainers.at(level, pos), side);
+        }
         return handler == null ? null : new HandlerInventory(handler);
+    }
+
+    /**
+     * NeoForge gives its capability to the vanilla containers only: a mod's
+     * block that is a vanilla container and registers nothing (Krios:
+     * Industry's machines) shows none, where a hopper reaches it and
+     * Fabric's item API wraps it. Read here as a hopper would, side rules
+     * included.
+     */
+    @Nullable
+    private static IItemHandler containerHandler(@Nullable Container container, Direction side) {
+        if (container instanceof WorldlyContainer sided) {
+            return new SidedInvWrapper(sided, side);
+        }
+        return container == null ? null : new InvWrapper(container);
     }
 
     /** A view of one handler, built per query. */
