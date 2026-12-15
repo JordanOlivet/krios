@@ -35,6 +35,8 @@ public class CoreEnergyGameTests {
     public List<TestFunction> tests() {
         return List.of(
                 test("the_core_alone_feeds_its_network", CoreEnergyGameTests::theCoreAloneFeedsItsNetwork),
+                test("a_machine_leaves_the_pieces_their_share_of_the_reserve",
+                        CoreEnergyGameTests::aMachineLeavesThePiecesTheirShareOfTheReserve),
                 test("a_resonator_pours_into_the_networks_machines", CoreEnergyGameTests::aResonatorPoursIntoTheNetworksMachines),
                 test("a_resonator_with_a_full_reserve_refuses", CoreEnergyGameTests::aResonatorWithAFullReserveRefuses),
                 test("a_full_reserve_pours_again_when_energy_comes", CoreEnergyGameTests::aFullReservePoursAgainWhenEnergyComes),
@@ -42,7 +44,7 @@ public class CoreEnergyGameTests {
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
-        return new TestFunction(BATCH, name, CoreGameTests.ARENA, 100, 0L, true, body);
+        return new TestFunction(BATCH, name, CoreGameTests.ARENA, 200, 0L, true, body);
     }
 
     /** A machine of the test: it takes up to {@link #room} E of what the network offers. */
@@ -75,6 +77,10 @@ public class CoreEnergyGameTests {
             received += taken;
             return taken;
         }
+    }
+
+    /** Something that asks the network for energy: a machine, or a conduit for its pieces. */
+    private record Asker(Level networkLevel, BlockPos networkPos, boolean isMachine) implements NetworkNode {
     }
 
     /** A formed core, a resonator against its shell and a test machine on a conduit beside it. */
@@ -119,10 +125,38 @@ public class CoreEnergyGameTests {
             helper.assertTrue(core.energySupplyPerTick() == rate, "the diagnostic reads a supply of " + core.energySupplyPerTick());
             helper.assertTrue(core.displayEnergyPermille() == 1000,
                     "a core alone reads as short of energy: " + core.displayEnergyPermille() + " per mille");
-            TestMachine asker = new TestMachine(helper.getLevel(), helper.absolutePos(MACHINE), 0);
-            int drawn = network.requestEnergy(1_000_000, asker);
+            int drawn = network.requestEnergy(1_000_000, new Asker(helper.getLevel(), helper.absolutePos(MACHINE), false));
             helper.assertTrue(drawn == made, "the network drew " + drawn + " E of the " + made + " made");
             helper.assertTrue(core.storedNetworkEnergy() == 0, "the reserve still holds energy after the draw");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A machine that asks for more than the core holds takes what is above
+     * the pieces' share and no more; a piece then finds that share whole,
+     * and a machine finds nothing while it is not full again (ADR-059).
+     */
+    private static void aMachineLeavesThePiecesTheirShareOfTheReserve(GameTestHelper helper) {
+        CoreGameTests.buildShell(helper);
+        int kept = KoiosBalance.GENERATOR_KEPT_FOR_PIECES;
+        int ticksToExceed = kept / KoiosBalance.GENERATOR_RATE_PER_TICK + 20;
+        helper.runAfterDelay(ticksToExceed, () -> {
+            KoiosCoreBlockEntity core = core(helper);
+            Network network = NetworkManager.networkOf(core);
+            helper.assertTrue(network != null && network.isValid(), "the core's network is not valid");
+            int made = core.storedNetworkEnergy();
+            helper.assertTrue(made > kept, "the reserve holds " + made + " E, not more than the share of " + kept);
+            BlockPos pos = helper.absolutePos(MACHINE);
+            int taken = network.requestEnergy(1_000_000, new Asker(helper.getLevel(), pos, true));
+            helper.assertTrue(taken == made - kept, "the machine took " + taken + " E of " + made + ", not all but " + kept);
+            helper.assertTrue(network.requestEnergy(1_000_000, new Asker(helper.getLevel(), pos, true)) == 0,
+                    "the machine took from the pieces' share");
+            int left = network.requestEnergy(kept - 10, new Asker(helper.getLevel(), pos, false));
+            helper.assertTrue(left == kept - 10, "a piece found " + left + " E of the " + (kept - 10) + " it asked");
+            helper.assertTrue(network.requestEnergy(1_000_000, new Asker(helper.getLevel(), pos, true)) == 0,
+                    "a machine took from a share that is not full");
+            helper.assertTrue(core.storedNetworkEnergy() == 10, "the reserve holds " + core.storedNetworkEnergy() + " E, not 10");
             helper.succeed();
         });
     }

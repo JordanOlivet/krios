@@ -31,8 +31,6 @@ STORE, INDEXER = "10 202 5", "10 201 5"
 TARGET, OUTPUT = "12 202 5", "12 201 5"
 GRINDER, GRINDER_OUT, GRINDER_IN = "15 202 5", "15 201 5", "16 202 5"
 CONSOLE = "17 201 5"
-# The core's generator alone does not carry a machine: the grinder fills its own buffer first, and the pieces wait.
-REACTOR = "13 202 5"
 COBBLESTONE, GRAVEL, IRON = "minecraft:cobblestone", "minecraft:gravel", "minecraft:iron_ingot"
 
 
@@ -85,9 +83,8 @@ def phase_storage_build(c: Checks, server: Server, r: Rcon) -> int:
             item_count(target, IRON) == 32 and item_count(target, COBBLESTONE) == 0, target)
     c.check("no item is lost or made", item_count(store, IRON) == 0, store)
 
-    # Industry's machine on the storage (cases 19 and 20 of the design).
-    r.cmd(f"setblock {REACTOR} krios_industry:thermal_reactor")
-    c.check("the reactor is fuelled", "Replaced a slot" in r.cmd(f"item replace block {REACTOR} container.0 with minecraft:coal 16"))
+    # Industry's machine on the storage (cases 19 and 20 of the design). No reactor: the grinder asks for all
+    # the core's generator makes, and the pieces must work all the same (ADR-059).
     r.cmd(f"setblock {GRINDER} krios_industry:fractal_grinder")
     c.check("the grinder's two pieces are set",
             piece(r, GRINDER_IN, "west", "quantum_transceiver", output_of(COBBLESTONE))

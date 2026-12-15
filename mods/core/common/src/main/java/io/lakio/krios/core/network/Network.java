@@ -103,7 +103,7 @@ public final class Network {
         for (int i = 0; i < memberCount && gathered < amount; i++) {
             NetworkNode member = members.get((start + i) % memberCount);
             if (member != requester && member instanceof EnergyPort port) {
-                gathered += port.extractNetworkEnergy(amount - gathered);
+                gathered += port.extractNetworkEnergy(amount - gathered, requester);
             }
         }
         return gathered;

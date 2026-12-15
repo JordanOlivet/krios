@@ -10,6 +10,11 @@ public interface EnergyPort {
     /** Extract up to {@code max} from this member, returns what was taken. */
     int extractNetworkEnergy(int max);
 
+    /** The same for a known requester: a member that keeps some of its energy for others says so here (ADR-059). */
+    default int extractNetworkEnergy(int max, NetworkNode requester) {
+        return extractNetworkEnergy(max);
+    }
+
     /** Current buffer content, for pool diagnostics. */
     int storedNetworkEnergy();
 
