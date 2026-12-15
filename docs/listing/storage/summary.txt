@@ -1,1 +1,1 @@
-Move, store and automate the items of your base: a transport cable, digital storage and autocrafting that work with any inventory block, from vanilla chests to the machines and storage of other mods.
+Turn the chests of your base into one storage: items flow in and out along a single cable, and one screen shows them all. Works with any inventory block, from vanilla chests to the machines and storage of other mods. Requires Krios: Core.
