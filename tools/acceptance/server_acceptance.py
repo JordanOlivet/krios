@@ -20,40 +20,50 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-import os
 import re
 import shutil
-import signal
-import socket
-import struct
 import subprocess
 import sys
-import time
 import tomllib
-import urllib.request
 from pathlib import Path
-from typing import ClassVar
 
+from checks import Checks, write_report
 from ore_generation import ore_checks
+from provisioning import (
+    MODS,
+    RELEASE_TAGS,
+    REPO,
+    build_mods,
+    ensure_server_files,
+    find_java,
+    fresh_world,
+    gradle,
+    mod_jar,
+    provision,
+    release_jar,
+)
+from rcon_client import Rcon
+from server_log import log_checks, upgrade_log_checks
+from server_process import (
+    STOP_TIMEOUT,
+    WORK,
+    Net,
+    Server,
+    pid_listening,
+    port_open,
+    say,
+)
+from world_inspection import (
+    block_data,
+    count_filled,
+    entity_count,
+    item_count,
+    number,
+    sprint,
+    wait_loaded,
+)
 
-REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-WORK = REPO / "build" / "acceptance"
-MODS = {"krios_core": REPO / "mods" / "core", "krios_industry": REPO / "mods" / "industry"}
-
-# Written into a server.properties that lacks them; the values already in an
-# existing file are used as they are.
-RCON_PORT, RCON_PASSWORD, GAME_PORT = 25575, "krios", 25599
-
-# What an unmodded Minecraft 1.21.1 server loads. Neither loader, JEI nor EMI
-# adds to them; the mods' own counts are read from the repository.
-VANILLA_RECIPES = 1290
-VANILLA_ADVANCEMENTS = 1399
-
-BOOT_TIMEOUT = 600
-STOP_TIMEOUT = 120
-SPRINT_TIMEOUT = 300
-
 DEV_TARGETS = {"neoforge-dev": ("neoforge", "neoforge/run"), "fabric-dev": ("fabric", "fabric/runs/server")}
 PROD_TARGETS = {"neoforge-prod": "neoforge", "fabric-prod": "fabric"}
 CORE_TARGETS = {"neoforge-core": "neoforge", "fabric-core": "fabric"}
@@ -65,307 +75,6 @@ GROUPS = {
     "upgrade": list(UPGRADE_TARGETS),
     "all": [*DEV_TARGETS, *PROD_TARGETS, *CORE_TARGETS, *UPGRADE_TARGETS],
 }
-# The prefix of a mod's release tags (ADR-009): core/v0.1.0, industry/v0.1.0.
-RELEASE_TAGS = {"krios_core": "core", "krios_industry": "industry"}
-
-VERBOSE = False
-
-
-def say(text: str = "") -> None:
-    print(text, flush=True)
-
-
-# --------------------------------------------------------------------- checks
-
-class Checks:
-    """The PASS/FAIL lines of one target."""
-
-    def __init__(self, target: str):
-        self.target = target
-        self.phase = ""
-        self.rows: list[tuple[str, str, bool, str]] = []
-
-    def check(self, name: str, ok: object, detail: object = "") -> bool:
-        ok = bool(ok)
-        detail = " ".join(str(detail).split())
-        self.rows.append((self.phase, name, ok, detail))
-        shown = f"  [{detail[:200]}]" if detail and (VERBOSE or not ok) else ""
-        say(f"{'PASS' if ok else 'FAIL'}  {self.phase}: {name}{shown}")
-        return ok
-
-    @property
-    def failed(self) -> list[tuple[str, str, bool, str]]:
-        return [row for row in self.rows if not row[2]]
-
-
-# ----------------------------------------------------------------------- rcon
-
-class Rcon:
-    def __init__(self, net: Net) -> None:
-        last: Exception | None = None
-        for _ in range(20):
-            try:
-                self.sock = socket.create_connection(("127.0.0.1", net.rcon_port), timeout=120)
-                break
-            except OSError as e:  # the listener opens a moment after the "Done" line
-                last = e
-                time.sleep(1)
-        else:
-            raise ConnectionError(f"RCON port {net.rcon_port} never opened: {last}")
-        self.next_id = 100
-        self._send(1, 3, net.rcon_password)
-        req_id, _ = self._recv()
-        if req_id == -1:
-            raise ConnectionError("RCON refused the password")
-
-    def _send(self, req_id: int, ptype: int, body: str) -> None:
-        payload = struct.pack("<ii", req_id, ptype) + body.encode("utf-8") + b"\x00\x00"
-        self.sock.sendall(struct.pack("<i", len(payload)) + payload)
-
-    def _read(self, n: int) -> bytes:
-        data = b""
-        while len(data) < n:
-            chunk = self.sock.recv(n - len(data))
-            if not chunk:
-                raise ConnectionError("RCON closed the connection")
-            data += chunk
-        return data
-
-    def _recv(self) -> tuple[int, str]:
-        (length,) = struct.unpack("<i", self._read(4))
-        data = self._read(length)
-        req_id, _ = struct.unpack("<ii", data[:8])
-        return req_id, data[8:-2].decode("utf-8", "replace")
-
-    def cmd(self, command: str) -> str:
-        """Runs one command and returns its whole answer.
-
-        A long answer comes in several packets, so a sentinel command marks
-        its end. The sentinel is only sent once the first packet of the
-        answer is back: the vanilla RCON server reads one packet per socket
-        read and drops (or chokes on) whatever arrives glued to it.
-        """
-        cid = self.next_id
-        self.next_id += 2
-        self._send(cid, 2, command)
-        rid, out = self._recv()
-        while rid != cid:
-            rid, out = self._recv()
-        self._send(cid + 1, 2, "list")
-        while True:
-            rid, body = self._recv()
-            if rid == cid + 1:
-                return out
-            if rid == cid:
-                out += body
-
-    def stop(self) -> None:
-        """Asks the server to stop; no answer is waited for."""
-        self._send(self.next_id, 2, "stop")
-        self.next_id += 2
-
-    def close(self) -> None:
-        try:
-            self.sock.close()
-        except OSError:
-            pass
-
-
-# -------------------------------------------------------------------- servers
-
-class Net:
-    """What one server listens on, as its server.properties says."""
-
-    def __init__(self, rcon_port: int, rcon_password: str, game_port: int, level: str):
-        self.rcon_port = rcon_port
-        self.rcon_password = rcon_password
-        self.game_port = game_port
-        self.level = level
-
-    @property
-    def ports(self) -> tuple[int, int]:
-        return self.rcon_port, self.game_port
-
-
-def port_open(port: int) -> bool:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(1)
-        return s.connect_ex(("127.0.0.1", port)) == 0
-
-
-def pid_listening(port: int) -> int | None:
-    """The process listening on a local TCP port, when the system can tell."""
-    try:
-        if os.name == "nt":
-            # Bytes, and no state word: netstat's text follows the system language
-            # and code page. A listening socket has no remote end.
-            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], check=False, capture_output=True).stdout
-            for line in out.decode("ascii", "replace").splitlines():
-                parts = line.split()
-                if (len(parts) >= 5 and parts[0] == "TCP" and parts[1].endswith(f":{port}")
-                        and parts[2] in ("0.0.0.0:0", "[::]:0")):
-                    return int(parts[-1])
-        else:
-            out = subprocess.run(["ss", "-ltnpH", f"sport = :{port}"], check=False, capture_output=True).stdout.decode("utf-8", "replace")
-            m = re.search(r"pid=(\d+)", out)
-            if m:
-                return int(m.group(1))
-    except (OSError, ValueError):
-        pass
-    return None
-
-
-def pid_alive(pid: int) -> bool:
-    if os.name == "nt":
-        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], check=False, capture_output=True).stdout
-        return f'"{pid}"' in out.decode("ascii", "replace")
-    try:
-        os.kill(pid, 0)
-    except OSError:
-        return False
-    return True
-
-
-class Server:
-    """One launched server process: its log, its stop, its process tree."""
-    launched: ClassVar[list[Server]] = []
-
-    def __init__(self, target: str, phase: str, command: list[str], cwd: Path, run_dir: Path, net: Net):
-        self.target = target
-        self.run_dir = run_dir
-        self.net = net
-        self.log = run_dir / "logs" / "latest.log"
-        self.server_pid: int | None = None
-        (WORK / "logs").mkdir(parents=True, exist_ok=True)
-        self.console = WORK / "logs" / f"{target}-{phase}.console.log"
-        self.started = time.time()
-        self._out = open(self.console, "wb")  # noqa: SIM115 (the server writes to it until stop() closes it)
-        flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-        self.proc = subprocess.Popen(command, cwd=cwd, stdout=self._out, stderr=subprocess.STDOUT,
-                                     stdin=subprocess.DEVNULL, **flags)
-        Server.launched.append(self)
-
-    def log_text(self) -> str:
-        # The previous run's log stays there until this run rewrites it.
-        try:
-            if self.log.stat().st_mtime < self.started - 2:
-                return ""
-            return self.log.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            return ""
-
-    def console_tail(self, lines: int = 12) -> str:
-        try:
-            text = self.console.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            return ""
-        return " | ".join(text.strip().splitlines()[-lines:])
-
-    def wait_boot(self) -> tuple[bool, str]:
-        deadline = self.started + BOOT_TIMEOUT
-        while time.time() < deadline:
-            text = self.log_text()
-            if re.search(r"Done \(\d", text):
-                self.server_pid = pid_listening(self.net.rcon_port) or pid_listening(self.net.game_port)
-                return True, ""
-            if "Failed to start" in text or "Crash report" in text or "crash-reports" in text:
-                return False, "the log reports a failed start: " + self.console_tail()
-            if self.proc.poll() is not None:
-                return False, f"the process exited with code {self.proc.returncode}: " + self.console_tail()
-            time.sleep(2)
-        return False, f"no 'Done' line after {BOOT_TIMEOUT} s"
-
-    def wait_exit(self, timeout: float) -> bool:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            gone = self.proc.poll() is not None and not any(port_open(port) for port in self.net.ports)
-            if gone and (self.server_pid is None or not pid_alive(self.server_pid)):
-                return True
-            time.sleep(1)
-        return False
-
-    def kill(self) -> None:
-        """Kills the whole tree: a dev server is a grandchild of the Gradle wrapper."""
-        if os.name == "nt":
-            if self.proc.poll() is None:
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], check=False, capture_output=True)
-            if self.server_pid is not None and pid_alive(self.server_pid):
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.server_pid)], check=False, capture_output=True)
-        else:
-            try:
-                os.killpg(self.proc.pid, signal.SIGKILL)
-            except OSError:
-                pass
-            if self.server_pid is not None and pid_alive(self.server_pid):
-                try:
-                    os.kill(self.server_pid, signal.SIGKILL)
-                except OSError:
-                    pass
-        try:
-            self.proc.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            pass
-
-    def close(self) -> None:
-        self._out.close()
-
-    def alive(self) -> bool:
-        return self.proc.poll() is None or (self.server_pid is not None and pid_alive(self.server_pid))
-
-
-# ------------------------------------------------------------ world inspection
-
-def number(text: str, default: int = 0) -> int:
-    m = re.search(r"(-?\d+)\s*$", text.strip().rstrip("bsLdf"))
-    return int(m.group(1)) if m else default
-
-
-def block_data(r: Rcon, pos: str, path: str) -> str:
-    out = r.cmd(f"data get block {pos} {path}")
-    return out.split("data:", 1)[1].strip() if "data:" in out else out.strip()
-
-
-def item_count(items: str, item_id: str) -> int:
-    """Total count of one item in an `Items` NBT list as `data get` prints it."""
-    total = 0
-    for entry in re.findall(r"\{[^{}]*\}", items):
-        if f'id: "{item_id}"' in entry:
-            m = re.search(r"count: (\d+)", entry)
-            total += int(m.group(1)) if m else 1
-    return total
-
-
-def count_filled(out: str) -> int:
-    m = re.search(r"filled (\d+) block", out)
-    return int(m.group(1)) if m else 0
-
-
-def entity_count(r: Rcon, selector: str) -> int:
-    m = re.search(r"count: (\d+)", r.cmd(f"execute if entity {selector}"))
-    return int(m.group(1)) if m else 0
-
-
-def wait_loaded(r: Rcon, positions: tuple[str, ...], timeout: float = 90) -> bool:
-    """Waits until the chunks at these positions tick entities. A chunk that was
-    force-loaded a moment ago takes blocks at once, but an entity summoned
-    into it stays invisible to selectors until it gets there."""
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        if all("passed" in r.cmd(f"execute if loaded {pos}") for pos in positions):
-            return True
-        time.sleep(0.5)
-    return False
-
-
-def sprint(server: Server, r: Rcon, ticks: int) -> bool:
-    seen = server.log_text().count("Sprint completed")
-    r.cmd(f"tick sprint {ticks}")
-    deadline = time.time() + SPRINT_TIMEOUT
-    while time.time() < deadline:
-        if server.log_text().count("Sprint completed") > seen:
-            return True
-        time.sleep(1)
-    return False
 
 
 # ------------------------------------------------------------------- scenario
@@ -653,224 +362,7 @@ def phase_core(c: Checks, server: Server, r: Rcon) -> None:
     c.check("mined core drops as its item", "krios_core:koios_core" in drop, drop)
 
 
-# --------------------------------------------------------------- log checking
-
-def shipped_count(mods: list[str], kind: str, loader: str) -> int:
-    total = 0
-    for mod in mods:
-        for project in ("common", loader):
-            data = MODS[mod] / project / "src" / "main" / "resources" / "data"
-            for folder in data.glob(f"*/{kind}"):
-                total += sum(1 for _ in folder.rglob("*.json"))
-    return total
-
-
-def log_checks(c: Checks, server: Server, mods: list[str], loader: str, counts: bool = True) -> None:
-    """`counts` is off for a server running released jars: the files counted
-    are the repository's, which may have gained some since."""
-    text = server.log_text()
-    for kind, word, vanilla in (("recipe", "recipes", VANILLA_RECIPES),
-                                ("advancement", "advancements", VANILLA_ADVANCEMENTS)) if counts else ():
-        want = vanilla + shipped_count(mods, kind, loader)
-        got = re.findall(rf"Loaded (\d+) {word}", text)
-        c.check(f"every {kind} file is loaded ({want})", bool(got) and int(got[-1]) == want,
-                f"loaded={got[-1] if got else 'no such line'}, vanilla {vanilla} + {want - vanilla} shipped")
-    bad = [line for line in text.splitlines()
-           if re.search(r"/ERROR\]|\[(Server thread|main)/ERROR|Exception|Caused by|\tat io\.lakio", line)
-           and "RCON" not in line]
-    c.check("no error or exception in the server log", not bad, " | ".join(line[-160:] for line in bad[:4]))
-
-
-# ---------------------------------------------------------------- provisioning
-
-def read_properties(path: Path) -> dict[str, str]:
-    props: dict[str, str] = {}
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                key, value = line.split("=", 1)
-                props[key.strip()] = value.strip()
-    return props
-
-
-def write_ascii(path: Path, text: str) -> None:
-    # Run-dir files must be ASCII without a BOM, or the server misreads the first key.
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(text.encode("ascii"))
-
-
-def ensure_server_files(run_dir: Path) -> Net:
-    """eula.txt, and the RCON keys of server.properties when they are missing;
-    nothing else in the run dir is touched, and values already there win."""
-    eula = run_dir / "eula.txt"
-    if "eula=true" not in (eula.read_text(errors="replace") if eula.is_file() else ""):
-        write_ascii(eula, "eula=true\n")
-    path = run_dir / "server.properties"
-    props = read_properties(path)
-    if not path.is_file():
-        fresh = {"enable-rcon": "true", "rcon.password": RCON_PASSWORD, "rcon.port": str(RCON_PORT),
-                 "server-port": str(GAME_PORT), "online-mode": "false", "level-name": "world",
-                 "spawn-protection": "0"}
-        write_ascii(path, "".join(f"{k}={v}\n" for k, v in fresh.items()))
-    else:
-        missing = {}
-        if props.get("enable-rcon") != "true":
-            missing["enable-rcon"] = "true"
-        if not props.get("rcon.password"):
-            missing["rcon.password"] = RCON_PASSWORD
-        if not props.get("rcon.port"):
-            missing["rcon.port"] = str(RCON_PORT)
-        if missing:
-            lines = [line for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
-                     if line.split("=", 1)[0].strip() not in missing]
-            lines += [f"{k}={v}" for k, v in missing.items()]
-            write_ascii(path, "\n".join(lines).encode("ascii", "replace").decode("ascii") + "\n")
-    props = read_properties(path)
-    return Net(int(props.get("rcon.port", RCON_PORT)), props.get("rcon.password", RCON_PASSWORD),
-               int(props.get("server-port") or 25565), props.get("level-name") or "world")
-
-
-def fresh_world(run_dir: Path, level: str) -> None:
-    world = run_dir / level
-    if world.is_dir():
-        shutil.rmtree(world)
-
-
-def download(url: str, dest: Path) -> Path:
-    if dest.is_file() and dest.stat().st_size > 0:
-        return dest
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    say(f"  downloading {dest.name}")
-    part = dest.with_suffix(dest.suffix + ".part")
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (acceptance-tests)"})
-    with urllib.request.urlopen(request, timeout=120) as response, open(part, "wb") as out:
-        shutil.copyfileobj(response, out)
-    part.replace(dest)
-    return dest
-
-
-def gradle_property(mod_dir: Path, key: str) -> str:
-    value = read_properties(mod_dir / "gradle.properties").get(key)
-    if not value:
-        raise SystemExit(f"{mod_dir / 'gradle.properties'} has no '{key}'")
-    return value
-
-
-def mod_jar(mod: str, loader: str) -> Path:
-    mod_dir = MODS[mod]
-    name = f"{mod}-{loader}-{gradle_property(mod_dir, 'minecraft_version')}-{gradle_property(mod_dir, 'version')}.jar"
-    jar = mod_dir / loader / "build" / "libs" / name
-    if not jar.is_file():
-        raise SystemExit(f"missing {jar.relative_to(REPO)}: build the mods first, or pass --build")
-    return jar
-
-
-def third_parties(v: dict, loader: str, viewers: bool) -> list[Path]:
-    mc = v["minecraft"]
-    d = WORK / "downloads"
-    jars: list[Path] = []
-    if loader == "fabric":
-        api = v["fabric"]["api"]
-        jars.append(download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar",
-                             d / f"fabric-api-{api}.jar"))
-    if viewers:
-        w = v["viewers"]
-        blame = "https://maven.blamejared.com"
-        jars.append(download(f"{blame}/mezz/jei/jei-{mc}-{loader}/{w['jei']}/jei-{mc}-{loader}-{w['jei']}.jar",
-                             d / f"jei-{mc}-{loader}-{w['jei']}.jar"))
-        jars.append(download(
-            f"https://maven.terraformersmc.com/dev/emi/emi-{loader}/{w['emi']}/emi-{loader}-{w['emi']}.jar",
-            d / f"emi-{loader}-{w['emi']}.jar"))
-        for artifact, version in (("mezz_config", w["mezz_config"]), ("mezz_config_gui", w["mezz_config_gui"])):
-            name = f"{artifact}-{mc}-{loader}-{version}.jar"
-            jars.append(download(f"{blame}/net/mezzdev/config/{artifact}-{mc}-{loader}/{version}/{name}", d / name))
-    return jars
-
-
-def java_major(java: str) -> tuple[int, str]:
-    try:
-        out = subprocess.run([java, "-version"], check=False, capture_output=True, text=True)
-    except OSError as e:
-        return 0, str(e)
-    text = (out.stderr + out.stdout).strip()
-    m = re.search(r'version "(\d+)', text)
-    return (int(m.group(1)) if m else 0), text.splitlines()[0] if text else "no output"
-
-
-def find_java(explicit: str | None) -> str:
-    if explicit:
-        candidates = [explicit]
-    elif os.environ.get("JAVA_HOME"):
-        candidates = [str(Path(os.environ["JAVA_HOME"]) / "bin" / ("java.exe" if os.name == "nt" else "java"))]
-    else:
-        candidates = [shutil.which("java") or "java"]
-    java = candidates[0]
-    if Path(java).is_dir():
-        java = str(Path(java) / "bin" / ("java.exe" if os.name == "nt" else "java"))
-    major, found = java_major(java)
-    if major < 21:
-        raise SystemExit(f"the production servers need Java 21 or newer; {java} is: {found}. Pass --java <path>.")
-    say(f"Java for the production servers: {java} ({found})")
-    return java
-
-
-def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: dict,
-              java: str) -> tuple[Path, list[str]]:
-    """Installs or refreshes one production server; returns its dir and its command."""
-    server_dir = WORK / target
-    (server_dir / "mods").mkdir(parents=True, exist_ok=True)
-    d = WORK / "downloads"
-    if loader == "neoforge":
-        version = v["neoforge"]["version"]
-        marker = server_dir / "installed-neoforge.txt"
-        args_file = f"libraries/net/neoforged/neoforge/{version}/{'win_args.txt' if os.name == 'nt' else 'unix_args.txt'}"
-        if (marker.read_text().strip() if marker.is_file() else "") != version or not (server_dir / args_file).is_file():
-            installer = download(
-                f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar",
-                d / f"neoforge-{version}-installer.jar")
-            say(f"  installing NeoForge {version} into {server_dir.relative_to(REPO)}")
-            with open(server_dir / "install.log", "wb") as log:
-                done = subprocess.run([java, "-jar", str(installer), "--install-server", "."], check=False, cwd=server_dir,
-                                      stdout=log, stderr=subprocess.STDOUT)
-            if done.returncode != 0:
-                raise SystemExit(f"the NeoForge installer failed, see {server_dir / 'install.log'}")
-            marker.write_text(version + "\n")
-        command = [java, "-Xmx3G", f"@{args_file}", "nogui"]
-    else:
-        f = v["fabric"]
-        launcher = download(
-            f"https://meta.fabricmc.net/v2/versions/loader/{v['minecraft']}/{f['loader']}/{f['installer']}/server/jar",
-            d / f"fabric-server-launch-{v['minecraft']}-{f['loader']}-{f['installer']}.jar")
-        shutil.copyfile(launcher, server_dir / "fabric-server-launch.jar")
-        command = [java, "-Xmx3G", "-jar", "fabric-server-launch.jar", "nogui"]
-    for old in (server_dir / "mods").glob("*.jar"):
-        old.unlink()
-    for jar in mod_jars + third_parties(v, loader, viewers):
-        shutil.copyfile(jar, server_dir / "mods" / jar.name)
-    return server_dir, command
-
-
 # -------------------------------------------------------------------- running
-
-def gradle(mod_dir: Path, *args: str) -> list[str]:
-    if os.name == "nt":
-        # The full path: cmd does not always look in the current directory.
-        return ["cmd", "/c", str(mod_dir / "gradlew.bat"), *args]
-    return [str(mod_dir / "gradlew"), *args]
-
-
-def build_mods() -> None:
-    for mod in ("krios_core", "krios_industry"):
-        log = WORK / "logs" / f"build-{mod}.log"
-        log.parent.mkdir(parents=True, exist_ok=True)
-        say(f"Building {MODS[mod].relative_to(REPO)} ...")
-        with open(log, "wb") as out:
-            done = subprocess.run(gradle(MODS[mod], "build", "--no-daemon", "-q"), check=False, cwd=MODS[mod],
-                                  stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-        if done.returncode != 0:
-            tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
-            raise SystemExit(f"gradlew build failed in {MODS[mod]} (see {log}):\n" + "\n".join(tail))
-
 
 def run_phase(c: Checks, phase: str, command: list[str], cwd: Path, run_dir: Path, net: Net, mods: list[str],
               loader: str, body, counts: bool = True, log_extra=None) -> object:
@@ -921,12 +413,6 @@ def run_phase(c: Checks, phase: str, command: list[str], cwd: Path, run_dir: Pat
 # load it and that same scenario's restart phase checks it. What the release
 # promised after a restart is what must still hold after an update.
 
-def release_jar(v: dict, mod: str, loader: str, version: str) -> Path:
-    name = f"{mod}-{loader}-{v['minecraft']}-{version}.jar"
-    return download(f"{v['upgrade']['releases']}/{RELEASE_TAGS[mod]}/v{version}/{name}",
-                    WORK / "downloads" / "releases" / name)
-
-
 def release_scenario(ref: str):
     """This file as it was at a git ref, loaded as a module for its phases."""
     done = subprocess.run(["git", "-C", str(REPO), "show", f"{ref}:tools/acceptance/server_acceptance.py"],
@@ -942,14 +428,6 @@ def release_scenario(ref: str):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def upgrade_log_checks(c: Checks, server: Server) -> None:
-    """What a loader or the game says about an id it no longer knows is a
-    warning or an error naming it; a healthy load names none."""
-    bad = [line for line in server.log_text().splitlines()
-           if re.search(r"/(WARN|ERROR)\]", line) and re.search(r"krios_\w+:\w", line)]
-    c.check("no warning or error names a Krios id", not bad, " | ".join(line[-200:] for line in bad[:4]))
 
 
 def run_upgrade(c: Checks, loader: str, v: dict, java: str) -> None:
@@ -1027,33 +505,14 @@ def run_target(target: str, v: dict, java: str | None) -> Checks:
     return c
 
 
-def write_report(results: list[Checks], leftovers: list[str]) -> str:
-    lines = ["| Target | Checks | Failed | Result |", "|---|---|---|---|"]
-    for c in results:
-        lines.append(f"| {c.target} | {len(c.rows)} | {len(c.failed)} | {'FAIL' if c.failed else 'pass'} |")
-    table = "\n".join(lines)
-    out = [f"# Server acceptance — {time.strftime('%Y-%m-%d %H:%M')}", "", table, ""]
-    if leftovers:
-        out += ["## Processes left behind", ""] + [f"- {text}" for text in leftovers] + [""]
-    for c in results:
-        if c.failed:
-            out += [f"## {c.target}: failures", ""]
-            out += [f"- **{phase}: {name}** — {detail or 'no detail'}" for phase, name, _, detail in c.failed]
-            out.append("")
-    WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / "report.md").write_text("\n".join(out), encoding="utf-8")
-    return table
-
-
 def main() -> int:
-    global VERBOSE
     parser = argparse.ArgumentParser(description="Server acceptance tests for the Krios mods (see README.md).")
     parser.add_argument("targets", nargs="+", help="targets or groups: " + ", ".join([*GROUPS["all"], *GROUPS]))
     parser.add_argument("--build", action="store_true", help="run gradlew build in mods/core then mods/industry first")
     parser.add_argument("--java", help="the java (or its JDK home) running the production servers; 21 or newer")
     parser.add_argument("--verbose", action="store_true", help="print the details of the passes too")
     args = parser.parse_args()
-    VERBOSE = args.verbose
+    Checks.verbose = args.verbose
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
 

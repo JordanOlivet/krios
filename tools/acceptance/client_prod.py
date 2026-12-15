@@ -8,11 +8,23 @@ import subprocess
 import sys
 from pathlib import Path
 
-import server_acceptance as sa
+from provisioning import java_major, third_parties
 
 REPO = Path(__file__).resolve().parents[2]
 PROD = REPO / "build" / "acceptance" / "client-prod"
 WINDOWS = os.name == "nt"
+
+
+def viewer_jars(versions: dict, loader: str, viewer: str) -> list[Path]:
+    """The pinned third-party jars a production game of that viewer loads (Fabric API on Fabric)."""
+    keep = []
+    for jar in third_parties(versions, loader, viewer != "none"):
+        name = jar.name
+        if (name.startswith("fabric-api-")
+                or (viewer in ("jei", "both") and name.startswith(("jei-", "mezz_config")))
+                or (viewer in ("emi", "both") and name.startswith("emi-"))):
+            keep.append(jar)
+    return keep
 
 
 def client_java(explicit: str | None) -> str:
@@ -25,7 +37,7 @@ def client_java(explicit: str | None) -> str:
         javaw = Path(java).with_name("javaw.exe")
         if javaw.is_file():
             java = str(javaw)
-    major, found = sa.java_major(java.replace("javaw.exe", "java.exe"))
+    major, found = java_major(java.replace("javaw.exe", "java.exe"))
     if major < 21:
         sys.exit(f"the production client needs Java 21 or newer; {java} is: {found}. Pass --java <path>.")
     return java

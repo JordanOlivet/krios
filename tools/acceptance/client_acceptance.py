@@ -30,7 +30,6 @@ agent's, then the user's for anything new). See README.md.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -39,12 +38,19 @@ import subprocess
 import sys
 import time
 import tomllib
-import uuid
 from pathlib import Path
 
-import server_acceptance as sa
 from client_options import write_options
-from client_prod import PROD, client_java, game_version, install_prod, portablemc
+from client_prod import (
+    PROD,
+    client_java,
+    game_version,
+    install_prod,
+    portablemc,
+    viewer_jars,
+)
+from client_server import PLAYER, LocalServer
+from provisioning import mod_jar
 from rehearsal import rehearsal_jar
 
 REPO = Path(__file__).resolve().parents[2]
@@ -53,9 +59,6 @@ HERE = Path(__file__).resolve().parent
 MOD = REPO / "mods" / "industry"
 OUT = REPO / "build" / "acceptance" / "client"
 WINDOWS = os.name == "nt"
-# The player of every client the tool starts: NeoForge's dev name, set on the Fabric dev
-# client and on the production one, so a server can make it an operator before it joins.
-PLAYER = "Dev"
 # The scenarios worth a server (what crosses the wire: menus, synced values, recipes),
 # with the viewer both sides load: on Fabric a client without the server's JEI is refused.
 SERVER_SUITE = [("screens.cmd", "jei"), ("viewers-jei.cmd", "jei")]
@@ -75,18 +78,6 @@ SUITE = [
 ]
 # Storage's suite, in storage/, run with --mod storage: its own dev client.
 STORAGE_SUITE = [("pieces.cmd", "jei"), ("console.cmd", "jei")]
-
-
-def viewer_jars(versions: dict, loader: str, viewer: str) -> list[Path]:
-    """The pinned third-party jars a production game of that viewer loads (Fabric API on Fabric)."""
-    keep = []
-    for jar in sa.third_parties(versions, loader, viewer != "none"):
-        name = jar.name
-        if (name.startswith("fabric-api-")
-                or (viewer in ("jei", "both") and name.startswith(("jei-", "mezz_config")))
-                or (viewer in ("emi", "both") and name.startswith("emi-"))):
-            keep.append(jar)
-    return keep
 
 
 def prepare(run_dir: Path, loader: str, scenario: Path, harness: Path, others: list[Path] | None) -> None:
@@ -151,103 +142,6 @@ def game_pids(run_dir: Path) -> list[int]:
 
 # ------------------------------------------------------------ production client
 
-# ------------------------------------------------------------------ a server
-
-def offline_uuid(name: str) -> str:
-    """The UUID an offline-mode server gives a player name (Java's nameUUIDFromBytes)."""
-    digest = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode("utf-8")).digest())
-    digest[6] = (digest[6] & 0x0F) | 0x30
-    digest[8] = (digest[8] & 0x3F) | 0x80
-    return str(uuid.UUID(bytes=bytes(digest)))
-
-
-def grant_operator(run_dir: Path) -> None:
-    """Makes PLAYER an operator in ops.json before the server starts, by its offline UUID.
-
-    Not `op Dev` over RCON: for a name the server has not seen, it asks Mojang and makes the
-    real account of that name an operator; the offline client is then no operator, its
-    commands fail, and the chat spam guard kicks it. Other entries are kept."""
-    path = run_dir / "ops.json"
-    try:
-        ops = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
-    except json.JSONDecodeError:
-        ops = []
-    ops = [op for op in ops if str(op.get("name", "")).lower() != PLAYER.lower()]
-    ops.append({"uuid": offline_uuid(PLAYER), "name": PLAYER, "level": 4, "bypassesPlayerLimit": False})
-    sa.write_ascii(path, json.dumps(ops, indent=2) + "\n")
-
-
-def offline_mode(path: Path) -> None:
-    """online-mode=false in a server.properties, every other line kept. ASCII, no BOM."""
-    lines = [line for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
-             if line.split("=", 1)[0].strip() != "online-mode"]
-    sa.write_ascii(path, "\n".join(lines + ["online-mode=false"]).encode("ascii", "replace").decode("ascii") + "\n")
-
-
-class LocalServer:
-    """The server a --server local run joins: started, its player made an operator, stopped."""
-
-    def __init__(self, loader: str, prod: bool, viewer: str, versions: dict, java: str | None):
-        self.loader = loader
-        if prod:
-            server_java = java.replace("javaw.exe", "java.exe") if java else "java"
-            mods = [sa.mod_jar("krios_core", loader), sa.mod_jar("krios_industry", loader)]
-            self.run_dir, command = sa.provision(f"{loader}-prod", loader, mods, False, versions, server_java)
-            # The client's viewer on the server too (provision put Fabric API there already).
-            for jar in viewer_jars(versions, loader, viewer):
-                shutil.copyfile(jar, self.run_dir / "mods" / jar.name)
-            cwd = self.run_dir
-        else:
-            self.run_dir = MOD / ("neoforge/run" if loader == "neoforge" else "fabric/runs/server")
-            command = sa.gradle(MOD, f"{loader}:runServer", "--no-daemon", "-q", f"-Pdev_recipe_viewer={viewer}")
-            cwd = MOD
-        self.net = sa.ensure_server_files(self.run_dir)
-        for port in self.net.ports:
-            if sa.port_open(port):
-                sys.exit(f"something already listens on port {port}: stop it first")
-        sa.fresh_world(self.run_dir, self.net.level)
-        # For the run only, put back by stop(): the player's operator entry, and offline mode
-        # (the client has no Mojang session; a dev run dir may say online-mode=true).
-        self.saved = {path: path.read_bytes() if path.is_file() else None
-                      for path in (self.run_dir / "ops.json", self.run_dir / "server.properties")}
-        grant_operator(self.run_dir)
-        offline_mode(self.run_dir / "server.properties")
-        target = f"client-{'prod' if prod else 'dev'}-{loader}"
-        print(f"{target}: starting the server in {self.run_dir.relative_to(REPO)} ...")
-        self.server = sa.Server(target, "server", command, cwd, self.run_dir, self.net)
-        booted, why = self.server.wait_boot()
-        if not booted:
-            self.stop()
-            sys.exit(f"the server did not start: {why}")
-        print(f"{target}: server up on port {self.net.game_port}")
-
-    @property
-    def address(self) -> str:
-        return f"localhost:{self.net.game_port}"
-
-    def errors(self) -> list[str]:
-        return [line for line in self.server.log_text().splitlines()
-                if re.search(r"/(ERROR|FATAL)\]|\tat io\.lakio", line)]
-
-    def stop(self) -> None:
-        stopped = False
-        try:
-            rcon = sa.Rcon(self.net)
-            rcon.stop()
-            rcon.close()
-            stopped = self.server.wait_exit(sa.STOP_TIMEOUT)
-        except Exception as e:  # noqa: BLE001 - any failure ends in the kill below
-            print(f"the server did not take the stop command: {e!r}")
-        if not stopped or self.server.alive():
-            self.server.kill()
-        self.server.close()
-        for path, content in self.saved.items():
-            if content is None:
-                path.unlink(missing_ok=True)
-            else:
-                path.write_bytes(content)
-
-
 # ---------------------------------------------------------------------- main
 
 def main() -> int:
@@ -281,8 +175,8 @@ def main() -> int:
         versions = tomllib.load(f)
     java = client_java(args.java) if args.prod else None
     if args.prod:
-        sa.mod_jar("krios_core", args.loader)  # fails early when the jars are not built
-        sa.mod_jar("krios_industry", args.loader)
+        mod_jar("krios_core", args.loader)  # fails early when the jars are not built
+        mod_jar("krios_industry", args.loader)
         install_prod(args.loader, versions, java)
     harness = rehearsal_jar(versions, args.loader, args.rehearsal_dir)
 
@@ -299,7 +193,7 @@ def main() -> int:
     results = []
     try:
         if args.server == "local":
-            server = LocalServer(args.loader, args.prod, runs[0][1], versions, java)
+            server = LocalServer(MOD, args.loader, args.prod, runs[0][1], versions, java)
         address = server.address if server else args.server
         for scenario, viewer in runs:
             results.append((scenario.stem, viewer, run_one(args, scenario.resolve(), viewer, address, versions, java, harness)))
@@ -415,7 +309,7 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
 
     if args.prod:
         run_dir = PROD / args.loader
-        mods = [sa.mod_jar("krios_core", args.loader), sa.mod_jar("krios_industry", args.loader),
+        mods = [mod_jar("krios_core", args.loader), mod_jar("krios_industry", args.loader),
                 *viewer_jars(versions, args.loader, viewer)]
         prepare(run_dir, args.loader, scenario, harness, mods)
         jvm = (f"-Xmx4G -Drehearsal=true -Drehearsal.extensions={EXTENSION}"

@@ -7,7 +7,8 @@ import time
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from server_acceptance import Checks, Rcon
+    from checks import Checks
+    from rcon_client import Rcon
 
 # Each ore: its dimension, its blocks, the Y range its placed feature covers, as in the worldgen JSONs of core.
 ORES = {
