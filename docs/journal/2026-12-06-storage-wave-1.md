@@ -287,3 +287,35 @@ Seen failing: the five new game tests on planted bugs (the click's container and
 Left, with the reason: a deposit's room is summed over the storages, so an inventory given by two Storage Indexers is counted twice and the purse draws more than the move needs; what it does not spend stays in it for the next move (lost only when the piece unloads, at most one stack's cost). The count under an item is drawn at z 300, above the slots and under a stack in hand (z 382 with its item).
 
 P5 was merged on 2026-12-15 (pull request 39), by the user, with no play test: "je voulais tester avant de merge mais je testerais avant la release pas grave, sinon on avancera jamais". The play test is a condition of the release (R1 of the plan).
+
+## R1 — before the release (2026-12-15)
+
+Called by the user on 2026-12-15 ("Oui fais ce que tu peux faire seul"): Claude does the technical part, the user keeps the play test and reviews the store page. He confirmed the French names "Indexeur de stockage" and "Console de stockage". On CurseForge's approval he expects it only with a first uploaded version ("L'approbation ne pourra se faire qu'à la première version livré je pense car le projet n'a pas bougé depuis la création"), so it does not hold the release back. Branch `feat/storage-release`.
+
+Done:
+
+- Core is 0.4.0 and Storage requires it: on Core 0.3.0, which has no pieces, Storage would load and fail.
+- Industry is not released again. Its code has not changed since 0.3.0 (only a dev run's build file did), so players will run its published jar, compiled against Core 0.3.0, with Core 0.4.0. Both acceptance tools take that jar with `--released-industry`.
+- The server tool has the targets `neoforge-storage` and `fabric-storage`, the three mods on a production server (`storage_scenario.py`): pieces set by command, items through the storage, an output's filter, a Fractal Grinder fed from the storage and emptied into it (cases 19 and 20 of the design, planned as a play test only), a restart. Its upgrade targets also load a world of Core and Industry 0.3.0.
+- The client tool runs Storage on the production jars and on a dedicated server (`--mod storage --prod --server local`).
+- Both tools were cut into modules first: the server tool, at 1100 lines, could not grow. It is under 600 and left the ratchet baseline.
+- The release workflow of Storage (`storage-release.yml`, on a tag `storage/v*`) and its two repository variables, `STORAGE_MODRINTH_ID` and `STORAGE_CURSEFORGE_ID`.
+- The store pages, as drafts for the user: Storage's says what the first version does, Core's its energy, Industry's no longer calls Storage planned. Nothing was sent to a store.
+
+Found:
+
+- **On NeoForge, no piece saw any machine of Industry.** NeoForge gives its item handler to the vanilla containers only. A mod's block that is a vanilla container and registers none shows nothing, where a hopper reaches it and Fabric's item API wraps it. The new server target failed on NeoForge and passed on Fabric. Storage now falls back on the container a hopper finds (`VanillaContainers`). The same gap exists the other way round: Industry's machines show no item handler to other mods' pipes on NeoForge (not fixed here, proposed to the user).
+- **A machine drains the core's generator before the pieces.** The storage target failed once in two runs, after the restart, with the pieces in "no energy". The saved world showed the core's reserve at 0 and the grinder's own buffer filling: a grinder asks for 400 E a tick, the generator makes 4, so the machine takes all of it and a piece gets some or none depending on the order of the ticks. The scenario now has a Thermal Reactor, as a player's base would, and passed on both loaders in each run since. Who the generator serves first is a decision of design, left to the user.
+- The tool loaded a release's scenario with today's modules beside it. It takes them from the same tag now.
+
+Review, by an agent without the session, on the diff and the rules. It found no item lost or made and the refactor equivalent. Fixed: another mod's double chest was read by halves in the NeoForge fallback (a game test on the lookup, seen failing on both loaders with the halves planted back; no vanilla block goes through the fallback itself); the page said that a core stays at tier 1 without Industry, where a tier 2 core is a craft; the modules of a release's scenario, above; `--released-industry` with a version never released stopped late and without a clear word; stale lines in the listings, the tools' README and the tests skill. Left: the fallback itself is covered by the storage target, which is local, and not by CI; the release build configures Industry beside Storage (`dev_industry` is on by default and the shared workflow takes no argument), so it was run once on a clean clone, with `-Pversion=0.1.0`: it passes, and no jar holds anything of Industry.
+
+Verified, on the production jars with Industry's published 0.3.0 jar (its checksum compared with the release's):
+
+- `server_acceptance.py all --released-industry`: dev 91 checks, production 91, core alone 17, upgrade from 0.1.0 and 0.3.0, on each loader, 0 failed. The storage targets: 35 checks each, 0 failed, in four passes after the reactor was added (one check had failed before it, above).
+- `client_acceptance.py <loader> --prod --released-industry`: 5 scenarios, and 2 on a dedicated server, on each loader, 0 failed.
+- `client_acceptance.py <loader> --mod storage --prod`, alone and with `--server local`: `pieces` and `console` on each loader, 0 failed: the Storage Console's packets crossed a real connection. One pass found errors in the client's log: JEI's lookup history, kept from the runs with Industry. The tool clears it before each run now.
+- The storage and upgrade targets and Storage's clients ran again on the final code; Industry's clients and the dev, production and core targets ran before the review's fixes, which touch Storage's NeoForge code and the tools only.
+- Game tests of Storage: 63 on NeoForge, 64 on Fabric.
+
+Not verified: the user's play test; a face of a Krios machine closed by hand, with a piece on it; another mod's inventory or pipe; the cost on a large storage; CurseForge's approval.
