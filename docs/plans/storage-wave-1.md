@@ -49,7 +49,7 @@ Merged on 2026-12-13 (pull request 38, ADR-057).
 
 ## P5 — Storage: the Storage Console
 
-Done on the branch `feat/storage-console` (ADR-058).
+Merged on 2026-12-15 (pull request 39, ADR-058), before the user's play test, which the release waits for (R1).
 
 - [x] P5.1 Krios's first custom packets, in Storage only and for the Console only (the user, 2026-12-06): the storage's content to the client, taking and putting to the server, on both loaders. An ADR.
 - [x] P5.2 The Storage Console as a piece: grid, search, sort, the network's energy gauge, deposit paid in energy, taking out free.
@@ -57,5 +57,5 @@ Done on the branch `feat/storage-console` (ADR-058).
 
 ## Release
 
-- [ ] R1 Before the release: Core's version raised to 0.4.0 and `krios_core_version` with it in `mods/storage` (its metadata accepts Core 0.3.0 until then, which lacks the piece contract), the server tool's `upgrade` target (new ids, new data on the KOIOS core), a play test with Industry for cases 19 and 20, the store page reviewed with the user, the French names confirmed, CurseForge's approval (R-8.1).
+- [ ] R1 Before the release: Core's version raised to 0.4.0 and `krios_core_version` with it in `mods/storage` (its metadata accepts Core 0.3.0 until then, which lacks the piece contract), the server tool's `upgrade` target (new ids, new data on the KOIOS core), the user's play test of the whole wave (the Storage Console and the two pieces, merged without one) with Industry for cases 19 and 20, the Storage Console on a dedicated server with a client (its packets ran in single player only), Storage's production jars on both loaders, the store page reviewed with the user, the French names confirmed, CurseForge's approval (R-8.1).
 - [ ] R2 Core 0.4.0 and Storage 0.1.0, released together, on the user's yes.

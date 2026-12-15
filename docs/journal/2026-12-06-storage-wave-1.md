@@ -286,3 +286,4 @@ Seen failing: the five new game tests on planted bugs (the click's container and
 
 Left, with the reason: a deposit's room is summed over the storages, so an inventory given by two Storage Indexers is counted twice and the purse draws more than the move needs; what it does not spend stays in it for the next move (lost only when the piece unloads, at most one stack's cost). The count under an item is drawn at z 300, above the slots and under a stack in hand (z 382 with its item).
 
+P5 was merged on 2026-12-15 (pull request 39), by the user, with no play test: "je voulais tester avant de merge mais je testerais avant la release pas grave, sinon on avancera jamais". The play test is a condition of the release (R1 of the plan).
