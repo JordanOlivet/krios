@@ -41,10 +41,11 @@ Python 3.11+, standard library only; `uv run` reads the script's header and pick
 | `neoforge-prod`, `fabric-prod` | the loader pinned in `versions.toml`, installed under `build/acceptance/` | the built jars of core and Industry, JEI, EMI (and Fabric API) |
 | `neoforge-core`, `fabric-core` | same | the built jar of core alone |
 | `neoforge-upgrade`, `fabric-upgrade` | same | a release's jars to build a world, then the built jars to load it |
+| `neoforge-storage`, `fabric-storage` | same | the built jars of core, Industry and Storage, JEI, EMI (and Fabric API) |
 
-Groups: `dev`, `prod`, `core`, `upgrade`, `all`. Targets run one after the other.
+Groups: `dev`, `prod`, `core`, `upgrade`, `storage`, `all`. Targets run one after the other.
 
-Options: `--build` runs `gradlew build` in `mods/core` then `mods/industry` first (without it a missing jar stops the run); `--java <path>` names the Java of the production servers (else `JAVA_HOME`, else `java` on the PATH; 21 or newer); `--verbose` prints the details of the passes too.
+Options: `--build` runs `gradlew build` in `mods/core`, `mods/industry` then `mods/storage` first (without it a missing jar stops the run); `--released-industry` takes Industry's published jar of its current version instead of the built one, in every production target: when a core goes out without a new Industry, that jar, compiled against the older core, is what players run with it (the client tool has the same option, with `--prod`); `--java <path>` names the Java of the production servers (else `JAVA_HOME`, else `java` on the PATH; 21 or newer); `--verbose` prints the details of the passes too.
 
 ## What a run does
 
@@ -55,20 +56,22 @@ A full target starts from a fresh world, twice:
 
 A core target runs one phase: both ores generate, the multiblock forms, the commands answer, a mined core drops.
 
+A storage target (`storage_scenario.py`) runs the two phases on a base of its own: a Quantum Transceiver empties a chest into the network's storage, another pushes the iron its filter names into a third chest, a Fractal Grinder is fed from the storage and emptied into it, no item is lost; after the restart the pieces, their mode and their filter are there and the transport resumes. The pieces are set by command, in their saved form: the gesture, the screens and the packets are the client scenarios'.
+
 Every boot also checks the log: the server loaded exactly the recipes and advancements the mods ship (the files are counted in the repository and added to vanilla's 1290 and 1399), and logged no error or exception.
 
 ## Upgrade targets
 
 A world saved by a release must still load after an update: only a MAJOR bump may break saves (ADR-009). An upgrade target checks it for each release listed under `[[upgrade.from]]` in `versions.toml`:
 
-1. **release-\<version>**: the jars of that release, downloaded from its GitHub Releases, build the base on a fresh world. The scenario is this tool **as it was at the release's tag** (`git show industry/v<version>:tools/acceptance/server_acceptance.py`, loaded as a module): a later scenario may place machines the release did not have. The world is then kept in `build/acceptance/fixtures/`, and this phase is skipped while it is there.
+1. **release-\<version>**: the jars of that release, downloaded from its GitHub Releases, build the base on a fresh world. The scenario is this tool **as it was at the release's tag** (the Python files of `tools/acceptance` at `industry/v<version>`, `server_acceptance.py` loaded as a module): a later scenario may place machines the release did not have. The world is then kept in `build/acceptance/fixtures/`, and this phase is skipped while it is there.
 2. **upgrade-\<version>**: the built jars load a copy of that world, and the restart phase of the same old scenario checks it: the core kept its form and XP, the network re-forms with every machine, the grinder kept its output, the machines work again. The log must also hold no warning or error naming a Krios id (`krios_core:…`, `krios_industry:…`): that is how a loader reports an id the new jars no longer register.
 
 What it catches: a renamed or removed block, item or block entity id, a renamed NBT field, a changed `serverconfig` key, a data component that no longer decodes. What it does not: anything the release's scenario did not build (modules in a bay, a configured face, a blueprint), and a player's inventory.
 
 List a release when its saves differ from the ones already listed (a new machine, a changed block entity); a release that only changed code or art adds nothing. A check of the old scenario that the current jars fail on purpose (a rule that changed) is a decision to take, not a line to delete: the tag's scenario cannot be edited, so name another git ref for that release with `scenario = "<ref>"`.
 
-The phase functions are the contract: `phase_build(c, server, r) -> int` and `phase_verify(c, server, r, xp)` are called by every later release through the file at its tag. Keep their signatures.
+The phase functions are the contract: `phase_build(c, server, r) -> int` and `phase_verify(c, server, r, xp)` are called by every later release through the file at its tag. Keep their signatures, and what the phases use of their arguments (`c.check`, `server.log_text`, `r.cmd`): those objects are today's. The modules the file imports come from the same tag.
 
 ## What it does not test
 
@@ -86,7 +89,7 @@ The phase functions are the contract: `phase_build(c, server, r) -> int` and `ph
 
 ## Adding a check
 
-The scenario is plain functions in the script: `phase_build`, `phase_verify` (after the restart), `phase_core`. A check is one line:
+The scenario is plain functions in the script: `phase_build`, `phase_verify` (after the restart), `phase_core`; Storage's are in `storage_scenario.py`. A check is one line:
 
 ```python
 c.check("forge smelted raw iron", item_count(ingots, "minecraft:iron_ingot") > 0, ingots)
@@ -108,9 +111,9 @@ Minecraft's RCON server reads one packet per socket read. Two packets sent back 
 
 Change a version and run the matching targets; a new file name is downloaded, a new NeoForge is installed over the old one. Things that moved before:
 
-- JEI gained library mods of its own (`mezz_config`, `mezz_config_gui`): a newer viewer may need another jar added in `third_parties()`. The server log names a missing dependency in its first lines.
+- JEI gained library mods of its own (`mezz_config`, `mezz_config_gui`): a newer viewer may need another jar added in `third_parties()` (`provisioning.py`). The server log names a missing dependency in its first lines.
 - The newest JEI needs a recent NeoForge (19.76 asks for 21.1.238 or newer).
-- If the Minecraft version changes, the two vanilla counts at the top of the script change with it: run a server without mods and read "Loaded N recipes" and "Loaded N advancements" in its log.
+- If the Minecraft version changes, the two vanilla counts at the top of `server_log.py` change with it: run a server without mods and read "Loaded N recipes" and "Loaded N advancements" in its log.
 
 # Client acceptance tests
 
@@ -146,7 +149,7 @@ uv run tools/acceptance/client_acceptance.py neoforge --prod
 uv run tools/acceptance/client_acceptance.py fabric --prod --scenario tools/acceptance/client/world.cmd --viewer none
 ```
 
-Build the jars first (`server_acceptance.py ... --build` or `gradlew build` in both mods). Everything lives in `build/acceptance/client-prod/`: the launcher's folder (`launcher/`, Minecraft, the loader, libraries, assets) and one game folder per loader, whose `mods/` is emptied and refilled each run. The first run installs the game outside the run's timeout (a few minutes, `install-<loader>.log`). Java: `--java <path>`, else `JAVA_HOME`, else `java` (21 or newer; `javaw` is used next to it). portablemc comes through `uvx`, pinned below version 5.
+Build the jars first (`server_acceptance.py ... --build` or `gradlew build` in each mod). Everything lives in `build/acceptance/client-prod/`: the launcher's folder (`launcher/`, Minecraft, the loader, libraries, assets) and one game folder per loader, whose `mods/` is emptied and refilled each run. The first run installs the game outside the run's timeout (a few minutes, `install-<loader>.log`). Java: `--java <path>`, else `JAVA_HOME`, else `java` (21 or newer; `javaw` is used next to it). portablemc comes through `uvx`, pinned below version 5.
 
 This is what a player runs: Fabric's remapped production names, the client classes (screens, the KOIOS head) loaded from the jars, the loader and viewer versions players have.
 
@@ -159,7 +162,7 @@ uv run tools/acceptance/client_acceptance.py neoforge --server local            
 uv run tools/acceptance/client_acceptance.py fabric --prod --server local       # production jars on both sides
 ```
 
-`--server local` starts the matching server itself: the dev server of `mods/industry` (its world is deleted, as `server_acceptance.py` does), or with `--prod` the production server of `build/acceptance/<loader>-prod` (installed when missing). It makes the player an operator, runs `screens` and `viewers-jei` there (or `--scenario` with `--viewer`: one viewer per server), then stops the server and reports the errors of its log. The client joins at launch and the scenarios' `world` lines are dropped.
+`--server local` starts the matching server itself: the dev server of `mods/industry`, or of `mods/storage` with `--mod storage` (its world is deleted, as `server_acceptance.py` does), or with `--prod` the production server of `build/acceptance/<loader>-prod` (installed when missing). It makes the player an operator, runs `screens` and `viewers-jei` there (or `--scenario` with `--viewer`: one viewer per server), then stops the server and reports the errors of its log. The client joins at launch and the scenarios' `world` lines are dropped.
 
 `--server HOST:PORT` joins a server already running instead. The player must be an operator there, or the commands of the scenarios fail. **Do not `op Dev` over RCON before the player has joined**: for a name it has not seen, the server asks Mojang and makes the real account named Dev an operator. Write the entry into `ops.json` before starting the server, with the offline UUID (`380df991-f603-344c-a090-369bad2a924a` for `Dev`); `--server local` does exactly that.
 
@@ -197,7 +200,7 @@ krios press <control>           a terminal's button by its name (close, codex.en
 
 The two `krios` verbs and the `krios` part of `state` come from core's Rehearsal extension (`integration/rehearsal/TerminalExtension`, named to the run by `-Drehearsal.extensions`). It knows nothing itself: each terminal says what it shows (`KriosTerminalScreen.readout()`) and names its controls (`controls()`). `state` lists the controls a terminal has in view; a wrong name fails with that list. A control out of view (a Codex entry below the sidebar's viewport) is scrolled into view by `krios press` itself, with the wheel, before the click. A new screen overrides both methods, and its scenario step reads and presses by name. Something dragged (a side of the Rig's zone map) is moved with Rehearsal's `cursor point <control>` (the extension's `point` answers where the control is) then `drag <dx> <dy>`, which goes through the game's own mouse path; `cursor off` gives the mouse back after it.
 
-Storage's screens have their scenarios in `storage/`: `pieces.cmd` (the two pieces set on a conduit, each screen read and pressed by name, a filter line switched by a right click, the Calibrator's hint on a piece) and `console.cmd` (the Storage Console: its counts, the sort, a search typed into its field, a stack taken and put back, half a stack, a shift click from the inventory). `--mod storage` runs them on the dev client of `mods/storage`, which loads core and Industry too; with no `--scenario` it runs both. A dev client alone: `--prod` and `--server` stay Industry's.
+Storage's screens have their scenarios in `storage/`: `pieces.cmd` (the two pieces set on a conduit, each screen read and pressed by name, a filter line switched by a right click, the Calibrator's hint on a piece) and `console.cmd` (the Storage Console: its counts, the sort, a search typed into its field, a stack taken and put back, half a stack, a shift click from the inventory). `--mod storage` runs them on the dev client of `mods/storage`, which loads core and Industry too; with no `--scenario` it runs both. With `--prod` they run on the built jars of core and Storage, without Industry, and `--server local` makes that client join the matching server: the only run where the Storage Console's packets cross a real connection.
 
 A screen that is no terminal (the one that places the Calibrator's hint) joins in by implementing `NamedScreen`, the two methods' interface. The hint itself is no screen: `state` always carries its readout under `krios.hint` (shown or not, the target it read, its lines, its place). Krios binds no key by default, so the tool binds the hint's key to `h` in the run's `options.txt` (`OPTIONS`), with the `version` line the game needs to read a key at all.
 

@@ -10,7 +10,8 @@ Targets: neoforge-dev, fabric-dev (gradlew runServer in mods/industry),
 neoforge-prod, fabric-prod (the built jars on real servers with the pinned
 loaders and viewers), neoforge-core, fabric-core (core alone, production),
 neoforge-upgrade, fabric-upgrade (a world saved by a release, loaded by the
-built jars). Groups: dev, prod, core, upgrade, all.
+built jars), neoforge-storage, fabric-storage (Storage beside core and
+Industry, production). Groups: dev, prod, core, upgrade, storage, all.
 
 No player is needed: every chunk used is force-loaded and time is sprinted.
 One PASS/FAIL line per check, a summary per target, a table at the end, and
@@ -19,12 +20,11 @@ build/acceptance/report.md. Exit code 1 when anything failed. See README.md.
 from __future__ import annotations
 
 import argparse
-import importlib.util
+import importlib
 import re
 import shutil
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 from checks import Checks, write_report
@@ -32,12 +32,14 @@ from ore_generation import ore_checks
 from provisioning import (
     MODS,
     RELEASE_TAGS,
+    RELEASED,
     REPO,
     build_mods,
     ensure_server_files,
     find_java,
     fresh_world,
     gradle,
+    load_versions,
     mod_jar,
     provision,
     release_jar,
@@ -53,6 +55,7 @@ from server_process import (
     port_open,
     say,
 )
+from storage_scenario import phase_storage_build, phase_storage_verify
 from world_inspection import (
     block_data,
     count_filled,
@@ -68,12 +71,14 @@ DEV_TARGETS = {"neoforge-dev": ("neoforge", "neoforge/run"), "fabric-dev": ("fab
 PROD_TARGETS = {"neoforge-prod": "neoforge", "fabric-prod": "fabric"}
 CORE_TARGETS = {"neoforge-core": "neoforge", "fabric-core": "fabric"}
 UPGRADE_TARGETS = {"neoforge-upgrade": "neoforge", "fabric-upgrade": "fabric"}
+STORAGE_TARGETS = {"neoforge-storage": "neoforge", "fabric-storage": "fabric"}
 GROUPS = {
     "dev": list(DEV_TARGETS),
     "prod": list(PROD_TARGETS),
     "core": list(CORE_TARGETS),
     "upgrade": list(UPGRADE_TARGETS),
-    "all": [*DEV_TARGETS, *PROD_TARGETS, *CORE_TARGETS, *UPGRADE_TARGETS],
+    "storage": list(STORAGE_TARGETS),
+    "all": [*DEV_TARGETS, *PROD_TARGETS, *CORE_TARGETS, *UPGRADE_TARGETS, *STORAGE_TARGETS],
 }
 
 
@@ -414,20 +419,32 @@ def run_phase(c: Checks, phase: str, command: list[str], cwd: Path, run_dir: Pat
 # promised after a restart is what must still hold after an update.
 
 def release_scenario(ref: str):
-    """This file as it was at a git ref, loaded as a module for its phases."""
-    done = subprocess.run(["git", "-C", str(REPO), "show", f"{ref}:tools/acceptance/server_acceptance.py"],
-                          check=False, capture_output=True)
-    if done.returncode != 0:
-        raise SystemExit(f"no tools/acceptance/server_acceptance.py at the git ref '{ref}' (are the tags fetched?): "
-                         + done.stderr.decode("utf-8", "replace").strip())
-    name = "scenario_" + re.sub(r"\W+", "_", ref)
-    path = WORK / "fixtures" / f"{name}.py"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(done.stdout)
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """This file as it was at a git ref, loaded as a module for its phases, with the modules beside it at
+    that ref: a later version of them may place what the release did not have, or lack a name it imports."""
+    def git(*args: str) -> bytes:
+        done = subprocess.run(["git", "-C", str(REPO), *args], check=False, capture_output=True)
+        if done.returncode != 0:
+            raise SystemExit(f"git {' '.join(args)} failed (are the tags fetched?): "
+                             + done.stderr.decode("utf-8", "replace").strip())
+        return done.stdout
+
+    folder = WORK / "fixtures" / ("scenario_" + re.sub(r"\W+", "_", ref))
+    folder.mkdir(parents=True, exist_ok=True)
+    files = [Path(line) for line in git("ls-tree", "--name-only", ref, "tools/acceptance/").decode().splitlines()
+             if line.endswith(".py")]
+    for file in files:
+        (folder / file.name).write_bytes(git("show", f"{ref}:{file.as_posix()}"))
+    # Its imports must find the release's modules, not today's, which are loaded under the same names.
+    today = {file.stem: sys.modules.pop(file.stem) for file in files if file.stem in sys.modules}
+    sys.path.insert(0, str(folder))
+    importlib.invalidate_caches()  # the files were written a moment ago
+    try:
+        return importlib.import_module("server_acceptance")
+    finally:
+        sys.path.remove(str(folder))
+        for file in files:
+            sys.modules.pop(file.stem, None)
+        sys.modules.update(today)
 
 
 def run_upgrade(c: Checks, loader: str, v: dict, java: str) -> None:
@@ -482,20 +499,26 @@ def run_target(target: str, v: dict, java: str | None) -> Checks:
         run_dir = cwd / rel
         mods = ["krios_core", "krios_industry"]
         command = gradle(cwd, f"{loader}:runServer", "--no-daemon", "-q")
-        full = True
+        build, verify = phase_build, phase_verify
     else:
-        full = target in PROD_TARGETS
-        loader = (PROD_TARGETS if full else CORE_TARGETS)[target]
-        mods = ["krios_core", "krios_industry"] if full else ["krios_core"]
-        run_dir, command = provision(target, loader, [mod_jar(mod, loader) for mod in mods], full, v, java or "java")
+        if target in STORAGE_TARGETS:
+            loader, mods = STORAGE_TARGETS[target], list(MODS)
+            build, verify = phase_storage_build, phase_storage_verify
+        elif target in PROD_TARGETS:
+            loader, mods = PROD_TARGETS[target], ["krios_core", "krios_industry"]
+            build, verify = phase_build, phase_verify
+        else:
+            loader, mods = CORE_TARGETS[target], ["krios_core"]
+            build = None
+        run_dir, command = provision(target, loader, [mod_jar(mod, loader) for mod in mods], build is not None, v,
+                                     java or "java")
         cwd = run_dir
     net = ensure_server_files(run_dir)
     fresh_world(run_dir, net.level)
-    if full:
-        xp = run_phase(c, "build", command, cwd, run_dir, net, mods, loader, lambda s, r: phase_build(c, s, r))
-        if isinstance(xp, int):
-            run_phase(c, "restart", command, cwd, run_dir, net, mods, loader,
-                      lambda s, r: phase_verify(c, s, r, xp))
+    if build is not None:
+        kept = run_phase(c, "build", command, cwd, run_dir, net, mods, loader, lambda s, r: build(c, s, r))
+        if isinstance(kept, int):
+            run_phase(c, "restart", command, cwd, run_dir, net, mods, loader, lambda s, r: verify(c, s, r, kept))
         else:
             c.phase = "restart"
             c.check("the restart phase ran", False, "skipped: the build phase did not finish")
@@ -508,11 +531,18 @@ def run_target(target: str, v: dict, java: str | None) -> Checks:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Server acceptance tests for the Krios mods (see README.md).")
     parser.add_argument("targets", nargs="+", help="targets or groups: " + ", ".join([*GROUPS["all"], *GROUPS]))
-    parser.add_argument("--build", action="store_true", help="run gradlew build in mods/core then mods/industry first")
+    parser.add_argument("--build", action="store_true", help="run gradlew build in mods/core, mods/industry and mods/storage first")
+    parser.add_argument("--released-industry", action="store_true",
+                        help="Industry's published jar of its current version instead of the built one, in every "
+                             "production target: what players run when a core goes out alone")
     parser.add_argument("--java", help="the java (or its JDK home) running the production servers; 21 or newer")
     parser.add_argument("--verbose", action="store_true", help="print the details of the passes too")
     args = parser.parse_args()
     Checks.verbose = args.verbose
+    if args.released_industry:
+        RELEASED.add("krios_industry")
+        for loader in ("neoforge", "fabric"):
+            mod_jar("krios_industry", loader)  # before the first target: a version with no release stops here
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
 
@@ -525,8 +555,7 @@ def main() -> int:
             if target not in targets:
                 targets.append(target)
 
-    with open(HERE / "versions.toml", "rb") as f:
-        versions = tomllib.load(f)
+    versions = load_versions()
     if args.build:
         build_mods()
     java = find_java(args.java) if any(t not in DEV_TARGETS for t in targets) else None

@@ -37,7 +37,6 @@ import shutil
 import subprocess
 import sys
 import time
-import tomllib
 from pathlib import Path
 
 from client_options import write_options
@@ -50,7 +49,7 @@ from client_prod import (
     viewer_jars,
 )
 from client_server import PLAYER, LocalServer
-from provisioning import mod_jar
+from provisioning import RELEASED, load_versions, mod_jar
 from rehearsal import rehearsal_jar
 
 REPO = Path(__file__).resolve().parents[2]
@@ -76,7 +75,10 @@ SUITE = [
     ("viewers-jei.cmd", "jei"),
     ("viewers-emi.cmd", "emi"),
 ]
-# Storage's suite, in storage/, run with --mod storage: its own dev client.
+# The mods of a production game, on the client and on the server it joins. Storage runs with core
+# alone there: its dev client has Industry beside it, and so do the server tool's storage targets.
+PROD_MODS = {"industry": ["krios_core", "krios_industry"], "storage": ["krios_core", "krios_storage"]}
+# Storage's suite, in storage/, run with --mod storage, in single player as on a server.
 STORAGE_SUITE = [("pieces.cmd", "jei"), ("console.cmd", "jei")]
 
 
@@ -142,14 +144,14 @@ def game_pids(run_dir: Path) -> list[int]:
 
 # ------------------------------------------------------------ production client
 
-# ---------------------------------------------------------------------- main
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("loader", nargs="?", default="neoforge", choices=["neoforge", "fabric"])
     parser.add_argument("--scenario", help="one command file; without it, the whole suite of client/")
     parser.add_argument("--mod", default="industry", choices=["industry", "storage"],
-                        help="whose dev client runs (Storage's runs its own suite, from storage/)")
+                        help="whose client runs (Storage's runs its own suite, from storage/)")
+    parser.add_argument("--released-industry", action="store_true",
+                        help="with --prod: Industry's published jar of its current version, not the built one")
     parser.add_argument("--viewer", default="jei", choices=["jei", "emi", "both", "none"],
                         help="the recipe viewer the client loads with --scenario")
     parser.add_argument("--prod", action="store_true",
@@ -166,17 +168,18 @@ def main() -> int:
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
-    if args.mod != "industry" and (args.prod or args.server):
-        parser.error("--mod storage runs a dev client alone: no --prod, no --server")
+    if args.released_industry:
+        if not args.prod or args.mod != "industry":
+            parser.error("--released-industry goes with --prod and Industry's client")
+        RELEASED.add("krios_industry")
     global MOD
     MOD = REPO / "mods" / args.mod
 
-    with open(HERE / "versions.toml", "rb") as f:
-        versions = tomllib.load(f)
+    versions = load_versions()
     java = client_java(args.java) if args.prod else None
     if args.prod:
-        mod_jar("krios_core", args.loader)  # fails early when the jars are not built
-        mod_jar("krios_industry", args.loader)
+        for mod in PROD_MODS[args.mod]:
+            mod_jar(mod, args.loader)  # fails early when the jars are not built
         install_prod(args.loader, versions, java)
     harness = rehearsal_jar(versions, args.loader, args.rehearsal_dir)
 
@@ -184,7 +187,7 @@ def main() -> int:
     if args.scenario:
         runs = [(Path(args.scenario), args.viewer)]
     else:
-        suite = SERVER_SUITE if args.server else STORAGE_SUITE if args.mod == "storage" else SUITE
+        suite = STORAGE_SUITE if args.mod == "storage" else SERVER_SUITE if args.server else SUITE
         runs = [(here / file, viewer) for file, viewer in suite]
     if args.server == "local" and len({viewer for _, viewer in runs}) > 1:
         sys.exit("--server local starts one server for one viewer: give --scenario and --viewer")
@@ -193,7 +196,7 @@ def main() -> int:
     results = []
     try:
         if args.server == "local":
-            server = LocalServer(MOD, args.loader, args.prod, runs[0][1], versions, java)
+            server = LocalServer(MOD, PROD_MODS[args.mod], args.loader, args.prod, runs[0][1], versions, java)
         address = server.address if server else args.server
         for scenario, viewer in runs:
             results.append((scenario.stem, viewer, run_one(args, scenario.resolve(), viewer, address, versions, java, harness)))
@@ -309,7 +312,7 @@ def run_one(args: argparse.Namespace, scenario: Path, viewer: str, server: str |
 
     if args.prod:
         run_dir = PROD / args.loader
-        mods = [mod_jar("krios_core", args.loader), mod_jar("krios_industry", args.loader),
+        mods = [*(mod_jar(mod, args.loader) for mod in PROD_MODS[args.mod]),
                 *viewer_jars(versions, args.loader, viewer)]
         prepare(run_dir, args.loader, scenario, harness, mods)
         jvm = (f"-Xmx4G -Drehearsal=true -Drehearsal.extensions={EXTENSION}"

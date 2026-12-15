@@ -1,8 +1,4 @@
-"""Reading a server's world back over RCON, and passing time in it: what the server scenarios share.
-
-The upgrade targets of later releases load server_acceptance.py as it was at a release's tag, and that
-file imports this one, and the other modules beside it, as they are today: keep the names and the
-signatures its phases use."""
+"""Reading a server's world back over RCON, and passing time in it: what the server scenarios share."""
 
 from __future__ import annotations
 
