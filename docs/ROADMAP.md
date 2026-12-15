@@ -9,7 +9,7 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [x] R-3 Rehearsal for the client runs: jars that cannot go stale unseen, no `rehearsal.dir` set by hand in each worktree
 - [x] R-10 Steady client scenarios: a wait on a condition instead of a count of ticks, the Rig filter's scroll checked against its own end
 - [~] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
-  - [~] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time (both exist; remains: CurseForge's approval)
+  - [~] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time (both exist; remains: CurseForge's approval, which the user expects only once a first version is uploaded: the project has not moved since its creation)
   - [~] R-8.2 Its first slice, released with Core 0.4.0 (plan: plans/storage-wave-1.md) (remains: the user's play test and the release; P1 to P5 are merged)
 - [ ] R-4 The Rig's first-pass choices: other Krios machines on the zone map, caves counted as rock, the survey by whole sections, glass in the no-drop list
 - [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts, the Atlasium and Hyperion drafts), the three mod icons (Core, Industry, Storage & Logistics), gallery pictures
