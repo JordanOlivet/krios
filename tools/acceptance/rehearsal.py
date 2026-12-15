@@ -14,7 +14,8 @@ import urllib.error
 import zipfile
 from pathlib import Path
 
-import server_acceptance as sa
+from provisioning import download
+from server_process import WORK
 
 
 def rehearsal_jar(versions: dict, loader: str, checkout: str | None) -> Path:
@@ -26,7 +27,7 @@ def rehearsal_jar(versions: dict, loader: str, checkout: str | None) -> Path:
     name = f"rehearsal-{loader}-{minecraft}-{pinned['version']}.jar"
     url = f"{pinned['releases']}/v{pinned['version']}/{name}"
     try:
-        jar = sa.download(url, sa.WORK / "downloads" / name)
+        jar = download(url, WORK / "downloads" / name)
     except OSError as error:
         # Only a 404 speaks of the pin; a refused connection or a timeout leaves it unjudged.
         missing = isinstance(error, urllib.error.HTTPError) and error.code == 404
