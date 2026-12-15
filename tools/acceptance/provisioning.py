@@ -6,15 +6,21 @@ import os
 import re
 import shutil
 import subprocess
+import tomllib
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 from server_process import WORK, Net, say
 
 REPO = Path(__file__).resolve().parents[2]
-MODS = {"krios_core": REPO / "mods" / "core", "krios_industry": REPO / "mods" / "industry"}
+MODS = {"krios_core": REPO / "mods" / "core", "krios_industry": REPO / "mods" / "industry",
+        "krios_storage": REPO / "mods" / "storage"}
 # The prefix of a mod's release tags (ADR-009): core/v0.1.0, industry/v0.1.0.
 RELEASE_TAGS = {"krios_core": "core", "krios_industry": "industry"}
+# The mods taken from their published release instead of the build (--released-industry): when a core
+# goes out without a new Industry, players run it with the Industry jar compiled against the old core.
+RELEASED: set[str] = set()
 
 # Written into a server.properties that lacks them; the values already in an
 # existing file are used as they are.
@@ -94,8 +100,15 @@ def gradle_property(mod_dir: Path, key: str) -> str:
     return value
 
 
+def load_versions() -> dict:
+    with open(Path(__file__).resolve().parent / "versions.toml", "rb") as f:
+        return tomllib.load(f)
+
+
 def mod_jar(mod: str, loader: str) -> Path:
     mod_dir = MODS[mod]
+    if mod in RELEASED:
+        return release_jar(load_versions(), mod, loader, gradle_property(mod_dir, "version"))
     name = f"{mod}-{loader}-{gradle_property(mod_dir, 'minecraft_version')}-{gradle_property(mod_dir, 'version')}.jar"
     jar = mod_dir / loader / "build" / "libs" / name
     if not jar.is_file():
@@ -190,8 +203,11 @@ def provision(target: str, loader: str, mod_jars: list[Path], viewers: bool, v: 
 
 def release_jar(v: dict, mod: str, loader: str, version: str) -> Path:
     name = f"{mod}-{loader}-{v['minecraft']}-{version}.jar"
-    return download(f"{v['upgrade']['releases']}/{RELEASE_TAGS[mod]}/v{version}/{name}",
-                    WORK / "downloads" / "releases" / name)
+    url = f"{v['upgrade']['releases']}/{RELEASE_TAGS[mod]}/v{version}/{name}"
+    try:
+        return download(url, WORK / "downloads" / "releases" / name)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"no published jar of {mod} {version} ({e}): {url}") from e
 
 
 def gradle(mod_dir: Path, *args: str) -> list[str]:
@@ -202,13 +218,13 @@ def gradle(mod_dir: Path, *args: str) -> list[str]:
 
 
 def build_mods() -> None:
-    for mod in ("krios_core", "krios_industry"):
+    for mod, mod_dir in MODS.items():
         log = WORK / "logs" / f"build-{mod}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
-        say(f"Building {MODS[mod].relative_to(REPO)} ...")
+        say(f"Building {mod_dir.relative_to(REPO)} ...")
         with open(log, "wb") as out:
-            done = subprocess.run(gradle(MODS[mod], "build", "--no-daemon", "-q"), check=False, cwd=MODS[mod],
+            done = subprocess.run(gradle(mod_dir, "build", "--no-daemon", "-q"), check=False, cwd=mod_dir,
                                   stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         if done.returncode != 0:
             tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
-            raise SystemExit(f"gradlew build failed in {MODS[mod]} (see {log}):\n" + "\n".join(tail))
+            raise SystemExit(f"gradlew build failed in {mod_dir} (see {log}):\n" + "\n".join(tail))

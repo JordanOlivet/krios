@@ -50,3 +50,9 @@ releases = "https://github.com/JordanOlivet/krios/releases/download"
 [[upgrade.from]]
 core = "0.1.0"
 industry = "0.1.0"
+
+# What players hold before core 0.4.0: the tier 2 machines, the Rig, the Magma Reactor, and a core with
+# no generator of its own.
+[[upgrade.from]]
+core = "0.3.0"
+industry = "0.3.0"

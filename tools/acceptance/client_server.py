@@ -62,12 +62,13 @@ def offline_mode(path: Path) -> None:
 class LocalServer:
     """The server a --server local run joins: started, its player made an operator, stopped."""
 
-    def __init__(self, mod_dir: Path, loader: str, prod: bool, viewer: str, versions: dict, java: str | None):
+    def __init__(self, mod_dir: Path, mods: list[str], loader: str, prod: bool, viewer: str, versions: dict,
+                 java: str | None):
         self.loader = loader
         if prod:
             server_java = java.replace("javaw.exe", "java.exe") if java else "java"
-            mods = [mod_jar("krios_core", loader), mod_jar("krios_industry", loader)]
-            self.run_dir, command = provision(f"{loader}-prod", loader, mods, False, versions, server_java)
+            jars = [mod_jar(mod, loader) for mod in mods]
+            self.run_dir, command = provision(f"{loader}-prod", loader, jars, False, versions, server_java)
             # The client's viewer on the server too (provision put Fabric API there already).
             for jar in viewer_jars(versions, loader, viewer):
                 shutil.copyfile(jar, self.run_dir / "mods" / jar.name)
