@@ -17,6 +17,7 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [ ] R-7 Industry tier 2 (design: docs/mods/01-industry-design.md, "Tier model & tier 2")
 - [ ] R-11 A faster verification loop: measure where a change's time goes (builds, game tests, the client suites, the Rehearsal round trip) and cut it
 - [ ] R-12 KOIOS's energy alert holds for a few seconds: a machine starved one tick in several (on the core's generator alone, or on reactors too weak) makes it flicker and resyncs the core's screen each time
+- [ ] R-13 Industry's machines show their items to other mods on NeoForge: they register no item handler there, so a pipe that reads only NeoForge's API does not see them (Fabric wraps them by itself; Storage & Logistics reads them since 0.1.0)
 
 ## Released
 
