@@ -112,6 +112,8 @@ def prepare(run_dir: Path, loader: str, scenario: Path, harness: Path, others: l
         words = line.split()
         if len(words) >= 2 and words[0] == "world":
             shutil.rmtree(run_dir / "saves" / words[1], ignore_errors=True)
+    # JEI keeps its lookups per world and server: those of a run with other mods name items this one lacks.
+    shutil.rmtree(run_dir / "config" / "jei" / "world", ignore_errors=True)
     rehearsal = run_dir / "rehearsal"
     shutil.rmtree(rehearsal / "shots", ignore_errors=True)
     (rehearsal / "outbox.jsonl").unlink(missing_ok=True)
