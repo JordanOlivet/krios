@@ -53,5 +53,5 @@ From the former `minecraft-client-acceptance` skill. Read the headlines in `SKIL
 ## Proof and tool edits
 
 - A new check is proven red first: run it against the unfixed build or a tampered jar, see it fail, then run the fix. For a Java fix, switch the fix off with a byte-safe toggle (rename the override, drop its `@Override`, return the base behaviour), expect exactly the new line to fail, restore the file and check `git diff --stat`.
-- After editing the acceptance tool, grep every caller of a changed function across `tools/acceptance/*.py` (the bare name and `sa.<name>`), then re-run one case through each caller script.
+- After editing the acceptance tool, grep every caller of a changed function across `tools/acceptance/*.py` (the parts both tools share are modules beside them: `provisioning.py`, `server_process.py` and the others), then re-run one case through each caller script.
 - Screenshots land in `build/acceptance/client/`. Read them after a run and say what they show.
