@@ -46,7 +46,7 @@ Seven of them work a zone behind the machine: hold the Calibrator to see it. All
 
 - Install it on the server and on the players' clients.
 - Every recipe is datapack JSON, with a `krios_industry:grinding` type for the grinder. Materials use the `c:` tags, and a grinding result can name a tag too (`c:dusts/tin`): one recipe covers whichever mod brings the material, and stays out of the way when none does.
-- The generators expose Forge Energy (NeoForge) and Team Reborn Energy (Fabric) for other mods to draw from. Machine faces exchange items with the chests, hoppers and other mods' inventories that touch them.
+- The generators expose Forge Energy (NeoForge) and Team Reborn Energy (Fabric) for other mods to draw from. Machine faces exchange items with the chests, hoppers and other mods' inventories that touch them; to carry items further along the conduit and store them, add **Krios: Storage & Logistics**.
 - `/krios_core config` scales energy costs and data XP gain for a world, sets the Mining Rig's zone limits and the mods whose blocks it never mines, and can forbid chunk loading.
 - The Mining Rig breaks blocks in its owner's name, so claim mods can refuse it. A block tag, `krios_industry:mining_rig_protected`, keeps it off any block a pack names.
 - The Magma Reactor takes lava from other mods' pipes: fluid handlers on NeoForge, the Transfer API on Fabric.
@@ -67,7 +67,6 @@ In English and French.
 ## Not there yet
 
 - **Tiers 3 and 4**: the core has four tiers planned, and the first two are playable, from the first ore to Mk II machines.
-- **Cable-borne item transport and digital storage**: planned as a separate mod, Krios: Storage & Logistics. Today items move between machines and inventories that touch.
 - Balance and some of the art will still move: these are the first public versions.
 
 ## Feedback
