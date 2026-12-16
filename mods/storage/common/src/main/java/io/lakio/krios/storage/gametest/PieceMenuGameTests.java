@@ -140,11 +140,11 @@ public class PieceMenuGameTests {
         TransceiverPiece piece = mount(helper, ModItems.QUANTUM_TRANSCEIVER.get(), TransceiverPiece.class);
         Player player = player(helper);
         TransceiverMenu menu = transceiverMenu(helper, piece, player);
-        helper.assertTrue(!menu.isOutput() && menu.isEnabled(), "a new piece is not an input switched on");
-        menu.clickMenuButton(player, TransceiverMenu.BUTTON_OUTPUT);
-        helper.assertTrue(piece.output() && menu.isOutput(), "the output button did not set the mode");
+        helper.assertTrue(!menu.isInput() && menu.isEnabled(), "a new piece is not an output switched on");
         menu.clickMenuButton(player, TransceiverMenu.BUTTON_INPUT);
-        helper.assertTrue(!piece.output(), "the input button did not set the mode");
+        helper.assertTrue(piece.input() && menu.isInput(), "the input button did not set the mode");
+        menu.clickMenuButton(player, TransceiverMenu.BUTTON_OUTPUT);
+        helper.assertTrue(!piece.input(), "the output button did not set the mode");
         menu.clickMenuButton(player, TransceiverMenu.BUTTON_ENABLED);
         helper.assertTrue(!piece.enabled() && !menu.isEnabled(), "the ON/OFF button did not switch the piece off");
         helper.assertTrue(!menu.clickMenuButton(player, 99), "an unknown button was taken");

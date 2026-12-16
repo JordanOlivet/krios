@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
  * The filter of a piece: a fixed number of lines, each a model item and
  * the way it is read. A line with no model names nothing; a filter whose
  * lines are all empty is an empty filter, which each piece reads its own
- * way (an input draws everything, an output nothing, a storage accepts
+ * way (an output draws everything, an input nothing, a storage accepts
  * everything).
  */
 public final class Filter<S> {

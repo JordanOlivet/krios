@@ -20,12 +20,12 @@ public enum TransceiverStatus {
     NO_ENERGY,
     /** The block it faces shows no inventory on that side: none, or a face closed to items by hand. */
     NO_INVENTORY,
-    /** An output with no filter draws nothing. */
+    /** An input with no filter draws nothing. */
     FILTER_EMPTY,
     /** No Storage Indexer on the network accepts the item. */
     NO_STORAGE,
     STORAGE_FULL,
-    /** The block an output pushes to takes no more. */
+    /** The block an input pushes to takes no more. */
     TARGET_FULL;
 
     public static final TransceiverStatus[] VALUES = values();

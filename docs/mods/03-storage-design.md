@@ -16,10 +16,13 @@ The mod that moves, stores and manages the items of a base (`krios_storage`, dis
 
 AE2's (ADR-051): everything passes through the network's storage.
 
-- An **input** draws items from the inventory it touches and pours them into the storage of the network.
-- An **output** draws from the storage of the network the items its filter names, and pushes them into the inventory it touches. With no filter it does nothing.
+- ~~An **input** draws items from the inventory it touches and pours them into the storage of the network.~~
+- ~~An **output** draws from the storage of the network the items its filter names, and pushes them into the inventory it touches. With no filter it does nothing.~~
+- Input and output are said from the block served, not from the network (revised 2026-12-17, ADR-060, after the user's play test: they read the two words the other way, as a machine's face configuration uses them). Everywhere below, the words have this meaning:
+- An **input** draws from the storage of the network the items its filter names, and puts them into the inventory it touches. With no filter it does nothing.
+- An **output** draws items from the inventory it touches and pours them into the storage of the network.
 - A **storage** is an inventory that a Storage Indexer gave to the network.
-- There is no transfer from one end to another. A freshly placed machine receives nothing until an output with a filter is set on it: this is what the failure of 2026-10-01 asked for (a new machine filled from across the factory).
+- There is no transfer from one end to another. A freshly placed machine receives nothing until an input with a filter is set on it: this is what the failure of 2026-10-01 asked for (a new machine filled from across the factory).
 
 ## Pieces on the conduit
 
@@ -46,11 +49,11 @@ It exchanges between the network and the inventory it touches.
 
 - **Mode**: input or output.
 - **ON/OFF**: stops the flow without taking the piece off.
-- **Filter**: nine lines. Optional for an input, which draws everything without one; required for an output.
+- **Filter**: nine lines. Optional for an output, which draws everything without one; required for an input.
 - **A filter line has two modes**, switched on the line: every item of that kind (every diamond pickaxe, whatever its wear), or identical to the model set in the line (an iron shovel as new). Known limit: "undamaged, the rest indifferent" cannot be said; a third mode or a choice of the data compared may come after the first wave.
 - **Rate**: set by the tier of the core, see "KOIOS".
-- An output fills its target until the target refuses. Keeping a level (16 coal, not 64) is in wave 2.
-- When the storage is full, an input leaves the item in its source.
+- An input fills its target until the target refuses. Keeping a level (16 coal, not 64) is in wave 2.
+- When the storage is full, an output leaves the item in its source.
 
 ### Storage Indexer
 
@@ -124,7 +127,7 @@ ADR-053.
 A piece that does nothing says why, in one status line in its screen, which the Calibrator shows too when it aims at the piece:
 
 - no storage accepts the item;
-- the filter is empty (an output);
+- the filter is empty (an input);
 - the network has no valid core;
 - the face is closed to items by hand;
 - the network has no energy;

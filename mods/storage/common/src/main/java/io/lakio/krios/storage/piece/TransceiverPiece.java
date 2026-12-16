@@ -27,17 +27,18 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The Quantum Transceiver (ADR-051): it exchanges between the network's
- * storage and the inventory it touches. An input draws from the inventory
- * into the storage, everything or what its filter names; an output draws
- * from the storage what its filter names, nothing without one, and pushes
- * it into the inventory. It works on a cadence of the device scheduler
- * (ADR-027), at the rate the core's tier gives (ADR-052), and each item
- * moved costs energy from the network's pool (ADR-053).
+ * storage and the inventory it touches. Its mode is said from that
+ * inventory, as a machine's face configuration is (ADR-060). An output
+ * draws from the inventory into the storage, everything or what its filter
+ * names; an input draws from the storage what its filter names, nothing
+ * without one, and puts it into the inventory. It works on a cadence of the
+ * device scheduler (ADR-027), at the rate the core's tier gives (ADR-052),
+ * and each item moved costs energy from the network's pool (ADR-053).
  */
 public final class TransceiverPiece implements ConduitPiece {
 
     private final PieceFilter filter = new PieceFilter();
-    private boolean output;
+    private boolean input;
     private boolean enabled = true;
     private TransceiverStatus status = TransceiverStatus.IDLE;
     private final EnergyPurse purse = new EnergyPurse();
@@ -46,8 +47,8 @@ public final class TransceiverPiece implements ConduitPiece {
         return filter;
     }
 
-    public boolean output() {
-        return output;
+    public boolean input() {
+        return input;
     }
 
     public boolean enabled() {
@@ -59,9 +60,9 @@ public final class TransceiverPiece implements ConduitPiece {
     }
 
     /** Input or output, from its screen. */
-    public void setOutput(boolean output, PieceContext context) {
-        if (this.output != output) {
-            this.output = output;
+    public void setInput(boolean input, PieceContext context) {
+        if (this.input != input) {
+            this.input = input;
             context.changed();
             context.alert();
         }
@@ -96,7 +97,7 @@ public final class TransceiverPiece implements ConduitPiece {
 
     @Override
     public void switchMode(PieceContext context) {
-        setOutput(!output, context);
+        setInput(!input, context);
     }
 
     @Override
@@ -135,7 +136,7 @@ public final class TransceiverPiece implements ConduitPiece {
         int tier = network.controller() instanceof KoiosCoreBlockEntity core ? core.getTier() : 1;
         Visit visit = new Visit(context, NetworkStorage.of(network), served,
                 TransferBudget.itemsPerVisit(StorageBalance.itemsPerSecond(tier), StorageBalance.TRANSCEIVER_CADENCE_TICKS));
-        if (output) {
+        if (input) {
             visit.push();
         } else {
             visit.draw();
@@ -189,7 +190,7 @@ public final class TransceiverPiece implements ConduitPiece {
             this.costMilli = KoiosBalance.scaledEnergyCostMilli(context.level(), StorageBalance.ENERGY_PER_ITEM);
         }
 
-        /** An input: from the served inventory into the network's storage. */
+        /** An output: from the served inventory into the network's storage. */
         void draw() {
             for (ItemStack kind : Stacks.kinds(served.contents(), stack -> filter.isEmpty() || filter.names(stack))) {
                 if (left <= 0) {
@@ -237,7 +238,7 @@ public final class TransceiverPiece implements ConduitPiece {
             }
         }
 
-        /** An output: from the network's storage into the served inventory, what the filter names. */
+        /** An input: from the network's storage into the served inventory, what the filter names. */
         void push() {
             if (filter.isEmpty()) {
                 reason = TransceiverStatus.FILTER_EMPTY;
@@ -321,7 +322,7 @@ public final class TransceiverPiece implements ConduitPiece {
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putBoolean("Output", output);
+        tag.putBoolean("Input", input);
         tag.putBoolean("Enabled", enabled);
         tag.putByte("Status", (byte) status.ordinal());
         filter.save(tag, registries);
@@ -329,7 +330,7 @@ public final class TransceiverPiece implements ConduitPiece {
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
-        output = tag.getBoolean("Output");
+        input = tag.getBoolean("Input");
         enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         status = TransceiverStatus.byIndex(tag.getByte("Status"));
         filter.load(tag, registries);

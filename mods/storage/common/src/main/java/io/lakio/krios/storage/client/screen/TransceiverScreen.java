@@ -38,19 +38,19 @@ public class TransceiverScreen extends PieceScreen<TransceiverMenu> {
         gui.drawString(font, Component.translatable("gui.krios_storage.cost.value", cost()), RAIL_X, 60,
                 0xFF000000 | COLOR_ENERGY, false);
 
-        drawButton(gui, INPUT, Component.translatable("gui.krios_storage.mode.input"), !menu.isOutput(), mouseX, mouseY);
-        drawButton(gui, OUTPUT, Component.translatable("gui.krios_storage.mode.output"), menu.isOutput(), mouseX, mouseY);
+        drawButton(gui, INPUT, Component.translatable("gui.krios_storage.mode.input"), menu.isInput(), mouseX, mouseY);
+        drawButton(gui, OUTPUT, Component.translatable("gui.krios_storage.mode.output"), !menu.isInput(), mouseX, mouseY);
         drawButton(gui, ENABLED, Component.translatable(menu.isEnabled() ? "gui.krios_storage.enabled.on"
                 : "gui.krios_storage.enabled.off"), false, mouseX, mouseY);
         // The lamp of the ON/OFF button: amber while the piece is on.
         gui.fill(ENABLED.x() + 4, ENABLED.y() + 5, ENABLED.x() + 8, ENABLED.y() + 9,
                 menu.isEnabled() ? 0xFF000000 | COLOR_ENERGY : 0xFF000000 | COLOR_TEXT_DIM);
 
-        Component served = Component.translatable(menu.isOutput() ? "gui.krios_storage.transceiver.pushes_to"
+        Component served = Component.translatable(menu.isInput() ? "gui.krios_storage.transceiver.pushes_to"
                 : "gui.krios_storage.transceiver.draws_from").withColor(COLOR_LABEL & 0xFFFFFF)
                 .append(servedName().copy().withColor(COLOR_TEXT));
         gui.drawString(font, served, WORK_X, 42, 0xFFFFFFFF, false);
-        drawFilterTitle(gui, menu.isOutput());
+        drawFilterTitle(gui, menu.isInput());
     }
 
     private Component rate() {
@@ -81,8 +81,8 @@ public class TransceiverScreen extends PieceScreen<TransceiverMenu> {
     @Override
     public List<Control> controls() {
         List<Control> controls = super.controls();
-        controls.add(control(INPUT, !menu.isOutput()));
-        controls.add(control(OUTPUT, menu.isOutput()));
+        controls.add(control(OUTPUT, !menu.isInput()));
+        controls.add(control(INPUT, menu.isInput()));
         controls.add(control(ENABLED, menu.isEnabled()));
         return controls;
     }
@@ -90,7 +90,7 @@ public class TransceiverScreen extends PieceScreen<TransceiverMenu> {
     @Override
     public Map<String, Object> readout() {
         Map<String, Object> out = super.readout();
-        out.put("mode", menu.isOutput() ? "output" : "input");
+        out.put("mode", menu.isInput() ? "input" : "output");
         out.put("enabled", menu.isEnabled());
         out.put("rate", menu.itemsPerSecond());
         out.put("cost", cost());

@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The storage of a network (ADR-051): the inventories its Storage Indexers
- * gave it, where every item an input draws goes and where every output
+ * gave it, where every item an output draws goes and where every input
  * draws from. The list of Indexers is kept as long as the network's
  * snapshot lives (a piece set or taken off renews it); the inventories
  * themselves are read at each move, never kept, since a chest changes
