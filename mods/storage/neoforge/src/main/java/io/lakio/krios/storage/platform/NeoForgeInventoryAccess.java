@@ -36,14 +36,17 @@ public class NeoForgeInventoryAccess implements IInventoryAccess {
      * block that is a vanilla container and registers nothing (Krios:
      * Industry's machines) shows none, where a hopper reaches it and
      * Fabric's item API wraps it. Read here as a hopper would, side rules
-     * included.
+     * included: a face closed to items shows no inventory.
      */
     @Nullable
     private static IItemHandler containerHandler(@Nullable Container container, Direction side) {
+        if (container == null || VanillaContainers.closed(container, side)) {
+            return null;
+        }
         if (container instanceof WorldlyContainer sided) {
             return new SidedInvWrapper(sided, side);
         }
-        return container == null ? null : new InvWrapper(container);
+        return new InvWrapper(container);
     }
 
     /** A view of one handler, built per query. */

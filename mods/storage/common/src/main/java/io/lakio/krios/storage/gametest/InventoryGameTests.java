@@ -38,7 +38,8 @@ public class InventoryGameTests {
                 test("a_double_chest_is_one_inventory_from_either_half",
                         InventoryGameTests::aDoubleChestIsOneInventoryFromEitherHalf),
                 test("the_container_of_a_block_is_the_one_a_hopper_finds",
-                        InventoryGameTests::theContainerOfABlockIsTheOneAHopperFinds));
+                        InventoryGameTests::theContainerOfABlockIsTheOneAHopperFinds),
+                test("a_face_that_shows_no_slot_is_closed", InventoryGameTests::aFaceThatShowsNoSlotIsClosed));
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
@@ -92,6 +93,23 @@ public class InventoryGameTests {
         helper.assertTrue(inventory(helper, BLOCK, Direction.NORTH).insert(coal, 8, false) == 8, "coal did not go in from a side");
         helper.assertTrue(inventory(helper, BLOCK, Direction.UP).insert(ore, 8, false) == 8, "raw iron did not go in from above");
         helper.assertTrue(inventory(helper, BLOCK, Direction.DOWN).insert(ore, 8, false) == 0, "an item went in from below");
+        helper.succeed();
+    }
+
+    /**
+     * The rule for a machine's face closed to items, on a vanilla container
+     * that has such sides. A composter itself is no closed face: with
+     * nothing to give yet, it is an inventory all the same.
+     */
+    private static void aFaceThatShowsNoSlotIsClosed(GameTestHelper helper) {
+        helper.setBlock(BLOCK, Blocks.COMPOSTER);
+        Container composter = VanillaContainers.at(helper.getLevel(), helper.absolutePos(BLOCK));
+        helper.assertTrue(!VanillaContainers.closed(composter, Direction.UP), "a composter is closed from above");
+        helper.assertTrue(VanillaContainers.closed(composter, Direction.NORTH), "a composter is open from a side");
+        inventory(helper, BLOCK, Direction.DOWN);
+        helper.setBlock(BLOCK, Blocks.CHEST);
+        helper.assertTrue(!VanillaContainers.closed(VanillaContainers.at(helper.getLevel(), helper.absolutePos(BLOCK)),
+                Direction.NORTH), "a chest is closed from a side");
         helper.succeed();
     }
 
