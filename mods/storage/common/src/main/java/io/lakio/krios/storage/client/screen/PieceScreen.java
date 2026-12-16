@@ -1,5 +1,6 @@
 package io.lakio.krios.storage.client.screen;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -30,6 +31,7 @@ public abstract class PieceScreen<T extends PieceMenu> extends KriosTerminalScre
     protected static final int WORK_X = 47;
     /** The right end of the work area: the last filter line's. */
     protected static final int WORK_RIGHT = 208;
+    private static final int FILTER_TITLE_Y = 52;
     private static final int VOICE_Y = 86;
     private static final int VOICE_WIDTH = 162;
     private static final int COLOR_VOICE_WAITING = 0xFFFFB03A;
@@ -102,9 +104,58 @@ public abstract class PieceScreen<T extends PieceMenu> extends KriosTerminalScre
         Component title = Component.translatable("gui.krios_storage.filter").withColor(COLOR_ACCENT)
                 .append(Component.translatable(required ? "gui.krios_storage.filter.required"
                         : "gui.krios_storage.filter.optional").withColor(COLOR_LABEL & 0xFFFFFF));
-        gui.drawString(font, title, WORK_X, 52, 0xFFFFFFFF, false);
-        Component legend = Component.translatable("gui.krios_storage.filter.identical");
-        gui.drawString(font, legend, WORK_RIGHT - font.width(legend), 52, 0xFF000000 | COLOR_ACCENT, false);
+        gui.drawString(font, title, WORK_X, FILTER_TITLE_Y, 0xFFFFFFFF, false);
+        Component legend = legend();
+        gui.drawString(font, legend, WORK_RIGHT - font.width(legend), FILTER_TITLE_Y, 0xFF000000 | COLOR_ACCENT, false);
+    }
+
+    private static Component legend() {
+        return Component.translatable("gui.krios_storage.filter.identical");
+    }
+
+    // --- The hint of a filter line: what it takes, and the clicks that change it ---
+
+    private boolean onLegend(double mouseX, double mouseY) {
+        double x = mouseX - leftPos;
+        double y = mouseY - topPos;
+        return x >= WORK_RIGHT - font.width(legend()) && x < WORK_RIGHT && y >= FILTER_TITLE_Y && y < FILTER_TITLE_Y + 9;
+    }
+
+    private static Component hint(String key, int color) {
+        return Component.translatable("gui.krios_storage.filter.hint." + key).withColor(color & 0xFFFFFF);
+    }
+
+    /** What the line under the cursor says of itself; nothing when the cursor is on no line. */
+    private List<Component> lineHint() {
+        if (hoveredSlot == null || hoveredSlot.index >= StorageBalance.FILTER_LINES) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>();
+        boolean identical = menu.identical(hoveredSlot.index);
+        if (hoveredSlot.hasItem()) {
+            lines.add(hint(identical ? "takes_identical" : "takes_kind", COLOR_ACCENT));
+        } else {
+            lines.add(hint("set", COLOR_LABEL));
+        }
+        lines.add(hint(identical ? "to_kind" : "to_identical", COLOR_LABEL));
+        return lines;
+    }
+
+    /** A line's hint goes under the tooltip of its model. */
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
+        lines.addAll(lineHint());
+        return lines;
+    }
+
+    /** The hint alone where the game shows no tooltip: an empty line, a stack in hand, the mark's legend. */
+    private void renderHintAlone(GuiGraphics gui, int mouseX, int mouseY) {
+        boolean itemTooltip = menu.getCarried().isEmpty() && hoveredSlot != null && hoveredSlot.hasItem();
+        List<Component> hint = onLegend(mouseX, mouseY) ? List.of(hint("legend", COLOR_LABEL)) : lineHint();
+        if (!itemTooltip && !hint.isEmpty()) {
+            gui.renderComponentTooltip(font, hint, mouseX, mouseY);
+        }
     }
 
     protected void drawButton(GuiGraphics gui, Button button, Component label, boolean selected, int mouseX, int mouseY) {
@@ -136,6 +187,7 @@ public abstract class PieceScreen<T extends PieceMenu> extends KriosTerminalScre
         }
         gui.pose().popPose();
         renderTooltip(gui, mouseX, mouseY);
+        renderHintAlone(gui, mouseX, mouseY);
         renderTerminalOverlays(gui, mouseX, mouseY);
     }
 
@@ -189,6 +241,11 @@ public abstract class PieceScreen<T extends PieceMenu> extends KriosTerminalScre
             }
         }
         out.put("filter", filter.toString());
+        StringJoiner hint = new StringJoiner(",");
+        for (Component line : lineHint()) {
+            hint.add(phraseKey(line).replace("gui.krios_storage.filter.hint.", ""));
+        }
+        out.put("filterHint", hint.toString());
         return out;
     }
 }

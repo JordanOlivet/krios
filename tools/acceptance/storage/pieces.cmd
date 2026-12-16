@@ -71,6 +71,10 @@ click
 wait ticks 3
 screen
 #expect carried minecraft:cobblestone x16
+# The empty line under the cursor says both clicks, with a stack in hand too.
+cursor point filter.0
+wait until krios.filterHint set,to_identical
+screenshot 03b-filter-hint-empty-line
 krios press filter.0
 wait until krios.filter cobblestone
 state
@@ -84,11 +88,17 @@ cursor off
 screenshot 04-transceiver-input-filter
 
 # The right button switches the line to "identical": a cyan border and the "=" mark. Again, and it is back.
+# The line's tooltip says what it takes and the click that changes it.
 cursor point filter.0
+wait until krios.filterHint takes_kind,to_identical
+screenshot 04a-filter-hint-kind
 click right
 wait until krios.filter cobblestone=
+wait until krios.filterHint takes_identical,to_kind
 state
 #expect state krios.filter cobblestone=
+#expect state krios.filterHint takes_identical,to_kind
+screenshot 04c-filter-hint-identical
 # Off the line before the capture: its tooltip would cover the mark's legend.
 cursor 5 5
 wait ticks 2
