@@ -32,6 +32,7 @@ public class IndustryGameTests {
         List<TestFunction> tests = new java.util.ArrayList<>(machineTests());
         tests.addAll(MiningRigGameTests.tests());
         tests.addAll(MaterialGameTests.tests());
+        tests.addAll(FaceGameTests.tests());
         return tests;
     }
 

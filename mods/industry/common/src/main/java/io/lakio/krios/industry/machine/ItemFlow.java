@@ -166,6 +166,11 @@ public final class ItemFlow {
             if (!config.isManual(dir) || !config.allows(dir, Flow.ITEM, false)) {
                 continue;
             }
+            // The bottom is where products leave: open both ways (one click on Manual), it
+            // gives, and the chest below keeps what it got instead of being processed again.
+            if (dir == Direction.DOWN && config.allows(dir, Flow.ITEM, true)) {
+                continue;
+            }
             BlockPos sourcePos = pos.relative(dir);
             if (!level.isLoaded(sourcePos)
                     || level.getBlockEntity(sourcePos) instanceof NetworkNode) {
