@@ -6,7 +6,8 @@ itself, the screens and the packets are the client scenarios' (storage/*.cmd).
 Layout: the KOIOS shell is the 3x3x3 at 4..6 (y 200), a run of conduits leaves its east side at y 201,
 each served block stands on its conduit. From west to east: the chest an output empties, the chest the
 Storage Indexer gives to the network, the chest an input fills with iron, then a Fractal Grinder that is
-fed from the storage by one Quantum Transceiver and emptied into it by another.
+fed from the storage by one Quantum Transceiver and emptied into it by another, and a Plasma Forge whose
+faces are set by hand against a furnace's: fed from below, emptied by its east side.
 
 phase_storage_build and phase_storage_verify will be called by the upgrade targets of later releases,
 through this file as it was at a release's tag: keep their signatures, and what they use of their
@@ -31,7 +32,14 @@ STORE, INDEXER = "10 202 5", "10 201 5"
 TARGET, INPUT = "12 202 5", "12 201 5"
 GRINDER, GRINDER_OUT, GRINDER_IN = "15 202 5", "15 201 5", "16 202 5"
 CONSOLE = "17 201 5"
+FORGE, FORGE_IN, FORGE_OUT = "19 202 5", "19 201 5", "20 202 5"
+# The saved faces of a machine, down to east (FaceConfig): set by hand, to nothing, to Input, to Output.
+BY_HAND = 256 + 512
+FACE_CLOSED, FACE_INPUT, FACE_OUTPUT = BY_HAND, BY_HAND + 1 + 4, BY_HAND + 8
 COBBLESTONE, GRAVEL, IRON = "minecraft:cobblestone", "minecraft:gravel", "minecraft:iron_ingot"
+SAND, GLASS = "minecraft:sand", "minecraft:glass"
+# TransceiverStatus.NO_INVENTORY, as the piece saves it.
+STATUS_NO_INVENTORY = "Status: 5b"
 
 
 def piece(r: Rcon, pos: str, face: str, kind: str, data: str = "") -> bool:
@@ -57,10 +65,10 @@ def phase_storage_build(c: Checks, server: Server, r: Rcon) -> int:
     """Builds the base and moves items through it; returns the iron the input chest holds."""
     r.cmd("forceload add 0 0 31 31")
     c.check("the force-loaded chunks are ticking", wait_loaded(r, ("0 0 0", "31 0 0", "0 0 31", "31 0 31")))
-    r.cmd("fill 3 199 2 20 206 8 minecraft:air")
+    r.cmd("fill 3 199 2 22 206 8 minecraft:air")
     r.cmd("fill 4 200 4 6 202 6 krios_core:neural_casing")
     r.cmd(f"setblock {CORE} krios_core:koios_core")
-    r.cmd("fill 7 201 5 17 201 5 krios_core:neural_conduit")
+    r.cmd("fill 7 201 5 20 201 5 krios_core:neural_conduit")
     c.check("core is FORMED", "passed" in r.cmd(f"execute if block {CORE} krios_core:koios_core[formed=true]"))
     for pos in (SOURCE, STORE, TARGET):
         r.cmd(f"setblock {pos} minecraft:chest")
@@ -94,9 +102,37 @@ def phase_storage_build(c: Checks, server: Server, r: Rcon) -> int:
     c.check("the storage fed the grinder", item_count(store, COBBLESTONE) < 64, store)
     c.check("the grinder poured its gravel into the storage", item_count(store, GRAVEL) > 0, f"{store} / {grinder}")
 
+    forge_faces_by_hand(c, server, r)
+
     c.check("the network is valid with one controller", "valid true" in (energy := stored_energy(r))
             and "controllers 1" in energy, energy[-160:])
     return held(r, TARGET, IRON)
+
+
+def faces(down: int, east: int) -> str:
+    return f"Faces:[I;{down},0,0,0,0,{east}]"
+
+
+def forge_faces_by_hand(c: Checks, server: Server, r: Rcon) -> None:
+    """The user's setup of 2026-12-17. The forge comes with its energy: the grinder takes the generator's."""
+    r.cmd(f"setblock {FORGE} krios_industry:plasma_forge{{Energy:8000,{faces(FACE_INPUT, FACE_OUTPUT)}}}")
+    c.check("the forge's two pieces are set",
+            piece(r, FORGE_IN, "up", "quantum_transceiver", input_of(SAND))
+            and piece(r, FORGE_OUT, "west", "quantum_transceiver", "Input:0b,Enabled:1b"))
+    r.cmd(f"item replace block {SOURCE} container.0 with {SAND} 4")
+    c.check("sprint 1600 ticks completes", sprint(server, r, 1600))
+    store, forge = block_data(r, STORE, "Items"), block_data(r, FORGE, "Items")
+    c.check("a forge is fed from below and emptied by a side, its faces set by hand",
+            item_count(store, GLASS) == 4 and item_count(store, SAND) == 0, f"{store} / {forge}")
+
+    r.cmd(f"data merge block {FORGE} {{{faces(FACE_CLOSED, FACE_OUTPUT)}}}")
+    r.cmd(f"item replace block {SOURCE} container.0 with {SAND} 4")
+    c.check("sprint 800 ticks completes", sprint(server, r, 800))
+    store, forge = block_data(r, STORE, "Items"), block_data(r, FORGE, "Items")
+    c.check("a face closed by hand lets nothing in",
+            item_count(store, SAND) == 4 and item_count(store, GLASS) == 4, f"{store} / {forge}")
+    said = block_data(r, FORGE_IN, "pieces.up.data")
+    c.check("the piece on the closed face says so", STATUS_NO_INVENTORY in said, said)
 
 
 def phase_storage_verify(c: Checks, server: Server, r: Rcon, iron_saved: int) -> None:
