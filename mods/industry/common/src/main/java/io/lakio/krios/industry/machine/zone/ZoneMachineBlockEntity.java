@@ -10,6 +10,7 @@ import io.lakio.krios.core.koios.KoiosBalance;
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.core.network.ConfigurableFaces;
 import io.lakio.krios.core.energy.EnergyStats;
+import io.lakio.krios.industry.machine.FaceSlots;
 import io.lakio.krios.industry.machine.ItemFlow;
 import io.lakio.krios.industry.machine.MachineTiers;
 import io.lakio.krios.industry.machine.TieredMachine;
@@ -107,8 +108,6 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
     /** Elapsed ticks credited per wake are capped (long gaps, reloads). */
     private static final int MAX_ELAPSED_TICKS = 200;
 
-    private static final int[] NO_SLOTS = {};
-
     /** Outcome of one unit of work. */
     protected enum CellResult { SKIP, ACTED, BLOCKED, STARVED }
 
@@ -164,8 +163,7 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
     protected final EnergyBuffer energy;
     protected final NonNullList<ItemStack> items;
     private final FaceConfig faceConfig = new FaceConfig();
-    private final int[] inputSlotIds;
-    private final int[] bufferSlotIds;
+    private final FaceSlots faceSlots;
 
     /** Configured zone edge; 0 = the maximum (follows upgrades). */
     private int zoneSetting;
@@ -261,14 +259,15 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
         this.inputSlots = inputSlots;
         this.bufferSlots = bufferSlots;
         items = NonNullList.withSize(inventorySize(inputSlots, bufferSlots), ItemStack.EMPTY);
-        inputSlotIds = new int[inputSlots];
+        int[] inputSlotIds = new int[inputSlots];
         for (int i = 0; i < inputSlots; i++) {
             inputSlotIds[i] = i;
         }
-        bufferSlotIds = new int[bufferSlots];
+        int[] bufferSlotIds = new int[bufferSlots];
         for (int i = 0; i < bufferSlots; i++) {
             bufferSlotIds[i] = inputSlots + i;
         }
+        faceSlots = new FaceSlots(faceConfig, inputSlotIds, bufferSlotIds);
     }
 
     /** Container size for a machine's layout (menus share it). */
@@ -1067,26 +1066,19 @@ public abstract class ZoneMachineBlockEntity extends BlockEntity
     // --- WorldlyContainer (hoppers: inputs top/sides, products bottom;
     // a MANUAL face config is a complete contract) ---
 
-    private boolean allowsItem(Direction face, boolean out) {
-        return !faceConfig.isManual(face) || faceConfig.allows(face, Flow.ITEM, out);
-    }
-
     @Override
     public int[] getSlotsForFace(Direction side) {
-        if (side == Direction.DOWN) {
-            return allowsItem(side, true) ? bufferSlotIds : NO_SLOTS;
-        }
-        return allowsItem(side, false) ? inputSlotIds : NO_SLOTS;
+        return faceSlots.through(side);
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return isInputSlot(slot) && (side == null || allowsItem(side, false)) && acceptsInput(stack);
+        return isInputSlot(slot) && (side == null || faceSlots.allows(side, false)) && acceptsInput(stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return isBufferSlot(slot) && allowsItem(side, true);
+        return isBufferSlot(slot) && faceSlots.allows(side, true);
     }
 
     @Override

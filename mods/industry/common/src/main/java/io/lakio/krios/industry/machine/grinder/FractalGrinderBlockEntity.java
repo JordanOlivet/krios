@@ -5,6 +5,7 @@ import io.lakio.krios.core.energy.EnergyBuffer;
 import io.lakio.krios.core.koios.KoiosBalance;
 import io.lakio.krios.core.koios.KoiosCoreBlockEntity;
 import io.lakio.krios.industry.machine.ContactEnergySource;
+import io.lakio.krios.industry.machine.FaceSlots;
 import io.lakio.krios.industry.machine.ItemFlow;
 import io.lakio.krios.industry.machine.MachineTiers;
 import io.lakio.krios.industry.machine.TieredMachine;
@@ -73,14 +74,12 @@ public class FractalGrinderBlockEntity extends BlockEntity
     public static final int CAPACITY = 8_000;
     public static final int PULL_PER_TICK = 400;
 
-    private static final int[] SLOTS_TOP_SIDES = {0, 1};
-    private static final int[] SLOTS_DOWN = {OUTPUT_FIRST, OUTPUT_FIRST + 1};
-    private static final int[] NO_SLOTS = {};
-
     private final int machineTier;
     private final EnergyBuffer energy;
     private final NonNullList<ItemStack> items = NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
     private final FaceConfig faceConfig = new FaceConfig();
+    private final FaceSlots faceSlots = new FaceSlots(faceConfig,
+            new int[] {INPUT_FIRST, INPUT_FIRST + 1}, new int[] {OUTPUT_FIRST, OUTPUT_FIRST + 1});
     private final RecipeManager.CachedCheck<SingleRecipeInput, GrindingRecipe> quickCheck =
             RecipeManager.createCheck(ModRecipeTypes.GRINDING.get());
     // Per-column runtime state (parallel processing, design 2026-09-30):
@@ -597,16 +596,9 @@ public class FractalGrinderBlockEntity extends BlockEntity
     // third-party item access; virgin and auto-configured faces keep the
     // vanilla behavior. ---
 
-    private boolean allowsItem(Direction face, boolean out) {
-        return !faceConfig.isManual(face) || faceConfig.allows(face, Flow.ITEM, out);
-    }
-
     @Override
     public int[] getSlotsForFace(Direction side) {
-        if (side == Direction.DOWN) {
-            return allowsItem(side, true) ? SLOTS_DOWN : NO_SLOTS;
-        }
-        return allowsItem(side, false) ? SLOTS_TOP_SIDES : NO_SLOTS;
+        return faceSlots.through(side);
     }
 
     /** Physical columns this machine's tier provides (fillable slots). */
@@ -620,7 +612,7 @@ public class FractalGrinderBlockEntity extends BlockEntity
         // machine can actually process — players stay free in the GUI — and
         // only into the column the distribution mode elects.
         return slot >= INPUT_FIRST && slot < INPUT_FIRST + PROCESS_SLOTS
-                && allowsItem(side, false) && isProcessable(stack)
+                && faceSlots.allows(side, false) && isProcessable(stack)
                 && slot == io.lakio.krios.industry.machine.InputDistribution.chooseColumn(
                         this, INPUT_FIRST, activePhysicalColumns(), stack, inputBalance);
     }
@@ -632,7 +624,7 @@ public class FractalGrinderBlockEntity extends BlockEntity
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return slot >= OUTPUT_FIRST && slot < OUTPUT_FIRST + PROCESS_SLOTS && allowsItem(side, true);
+        return slot >= OUTPUT_FIRST && slot < OUTPUT_FIRST + PROCESS_SLOTS && faceSlots.allows(side, true);
     }
 
     @Override
