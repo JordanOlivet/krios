@@ -25,7 +25,7 @@ public enum TransceiverStatus {
     /** No Storage Indexer on the network accepts the item. */
     NO_STORAGE,
     STORAGE_FULL,
-    /** The block an input pushes to takes no more. */
+    /** The block an input pushes to takes none of it: it is full, or takes other items on that side. */
     TARGET_FULL;
 
     public static final TransceiverStatus[] VALUES = values();

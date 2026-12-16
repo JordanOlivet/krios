@@ -14,7 +14,7 @@ public final class ItemInventories {
 
     /**
      * The inventory of the block at {@code pos} seen from {@code side}, or
-     * null when it shows none there. A block in a chunk that is not loaded
+     * null when it shows none there, or a face closed to items. A block in a chunk that is not loaded
      * shows none: reading it would load the chunk, at every visit of a
      * piece on the border, and the design keeps such a storage out of the
      * network.

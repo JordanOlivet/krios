@@ -299,8 +299,8 @@ public class TransportGameTests {
 
     /**
      * A piece reaches a block as a hopper would from its side: under a
-     * furnace an input finds no slot that takes raw iron, and says the
-     * block takes no more. The vanilla form of a face closed by hand.
+     * furnace an input finds no slot that takes raw iron, and says that
+     * this side does not take it.
      */
     private static void aSideThatTakesNoItemIsRespected(GameTestHelper helper) {
         buildNetwork(helper);

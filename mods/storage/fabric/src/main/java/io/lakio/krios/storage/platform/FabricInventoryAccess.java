@@ -23,7 +23,9 @@ public class FabricInventoryAccess implements IInventoryAccess {
     @Override
     public ItemInventory find(Level level, BlockPos pos, Direction side) {
         Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, side);
-        return storage == null ? null : new StorageInventory(storage);
+        // No slot on that side: a machine's face closed to items shows an inventory of none.
+        boolean closed = storage instanceof SlottedStorage<ItemVariant> slotted && slotted.getSlotCount() == 0;
+        return storage == null || closed ? null : new StorageInventory(storage);
     }
 
     /** A view of one storage, built per query. A simulated move is a transaction left to abort. */

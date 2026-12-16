@@ -1,7 +1,9 @@
 package io.lakio.krios.storage.inventory;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
@@ -28,5 +30,10 @@ public final class VanillaContainers {
             return ChestBlock.getContainer(chest, state, level, pos, true);
         }
         return block instanceof Container container ? container : null;
+    }
+
+    /** True when the container shows no slot on that side: a machine's face closed to items by hand. */
+    public static boolean closed(Container container, Direction side) {
+        return container instanceof WorldlyContainer sided && sided.getSlotsForFace(side).length == 0;
     }
 }
