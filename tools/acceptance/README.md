@@ -56,7 +56,7 @@ A full target starts from a fresh world, twice:
 
 A core target runs one phase: both ores generate, the multiblock forms, the commands answer, a mined core drops.
 
-A storage target (`storage_scenario.py`) runs the two phases on a base of its own: a Quantum Transceiver empties a chest into the network's storage, another pushes the iron its filter names into a third chest, a Fractal Grinder is fed from the storage and emptied into it, no item is lost; after the restart the pieces, their mode and their filter are there and the transport resumes. The pieces are set by command, in their saved form: the gesture, the screens and the packets are the client scenarios'.
+A storage target (`storage_scenario.py`) runs the two phases on a base of its own: a Quantum Transceiver empties a chest into the network's storage, another pushes the iron its filter names into a third chest, a Fractal Grinder is fed from the storage and emptied into it, a Plasma Forge too through faces set by hand against a furnace's (then one of them closed), no item is lost; after the restart the pieces, their mode and their filter are there and the transport resumes. The pieces are set by command, in their saved form: the gesture, the screens and the packets are the client scenarios'.
 
 Every boot also checks the log: the server loaded exactly the recipes and advancements the mods ship (the files are counted in the repository and added to vanilla's 1290 and 1399), and logged no error or exception.
 
@@ -77,7 +77,7 @@ The phase functions are the contract: `phase_build(c, server, r) -> int` and `ph
 
 - Anything a client shows: screens, the Codex, JEI and EMI categories, textures. The viewers are installed, but a server does not load their plugins.
 - The machines the scenario only places: Cyclic Forester, Quantum Lure, Breeding Pod, Bio Synthesizer, the Photon Array's output, tier 2 beyond one grinder. Placing them proves they register, join the network and tick without an error, nothing more.
-- Modules, the Calibrator, the breakthrough ritual, face configuration.
+- Modules, the Calibrator, the breakthrough ritual, face configuration (but for items, on the storage targets).
 - Worldgen in the full targets (the core targets cover it).
 
 ## What it touches
