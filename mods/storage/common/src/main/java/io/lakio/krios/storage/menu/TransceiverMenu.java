@@ -20,7 +20,7 @@ public class TransceiverMenu extends PieceMenu {
     public static final int BUTTON_OUTPUT = 1;
     public static final int BUTTON_ENABLED = 2;
 
-    private static final int OUTPUT = 0;
+    private static final int INPUT = 0;
     private static final int ENABLED = 1;
     private static final int STATUS = 2;
     private static final int RATE = 3;
@@ -47,7 +47,7 @@ public class TransceiverMenu extends PieceMenu {
     @Override
     protected int ownValue(int index) {
         return switch (index) {
-            case OUTPUT -> transceiver.output() ? 1 : 0;
+            case INPUT -> transceiver.input() ? 1 : 0;
             case ENABLED -> transceiver.enabled() ? 1 : 0;
             case STATUS -> transceiver.status().ordinal();
             case RATE -> rate();
@@ -74,8 +74,8 @@ public class TransceiverMenu extends PieceMenu {
             return false;
         }
         switch (id) {
-            case BUTTON_INPUT -> transceiver.setOutput(false, context);
-            case BUTTON_OUTPUT -> transceiver.setOutput(true, context);
+            case BUTTON_INPUT -> transceiver.setInput(true, context);
+            case BUTTON_OUTPUT -> transceiver.setInput(false, context);
             case BUTTON_ENABLED -> transceiver.setEnabled(!transceiver.enabled(), context);
             default -> {
                 return false;
@@ -86,8 +86,8 @@ public class TransceiverMenu extends PieceMenu {
 
     // --- What the screen reads ---
 
-    public boolean isOutput() {
-        return own(OUTPUT) != 0;
+    public boolean isInput() {
+        return own(INPUT) != 0;
     }
 
     public boolean isEnabled() {

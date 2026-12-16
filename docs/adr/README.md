@@ -59,7 +59,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [048](048-rehearsal-by-released-version.md) | Rehearsal by released version, not from a checkout | 2026-12-03 | active |
 | [049](049-the-ores-of-the-coming-mods-are-generated-early.md) | The ores of the coming mods are generated early, each with a use from its first release | 2026-12-04 | active |
 | [050](050-one-conduit-for-every-use.md) | One conduit for every use, with pieces mounted on it | 2026-12-05 | active |
-| [051](051-storage-follows-ae2s-model.md) | Storage & Logistics follows AE2's model: everything passes through the network's storage | 2026-12-05 | active |
+| [051](051-storage-follows-ae2s-model.md) | Storage & Logistics follows AE2's model: everything passes through the network's storage | 2026-12-05 | active, amended by 060 |
 | [052](052-logistics-hangs-on-koios.md) | Logistics hangs on KOIOS: a formed core required, from tier 1, the core's tier sets the rate | 2026-12-05 | active |
 | [053](053-logistics-costs-energy.md) | Logistics costs energy; the core has a miniature generator and Core lets the energy of other mods in | 2026-12-05 | active |
 | [054](054-the-names-of-storage-and-logistics-first-pieces.md) | The names of Storage & Logistics' first pieces | 2026-12-06 | active |
@@ -68,6 +68,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [057](057-how-transport-is-built.md) | How transport is built: the network's storage, the two pieces, their screens | 2026-12-12 | active |
 | [058](058-storages-packets-the-storage-console-only.md) | Storage's packets: the Storage Console's, and no other | 2026-12-13 | active |
 | [059](059-the-cores-generator-keeps-a-share-for-the-pieces.md) | The core's generator keeps a share for the pieces on the conduit (amends 056) | 2026-12-15 | active |
+| [060](060-a-transceivers-mode-is-said-from-the-block-it-serves.md) | A Quantum Transceiver's mode is said from the block it serves: an input feeds it, an output empties it (amends 051) | 2026-12-17 | active |
 
 ## Resolved outside ADRs
 

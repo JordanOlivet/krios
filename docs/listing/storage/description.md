@@ -16,7 +16,7 @@ NeoForge and Fabric · single player and servers · requires **Krios: Core**
 | Piece | What it does |
 |---|---|
 | **Storage Indexer** | Gives the inventory it faces to the network, as storage. The items stay in their chest: take the piece off, and nothing has moved. A filter keeps a chest for some items, a priority says which storage fills first |
-| **Quantum Transceiver** | As an input, empties the block it faces into the storage: everything, or only what its filter names. As an output, takes from the storage what its filter names and pushes it into the block. An output with no filter does nothing |
+| **Quantum Transceiver** | As an input, feeds the block it faces from the storage with what its filter names; with no filter it does nothing. As an output, empties the block into the storage: everything, or only what its filter names |
 | **Storage Console** | Shows the whole storage on one screen: a search, a sort by count or by name, and the counts. Click to take a stack, half a stack, or a stack straight into your inventory; put items back the same way |
 
 Each filter line names every item of a kind, or only what is identical to its model (a right click switches it).

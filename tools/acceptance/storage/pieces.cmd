@@ -41,7 +41,7 @@ use 8 201 5 up
 wait ticks 10
 screenshot 01-pieces-on-the-conduit
 
-# The Transceiver's screen: an input by default, which draws from the chest.
+# The Transceiver's screen: an output by default, which draws from the chest.
 hotbar 9
 use 8 201 5 up
 wait screen
@@ -49,21 +49,21 @@ wait ticks 8
 wait until krios.title Quantum Transceiver
 state
 #expect state krios.title Quantum Transceiver
-#expect state krios.mode input
+#expect state krios.mode output
 #expect state krios.enabled true
 #expect state krios.served Chest
 #expect state krios.rate 8
 #expect state krios.cost 1
-screenshot 02-transceiver-input
+screenshot 02-transceiver-output
 
-# An output with no filter says so.
-krios press mode.output
-wait until krios.mode output
+# An input with no filter says so.
+krios press mode.input
+wait until krios.mode input
 wait until krios.voice gui.krios_storage.transceiver.status.filter_empty
 state
-#expect state krios.mode output
+#expect state krios.mode input
 #expect state krios.working false
-screenshot 03-transceiver-output-no-filter
+screenshot 03-transceiver-input-no-filter
 
 # A filter line takes a copy of the stack in hand, and the hand keeps its stack.
 cursor slot 38
@@ -81,7 +81,7 @@ cursor slot 38
 click
 wait ticks 3
 cursor off
-screenshot 04-transceiver-output-filter
+screenshot 04-transceiver-input-filter
 
 # The right button switches the line to "identical": a cyan border and the "=" mark. Again, and it is back.
 cursor point filter.0
@@ -98,7 +98,7 @@ click right
 wait until krios.filter cobblestone
 cursor off
 
-# OFF, then back to an input switched on.
+# OFF, then back to an output switched on.
 krios press enabled
 wait until krios.enabled false
 wait until krios.voice gui.krios_storage.transceiver.status.off
@@ -107,12 +107,12 @@ krios press enabled
 wait until krios.enabled true
 krios press filter.0
 wait ticks 10
-krios press mode.input
-wait until krios.mode input
+krios press mode.output
+wait until krios.mode output
 close
 wait ticks 5
 
-# The Indexer's screen: the chest it gives fills with what the input drew.
+# The Indexer's screen: the chest it gives fills with what the output drew.
 tp 11.5 201 3.2 0 20
 wait ticks 15
 use 11 201 5 up
