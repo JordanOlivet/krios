@@ -61,6 +61,7 @@ public class TransportGameTests {
         return List.of(
                 test("chest_to_chest_through_the_storage", TransportGameTests::chestToChestThroughTheStorage),
                 test("an_input_draws_what_its_filter_names", TransportGameTests::anInputDrawsWhatItsFilterNames),
+                test("a_new_transceiver_moves_nothing", TransportGameTests::aNewTransceiverMovesNothing),
                 test("an_input_with_no_filter_does_nothing", TransportGameTests::anInputWithNoFilterDoesNothing),
                 test("a_filter_sorts_between_storages", TransportGameTests::aFilterSortsBetweenStorages),
                 test("an_item_no_storage_accepts_stays_in_its_source", TransportGameTests::anItemNoStorageAcceptsStaysInItsSource),
@@ -140,6 +141,13 @@ public class TransportGameTests {
     }
 
     // --- A visit by hand ---
+
+    /** A Quantum Transceiver set to output, on no conduit: the test visits it. */
+    private static TransceiverPiece output(GameTestHelper helper) {
+        TransceiverPiece piece = new TransceiverPiece();
+        piece.setInput(false, new TestContext(helper.getLevel(), helper.absolutePos(FIRST), Direction.UP, 0));
+        return piece;
+    }
 
     /** A piece's place on a conduit, with the energy the test decides the network gives; it counts what it gave. */
     private static final class TestContext implements PieceContext {
@@ -250,6 +258,20 @@ public class TransportGameTests {
         });
     }
 
+    /** Set on a block, a new piece moves nothing until the player sets it: it must not empty a machine at once. */
+    private static void aNewTransceiverMovesNothing(GameTestHelper helper) {
+        buildNetwork(helper);
+        chest(helper, FIRST.above(), Items.COBBLESTONE, 8);
+        chest(helper, SECOND.below(), Items.AIR, 0);
+        indexer(helper, SECOND, Direction.DOWN);
+        TransceiverPiece piece = mount(helper, FIRST, Direction.UP, ModItems.QUANTUM_TRANSCEIVER.get(), TransceiverPiece.class);
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(held(helper, FIRST.above(), Items.COBBLESTONE) == 8, "a new piece emptied its chest");
+            helper.assertTrue(piece.status() == TransceiverStatus.FILTER_EMPTY, "a new piece says " + piece.status());
+            helper.succeed();
+        });
+    }
+
     /** With no filter an input draws nothing, and says so: a new machine is never filled from across the base. */
     private static void anInputWithNoFilterDoesNothing(GameTestHelper helper) {
         buildNetwork(helper);
@@ -322,7 +344,7 @@ public class TransportGameTests {
         chest(helper, SECOND.below(), Items.AIR, 0);
         indexer(helper, SECOND, Direction.DOWN);
         helper.runAfterDelay(2, () -> {
-            TransceiverPiece output = new TransceiverPiece();
+            TransceiverPiece output = output(helper);
             visit(helper, output, FIRST, Direction.UP, 0);
             helper.assertTrue(held(helper, SECOND.below(), Items.COBBLESTONE) == 0, "items moved with no energy");
             helper.assertTrue(output.status() == TransceiverStatus.NO_ENERGY, "the output says " + output.status());
@@ -340,7 +362,7 @@ public class TransportGameTests {
         indexer(helper, SECOND, Direction.DOWN);
         helper.runAfterDelay(2, () -> {
             int cadence = StorageBalance.TRANSCEIVER_CADENCE_TICKS;
-            TransceiverPiece output = new TransceiverPiece();
+            TransceiverPiece output = output(helper);
             int drawn = visit(helper, output, FIRST, Direction.UP, 1_000_000);
             int atTierOne = held(helper, SECOND.below(), Items.COBBLESTONE);
             helper.assertTrue(atTierOne == 8 * cadence / 20, "a visit at tier 1 moved " + atTierOne + " items");
@@ -400,7 +422,7 @@ public class TransportGameTests {
         indexer(helper, SECOND, Direction.DOWN);
         indexer(helper, THIRD, Direction.DOWN);
         helper.runAfterDelay(2, () -> {
-            visit(helper, new TransceiverPiece(), FIRST, Direction.UP, 1_000_000);
+            visit(helper, output(helper), FIRST, Direction.UP, 1_000_000);
             helper.assertTrue(held(helper, SECOND.below(), Items.IRON_INGOT) == full, "the double chest is not full");
             helper.assertTrue(furnace.getItem(2).getCount() == 18, "the furnace holds " + furnace.getItem(2).getCount() + " ingots, not 18");
             helper.assertItemEntityNotPresent(Items.IRON_INGOT, FIRST, 4.0);
@@ -414,7 +436,7 @@ public class TransportGameTests {
         chest(helper, FIRST.above(), Items.COBBLESTONE, 16);
         indexer(helper, FIRST, Direction.UP);
         helper.runAfterDelay(2, () -> {
-            TransceiverPiece output = new TransceiverPiece();
+            TransceiverPiece output = output(helper);
             int drawn = visit(helper, output, FIRST, Direction.UP, 1_000_000);
             helper.assertTrue(drawn == 0, "moving a chest onto itself drew " + drawn + " E");
             helper.assertTrue(output.status() == TransceiverStatus.NO_STORAGE, "the output says " + output.status());
@@ -464,7 +486,7 @@ public class TransportGameTests {
         indexer(helper, THIRD, Direction.DOWN);
         preferred.addPriority(5, conduit(helper, SECOND).context(Direction.DOWN));
         helper.runAfterDelay(2, () -> {
-            visit(helper, new TransceiverPiece(), FIRST, Direction.UP, 1_000_000);
+            visit(helper, output(helper), FIRST, Direction.UP, 1_000_000);
             helper.assertTrue(held(helper, SECOND.below(), Items.COBBLESTONE) == 4, "the cobblestone is not in the preferred chest");
             TransceiverPiece input = new TransceiverPiece();
             input.filter().setModel(0, new ItemStack(Items.COAL));
@@ -480,7 +502,7 @@ public class TransportGameTests {
     private static void aTransceiverComesBackFromItsSavedForm(GameTestHelper helper) {
         PieceContext context = new TestContext(helper.getLevel(), helper.absolutePos(FIRST), Direction.UP, 0);
         TransceiverPiece saved = new TransceiverPiece();
-        saved.setInput(true, context);
+        saved.setInput(false, context);
         saved.setEnabled(false, context);
         saved.filter().setModel(3, new ItemStack(Items.IRON_SHOVEL));
         saved.filter().toggleMode(3);
@@ -489,7 +511,7 @@ public class TransportGameTests {
         saved.save(tag, helper.getLevel().registryAccess());
         TransceiverPiece loaded = new TransceiverPiece();
         loaded.load(tag, helper.getLevel().registryAccess());
-        helper.assertTrue(loaded.input() && !loaded.enabled(), "the mode or ON/OFF was lost");
+        helper.assertTrue(!loaded.input() && !loaded.enabled(), "the mode or ON/OFF was lost");
         helper.assertTrue(loaded.filter().model(3).is(Items.IRON_SHOVEL) && loaded.filter().identical(3), "line 3 was lost");
         helper.assertTrue(loaded.filter().model(7).isEmpty() && loaded.filter().identical(7), "the mode of an empty line was lost");
         helper.assertTrue(loaded.filter().model(0).isEmpty() && !loaded.filter().identical(0), "an empty line came back set");
@@ -503,6 +525,7 @@ public class TransportGameTests {
         chest(helper, SECOND.below(), Items.AIR, 0);
         indexer(helper, SECOND, Direction.DOWN);
         TransceiverPiece output = mount(helper, FIRST, Direction.UP, ModItems.QUANTUM_TRANSCEIVER.get(), TransceiverPiece.class);
+        output.setInput(false, conduit(helper, FIRST).context(Direction.UP));
         output.setEnabled(false, conduit(helper, FIRST).context(Direction.UP));
         helper.runAfterDelay(120, () -> {
             helper.assertTrue(held(helper, SECOND.below(), Items.COBBLESTONE) == 0, "a piece switched off moved items");

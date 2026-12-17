@@ -41,29 +41,22 @@ use 8 201 5 up
 wait ticks 10
 screenshot 01-pieces-on-the-conduit
 
-# The Transceiver's screen: an output by default, which draws from the chest.
+# The Transceiver's screen: an input by default, which waits for a filter and says so.
 hotbar 9
 use 8 201 5 up
 wait screen
 wait ticks 8
 wait until krios.title Quantum Transceiver
+wait until krios.voice gui.krios_storage.transceiver.status.filter_empty
 state
 #expect state krios.title Quantum Transceiver
-#expect state krios.mode output
+#expect state krios.mode input
+#expect state krios.working false
 #expect state krios.enabled true
 #expect state krios.served Chest
 #expect state krios.rate 8
 #expect state krios.cost 1
-screenshot 02-transceiver-output
-
-# An input with no filter says so.
-krios press mode.input
-wait until krios.mode input
-wait until krios.voice gui.krios_storage.transceiver.status.filter_empty
-state
-#expect state krios.mode input
-#expect state krios.working false
-screenshot 03-transceiver-input-no-filter
+screenshot 02-transceiver-input-no-filter
 
 # A filter line takes a copy of the stack in hand, and the hand keeps its stack.
 cursor slot 38
@@ -108,7 +101,7 @@ click right
 wait until krios.filter cobblestone
 cursor off
 
-# OFF, then back to an output switched on.
+# OFF, then an output switched on, which draws from the chest.
 krios press enabled
 wait until krios.enabled false
 wait until krios.voice gui.krios_storage.transceiver.status.off
@@ -119,6 +112,7 @@ krios press filter.0
 wait ticks 10
 krios press mode.output
 wait until krios.mode output
+screenshot 05b-transceiver-output
 close
 wait ticks 5
 
