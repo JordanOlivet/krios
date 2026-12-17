@@ -323,3 +323,28 @@ Not verified: the user's play test; a face of a Krios machine closed by hand, wi
 The share of the pieces (2026-12-15, the user: "1. oui", ADR-059). Machines leave the last 400 E of the core's reserve to the pieces on the conduit. The game test was seen failing on the code before the change ("the machine took 480 E of 480, not all but 400"), then again on a planted bug with a case the review asked for. The review, by an agent without the session, found no blocking defect; its remarks are in the ADR and the test. The storage scenario runs without a reactor again.
 
 Verified on the new core, with Industry's published jar: the ten server targets, 0 failed check, the storage ones three times on each loader; Storage's two client scenarios on a dedicated server and Industry's `screens` scenario, on each loader, 0 failed; game tests of the three mods on both loaders (Core 25 and 26, Industry 66 and 67, Storage 64 and 65, NeoForge and Fabric). Industry's other client scenarios ran before this change.
+
+## The user's play test, first pass (2026-12-17)
+
+On a dev client with the three mods (NeoForge). The sections above use the words input and output as ADR-051 set them, from the network; from here on they are the block's (ADR-060).
+
+What the user built: three chests given by Storage Indexers, each with its filter (cobblestone, stone, gravel), a fourth with none, a Plasma Forge and a Fractal Grinder each with two Quantum Transceivers, the machines' faces set by hand to match. What they reported, and what came of it:
+
+1. **The right click that makes a filter line identical is told nowhere** ("n'est pas intuitif sans indication"). The line's tooltip says what it takes and the click that changes it, on an empty line and with a stack in hand too, and so does the legend's.
+2. **Input and output read the other way round.** The user expects them to speak of the machine, as its own face configuration does. The two words are exchanged: ADR-060.
+3. **Nothing moved, even once that was understood.** A bug of Industry, in every release so far: its machines showed their outputs on the bottom and their inputs elsewhere, whatever the faces set by hand said. The user had fed them from below and emptied them by a side. Fixed in Industry 0.3.1, on a branch of its own (`docs/journal/2026-12-17-industry-manual-faces.md`), so Industry is released again with Core 0.4.0 and Storage 0.1.0 (the user, 2026-12-17). R1 above said the contrary.
+4. Found on the way: the piece said "This block takes no more" of an empty forge. On NeoForge a face that shows no slot was an inventory of none; it is no inventory now, and the text says that the face may be closed. The other text no longer says that a block is full when it may take other items on that side.
+
+Why no test had it: the server scenario fed its grinder by a side and emptied it from below, a furnace's sides. It has a forge with faces set by hand against them now, then closed.
+
+The user's world was read from its save (the pieces' settings, the faces, the statuses): the setup was right, and it showed the cause.
+
+Review, by an agent without the session: no item lost or made. Fixed: with a bottom set to both, a machine would have drawn back what it gave to the chest below (Industry); a composter with nothing to give yet counted as a closed face on NeoForge; stale lines in the docs.
+Verified, with the fix of Industry joined:
+
+- Game tests of Storage: 65 on NeoForge, 66 on Fabric. The closed face's was seen failing on a planted bug.
+- Servers on the built jars: dev and production 91 checks each, storage 40, on each loader, 0 failed. On the unfixed Industry the storage target failed on NeoForge (2 checks of 40: the forge got nothing). Core alone and the upgrades passed on the code before the review's fixes.
+- Clients on the production jars: Storage's `pieces` and `console`, Industry's `screens`, on each loader, 0 failed. The captures were read: the two modes, the hints on an empty line with a stack in hand, on a line of a kind and on an identical one.
+- A copy of the user's world, the saved modes renamed, on a NeoForge server: the forge and the grinder fill, the stone and the gravel go to the chests that name them.
+
+Not verified: the user's second pass; the French texts on a capture; the legend's hint on a capture; another mod's storage.
