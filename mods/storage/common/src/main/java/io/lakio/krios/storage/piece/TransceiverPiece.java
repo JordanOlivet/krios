@@ -38,7 +38,8 @@ import net.minecraft.world.item.ItemStack;
 public final class TransceiverPiece implements ConduitPiece {
 
     private final PieceFilter filter = new PieceFilter();
-    private boolean input;
+    /** A new piece is an input: with no filter it moves nothing until the player sets it (ADR-060). */
+    private boolean input = true;
     private boolean enabled = true;
     private TransceiverStatus status = TransceiverStatus.IDLE;
     private final EnergyPurse purse = new EnergyPurse();
@@ -330,7 +331,7 @@ public final class TransceiverPiece implements ConduitPiece {
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
-        input = tag.getBoolean("Input");
+        input = !tag.contains("Input") || tag.getBoolean("Input");
         enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         status = TransceiverStatus.byIndex(tag.getByte("Status"));
         filter.load(tag, registries);

@@ -47,7 +47,7 @@ Gestures:
 
 It exchanges between the network and the inventory it touches.
 
-- **Mode**: input or output.
+- **Mode**: input or output. A new one is an input, which does nothing until it has a filter (ADR-060).
 - **ON/OFF**: stops the flow without taking the piece off.
 - **Filter**: nine lines. Optional for an output, which draws everything without one; required for an input.
 - **A filter line has two modes**, switched on the line: every item of that kind (every diamond pickaxe, whatever its wear), or identical to the model set in the line (an iron shovel as new). Known limit: "undamaged, the rest indifferent" cannot be said; a third mode or a choice of the data compared may come after the first wave.
