@@ -18,6 +18,7 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [ ] R-11 A faster verification loop: measure where a change's time goes (builds, game tests, the client suites, the Rehearsal round trip) and cut it
 - [ ] R-12 KOIOS's energy alert holds for a few seconds: a machine starved one tick in several (on the core's generator alone, or on reactors too weak) makes it flicker and resyncs the core's screen each time
 - [ ] R-13 Industry's machines show their items to other mods on NeoForge: they register no item handler there, so a pipe that reads only NeoForge's API does not see them (Fabric wraps them by itself; Storage & Logistics reads them since 0.1.0)
+- [ ] R-14 The behavior of machine faces, thought again so that a player who discovers the mod understands it: between two machines, with a storage that touches them, and through a Quantum Transceiver (the user, 2026-12-17, after the play test of Storage & Logistics: today a face left alone gives its products below and takes its inputs elsewhere, as a furnace, a face set by hand follows its own settings, and a bottom open both ways gives without pulling)
 
 ## Released
 
