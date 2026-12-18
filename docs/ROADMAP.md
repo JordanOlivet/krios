@@ -10,7 +10,6 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [x] R-10 Steady client scenarios: a wait on a condition instead of a count of ticks, the Rig filter's scroll checked against its own end
 - [~] R-8 Krios: Storage & Logistics (vision: docs/VISION.md, "Ecosystem map")
   - [~] R-8.1 Its projects on CurseForge and Modrinth, opened early for their review time (both exist; remains: CurseForge's approval, which the user expects only once a first version is uploaded: the project has not moved since its creation)
-  - [~] R-8.2 Its first slice, released with Core 0.4.0 (plan: plans/storage-wave-1.md) (remains: the release, on the user's yes; P1 to P5 and the release's preparation are merged, the user's play test passed on 2026-12-18)
 - [ ] R-4 The Rig's first-pass choices: other Krios machines on the zone map, caves counted as rock, the survey by whole sections, glass in the no-drop list
 - [ ] R-5 Art: texture polish (the Rig, the drill head, the two modules, the Magma Reactor, the dusts, the Atlasium and Hyperion drafts), the three mod icons (Core, Industry, Storage & Logistics), gallery pictures
 - [ ] R-6 The dead code Error Prone reports with its rules off (`UnusedVariable`, `UnusedMethod`, ADR-047)
@@ -21,6 +20,10 @@ States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (w
 - [ ] R-14 The behavior of machine faces, thought again so that a player who discovers the mod understands it: between two machines, with a storage that touches them, and through a Quantum Transceiver (the user, 2026-12-17, after the play test of Storage & Logistics: today a face left alone gives its products below and takes its inputs elsewhere, as a furnace, a face set by hand follows its own settings, and a bottom open both ways gives without pulling)
 
 ## Released
+
+## Core 0.4.0, Industry 0.3.1 and Storage & Logistics 0.1.0 (2026-12-18, tags core/v0.4.0, industry/v0.3.1 and storage/v0.1.0)
+
+- [x] R-8.2 Storage & Logistics, its first slice: the Quantum Transceiver, the Storage Indexer and the Storage Console, on Core's pieces and Core's own energy (plan: plans/storage-wave-1.md). Industry 0.3.1 goes with it: a face set by hand shows what it lets through, a bug its play test found
 
 ## Core 0.3.0 and Industry 0.3.0 (2026-12-04, tags core/v0.3.0 and industry/v0.3.0)
 
