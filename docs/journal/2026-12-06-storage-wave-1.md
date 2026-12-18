@@ -361,3 +361,4 @@ The user's answers, 2026-12-18:
 
 - Storage 0.1.0 goes out with its placeholder recipes and its draft textures: "Pour le moment on le garde comme ça, je ferais une grosse passe pour refaire propre ou améliorer".
 - The tags wait for their word: "Pas encore, je te dirasi".
+- The store pages of the three mods (`docs/listing/`), after the list of what changed on Core's and Industry's: "ok pour les pages des stores". Nothing is sent to a store before the tags (R2).
