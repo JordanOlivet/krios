@@ -23,6 +23,7 @@ Logic that needs no world or registry gets a JUnit unit test. Anything that touc
 8. A machine placed on a live network consumes its inputs while the test runs. Feed it items no recipe of that machine matches (sticks for a grinder), or the asserted counts drift.
 9. Stage test and data files by name only (`git add <file>`). A test run leaves an untracked `common/logs/` in the mod, and `git add .` would commit it.
 10. A test that checks a swapped ingredient asserts both sides: the new ingredient is taken, and the old one is not. A presence-only check passes while the old ingredient still sits beside the new one in the recipe, so plant the old ingredient back into the recipe JSON to see the absence assertion go red.
+11. A test or a scenario of something the player can set uses at least one setting no default gives: a machine fed through faces set by hand against a furnace's sides, a piece in its other mode, a filter line switched to identical. A setup that copies the defaults passes while the setting is ignored: Industry ignored the faces set by hand in every release up to 0.3.0, and each scenario fed its machine by a side and emptied it from below.
 
 ## Client acceptance runs
 

@@ -13,7 +13,7 @@ Tag and publish only on the user's explicit go, and only once the version's road
 3. Check each destination on its own:
    - GitHub: `gh release view <tag> --json isDraft,assets` must show `draft: false` and both loaders' jars.
    - Modrinth: `https://api.modrinth.com/v2/project/krios-<mod>/version` lists `X.Y.Z+neoforge` and `X.Y.Z+fabric`.
-   - CurseForge: only the job's result; its page is pasted by hand and is not read back.
+   - CurseForge: the job's result for the files. Its page is pasted by the user, and their word that it is done is the verification (the user, 2026-12-18): it is not read back, and the journal does not list it as "not verified".
 4. Store pages: push only the text the user validated (see `mod-store-listing`), then read it back.
 5. Docs in one commit on `main`, after the tags: the roadmap moves the version under "Released" with its date and tag; `docs/STATUS.md` states the release; a journal file records the pre-release pass, what it found, and what stays not verified.
 6. A red client pass is the user's decision to make: write each red line and its reading in the journal, never as a pass.
