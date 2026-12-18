@@ -27,4 +27,6 @@ The last exception came from the review, by an agent without the session: the Ma
 - A copy of the user's own world on a NeoForge production server: the forge and the grinder fill from below, the stone and the gravel go to their chests.
 - Review, by an agent without the session: no item lost or made, no endless loop; its remarks are applied.
 
-Not verified: the user's second pass in game; another mod's pipe on Fabric.
+Not verified: ~~the user's second pass in game;~~ another mod's pipe on Fabric.
+
+Merged on 2026-12-18 (pull request 41), by the user, after their second pass in game, on this branch joined with Storage's: the forge and the grinder of their world fill and empty through their Quantum Transceivers ("c'est nikel").

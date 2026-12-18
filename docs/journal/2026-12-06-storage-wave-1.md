@@ -354,3 +354,5 @@ Not verified: ~~the user's second pass;~~ the French texts on a capture; the leg
 On a dev client with the three mods (NeoForge), both branches joined, in a copy of the user's world with its saved modes renamed. Three checks were asked for: the forge and the grinder fill and their products reach the filtered chests; a new Quantum Transceiver is an input, says that it needs a filter and leaves its chest full; an empty filter line tells the right click. The user played about two and a half minutes and answered for the whole: "c'est nikel". The client's log has no error.
 
 Not verified: a face of a Krios machine closed by hand, in play (the game test and the server scenario hold it); another mod's storage; the French texts on a capture.
+
+R1's branch was merged on 2026-12-18 (pull request 40), by the user, after that second pass and once rebased on Industry's fix (pull request 41, merged by the user the same day). The check passed on each of its 18 commits after the rebase. The release remains: the store pages reviewed with the user, then the tags on their yes (R2).
