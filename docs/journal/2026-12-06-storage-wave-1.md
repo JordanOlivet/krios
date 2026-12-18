@@ -347,4 +347,10 @@ Verified, with the fix of Industry joined:
 - Clients on the production jars: Storage's `pieces` and `console`, Industry's `screens`, on each loader, 0 failed. The captures were read: the two modes, the hints on an empty line with a stack in hand, on a line of a kind and on an identical one.
 - A copy of the user's world, the saved modes renamed, on a NeoForge server: the forge and the grinder fill, the stone and the gravel go to the chests that name them.
 
-Not verified: the user's second pass; the French texts on a capture; the legend's hint on a capture; another mod's storage.
+Not verified: ~~the user's second pass;~~ the French texts on a capture; the legend's hint on a capture; another mod's storage.
+
+## The user's play test, second pass (2026-12-18)
+
+On a dev client with the three mods (NeoForge), both branches joined, in a copy of the user's world with its saved modes renamed. Three checks were asked for: the forge and the grinder fill and their products reach the filtered chests; a new Quantum Transceiver is an input, says that it needs a filter and leaves its chest full; an empty filter line tells the right click. The user played about two and a half minutes and answered for the whole: "c'est nikel". The client's log has no error.
+
+Not verified: a face of a Krios machine closed by hand, in play (the game test and the server scenario hold it); another mod's storage; the French texts on a capture.
