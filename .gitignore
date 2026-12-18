@@ -41,6 +41,7 @@ tools/reference/vanilla/
 !/.claude/skills/
 # autoharness usage counters change every session
 .claude/skills/**/.ledger.jsonl
+.claude/skills/**/.ledger.jsonl.lock
 .claude/skills/**/.sidecar.json
 # autoharness evidence: raw session excerpts behind each ledger entry, read on this machine only
 .claude/skills/**/references/evidence-*.md

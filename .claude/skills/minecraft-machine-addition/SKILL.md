@@ -51,9 +51,11 @@ From the user's play tests, for every terminal:
 ## Capability adapters
 
 - An adapter reads the machine's face contract and config on every call; it never copies them. A pipe that caches the handler keeps a face the player has since changed.
-- Build one adapter per query as a thin view holding the block entity and the side. A null side is a query from no face: read-only, every insert or extract answers no.
+- A face set to input and output must never hand back to the container the machine just filled: an item the machine pushes out of a face is not an input of that same face. Give each face mode a GameTest with a chest on the face, and assert after a run that the machine's own output stays out of its input.
+- Build the adapter as a thin view holding the block entity and the side. A view per query is right for FE, which holds nothing. A Fabric transaction participant (Team Reborn Energy) is the exception: units accepted inside a transaction wait on the view, so keep one view per block entity, shared by every face (`FluxResonatorEnergyAdapter.of`). A view per query lets a second face in the same transaction accept what the first already took, and the commit destroys it (Core's Flux Resonator, game test `two_faces_in_one_transaction_share_the_room`). A null side is a query from no face: read-only, every insert or extract answers no.
 - Register the provider with a constructor reference (`LavaFluidHandler::new`), not a lambda that precomputes booleans. Reference: Magma Reactor's `LavaFluidHandler` and `LavaTankStorage` (ADR-039).
 - Energy pulled from a neighbour goes through the common `ContactEnergySource` interface, never `instanceof` a concrete block entity. Keep a GameTest where a new source feeds a neighbour off the network.
+- Item visibility to other mods' pipes: NeoForge gives its item handler to vanilla containers only, so a mod's block that is a vanilla container and registers none shows nothing to a hopper-like reader, where Fabric's item API wraps it. A reader of other mods' blocks falls back on the container a hopper finds (Storage's `VanillaContainers`). Industry's machines still show no item handler to other mods' pipes on NeoForge (tracked as R-13 in the roadmap).
 
 ## HUD hints on a held item
 
