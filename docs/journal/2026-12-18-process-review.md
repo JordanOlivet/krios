@@ -74,9 +74,16 @@ No rule was dropped: those with no finding cost seconds.
 
 ## Done
 
-- The two common rules, in the user's setup (`rules/process.md`, "Review before a PR" and "Project memory"); they reach the setup's repository with its next sync.
+- The two common rules, in the user's setup (`rules/process.md`, "Review before a PR" and "Project memory"): commit `80e3c05` of the setup's repository, pushed.
 - `docs/ROADMAP.md`: R-15, R-16 and R-17 at the end of "Not scheduled", R-11.1 under R-11. Their place in the order is the user's to set.
-- The skills `minecraft-mod-tests` (rule 18) and `mod-version-release` (the CurseForge line). Both files hold other changes not committed yet, which are not this session's: the commit takes these two lines only.
+- The skills `minecraft-mod-tests` (rule 18) and `mod-version-release` (the CurseForge line).
+- This file, the roadmap and those two skill lines: `4a0d6a6` on `main`.
+- Beside the review, on the user's word ("gère les skills autoharness aussi"): the skill changes autoharness had left uncommitted in the main checkout since the Storage wave, five skills changed and four new ones with their two scripts, each read in full before it became public, and the ledger's lock file ignored (`2cae0ac` on `main`). The main checkout is clean again.
+
+## Verified
+
+- `uv run tools/check.py` before each of the commits: `check: 9 steps passed`, with `ratchet roadmap: docs\ROADMAP.md: 20 subjects, 1 plan link, no ID used twice, no dead link` and `ratchet sizes: 405 files checked, 11 over 600 lines, none grew`.
+- No test level reaches these files, and no agent reviewed them: they are docs and skills, committed straight on `main`.
 
 ## Not done
 
