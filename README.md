@@ -8,9 +8,9 @@ Minecraft **1.21.1**, **NeoForge** and **Fabric**.
 
 | Mod | What it is | Get it |
 |---|---|---|
-| **Krios: Core** | The K.O.I.O.S. core, the network, the Calibrator and the Krios ores. Required by every Krios mod; adds no machines by itself. | [Modrinth](https://modrinth.com/mod/krios-core) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-core) |
-| **Krios: Industry** | Eleven machines on the network: generators, an ore-doubling grinder, an electric forge, and automated farming, fishing, breeding and mob farms. Modules and Mk II tiers unlocked by the core's levels. | [Modrinth](https://modrinth.com/mod/krios-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-industry) |
-| **Krios: Storage & Logistics** | The chests of a base as one storage: pieces set on the Neural Conduit move items in and out of any block that holds items, and one screen shows them all. | [GitHub Releases](https://github.com/JordanOlivet/krios/releases); Modrinth and CurseForge once their reviews pass |
+| **Krios: Core** | The K.O.I.O.S. core, the network, the Calibrator and the Krios ores. Required by every Krios mod; adds no machines by itself. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-core) |
+| **Krios: Industry** | Eleven machines on the network: generators, an ore-doubling grinder, an electric forge, and automated farming, fishing, breeding and mob farms. Modules and Mk II tiers unlocked by the core's levels. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-industry) |
+| **Krios: Storage & Logistics** | The chests of a base as one storage: pieces set on the Neural Conduit move items in and out of any block that holds items, and one screen shows them all. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/krios-storage-logistics) |
 
 Install Core with Industry, with Storage & Logistics or with both, on the client and on the server. On Fabric, Fabric API is needed too. JEI and EMI are supported.
 

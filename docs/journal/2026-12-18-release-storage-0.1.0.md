@@ -9,7 +9,7 @@ The user called for it on 2026-12-18 ("go release"), once the release's preparat
 - The three GitHub Releases are published, not drafts, each with both loaders' jars.
 - Modrinth lists `0.4.0+neoforge` and `0.4.0+fabric` for Core, `0.3.1+neoforge` and `0.3.1+fabric` for Industry. Storage's project holds two versions.
 - Store pages, as the user accepted them on 2026-12-18: pushed to Modrinth after the tags (body and summary of Core and of Storage, body of Industry, whose summary had not changed), then read back with the token, all three equal to `docs/listing/`. Core's and Industry's were read from the public API too, and match.
-- The README's table has its third mod.
+- The README's table has its third mod. It links to CurseForge alone, for the three mods, since the same day (the user: "mets uniquement les liens curseforge pour les 3 mods, sur modrinth ils ne passeront jamais avec leur politique anti ia"). Storage's address there was read from the project's public widget data; its page opens once CurseForge's review has passed. The mods are still published on Modrinth.
 
 ## Verified before the tags
 
