@@ -356,3 +356,8 @@ On a dev client with the three mods (NeoForge), both branches joined, in a copy 
 Not verified: a face of a Krios machine closed by hand, in play (the game test and the server scenario hold it); another mod's storage; the French texts on a capture.
 
 R1's branch was merged on 2026-12-18 (pull request 40), by the user, after that second pass and once rebased on Industry's fix (pull request 41, merged by the user the same day). The check passed on each of its 18 commits after the rebase. The release remains: the store pages reviewed with the user, then the tags on their yes (R2).
+
+The user's answers, 2026-12-18:
+
+- Storage 0.1.0 goes out with its placeholder recipes and its draft textures: "Pour le moment on le garde comme ça, je ferais une grosse passe pour refaire propre ou améliorer".
+- The tags wait for their word: "Pas encore, je te dirasi".
