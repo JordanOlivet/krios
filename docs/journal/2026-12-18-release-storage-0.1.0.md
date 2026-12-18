@@ -11,6 +11,8 @@ The user called for it on 2026-12-18 ("go release"), once the release's preparat
 - Store pages, as the user accepted them on 2026-12-18: pushed to Modrinth after the tags (body and summary of Core and of Storage, body of Industry, whose summary had not changed), then read back with the token, all three equal to `docs/listing/`. Core's and Industry's were read from the public API too, and match.
 - The README's table has its third mod. It links to CurseForge alone, for the three mods, since the same day (the user: "mets uniquement les liens curseforge pour les 3 mods, sur modrinth ils ne passeront jamais avec leur politique anti ia"). Storage's address there was read from the project's public widget data; its page opens once CurseForge's review has passed. The mods are still published on Modrinth.
 
+Commits on `main`, all docs: `f702609` (the release in the README, the roadmap, the status and the plan), `4f5db04` (Storage's Modrinth project under review), `45973b0` (the README's links).
+
 ## Verified before the tags
 
 - The pass of the release's preparation, in the two journals above: the game tests, the ten server targets, the client scenarios on the production jars, the user's two play tests. The check passed on each of the 18 commits of pull request 40 after its rebase on Industry's fix, and the three CI workflows were green on its merge.
@@ -29,4 +31,10 @@ The user called for it on 2026-12-18 ("go release"), once the release's preparat
 
 ## For the process review
 
-The review of the journals since the last release was not done in this session; it is due (the common rule: at each release).
+The review of the journals since the last release was not done in this session; it is due (the common rule: at each release). No journal records an earlier one: it starts from the migration to the common rules, on 2026-12-02.
+
+Found in this session, to propose there or at the roadmap's next sort:
+
+- The upgrade targets do not start from a world of Core 0.4.0 and Storage 0.1.0 (above).
+- The run of a mod's built jar on the oldest Core its metadata accepts was done by a script that replaced the tools' choice of jars. It belongs before any tag of a mod whose floor is not raised: an option of the acceptance tools, and a line in the release skill.
+- A scenario that counts the data files or reads the Codex's list fails on an older Core for what that Core lacks; such a run reads its failures one by one.
