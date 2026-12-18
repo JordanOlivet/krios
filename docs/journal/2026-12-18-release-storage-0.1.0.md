@@ -22,7 +22,7 @@ The user called for it on 2026-12-18 ("go release"), once the release's preparat
 ## Not verified
 
 - CurseForge: the jobs' results only. Its pages are pasted by the user and not read back. Without a login, its file list shows no file of Storage: the project is still under review.
-- Storage's two versions on Modrinth, one by one: the token reads the project and gets 404 on its versions while the project is a draft. Storage's public page: neither store shows it yet. On Modrinth the project is a draft that the user submits for review.
+- Storage's two versions on Modrinth, one by one: the token reads the project and gets 404 on its versions while the project is a draft. Storage's public page: neither store shows it yet. On Modrinth the project was a draft at the release; the user submitted it for review the same day, and its status reads `processing`.
 - The release notes come from the commits, as before. Core's and Storage's list fixes that reviews found in code no release had held.
 - The upgrade targets do not start from this release yet: `tools/acceptance/versions.toml` lists Core and Industry 0.3.0 as the newest saves, and a world of 0.4.0 holds pieces and the core's generator, which those lack. To add with the next change of a saved format.
 - What the two subject journals list: a face closed by hand, in play; another mod's storage or pipe; the French texts on a capture.
